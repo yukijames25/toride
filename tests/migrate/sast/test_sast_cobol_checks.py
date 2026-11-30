@@ -100,10 +100,12 @@ def test_continuation_line_joins_a_split_literal():
     assert "EXAMPLE-NOT-A-SECRET" in toks
 
 
-def test_continuation_line_joins_a_split_statement():
-    src = prog("ACCEPT WS-USER.") + ('           CALL "SYSTEM" USING\n'
-                                      "      -        WS-USER.\n")
-    assert ids(src) == ["COB-CMD-001"]
+def test_continuation_line_joins_a_split_word():
+    # GnuCOBOL joins the continued word without a space (checked with cobc 3.x: WS-U / -SER)
+    src = prog("ACCEPT WS-USER.") + ('           CALL "SYSTEM" USING WS-U\n'
+                                      "      -        SER.\n")
+    found = scan_source(src, "t.cob")
+    assert [(f.rule_id, f.severity) for f in found] == [("COB-CMD-001", "high")]
 
 
 def test_free_format_source():

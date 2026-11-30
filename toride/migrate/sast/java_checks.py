@@ -45,12 +45,12 @@ _NOT_TAINTING = re.compile(
     r"Double\s*\.\s*parseDouble|\.\s*length\s*\(|\.\s*equals\s*\(|\.\s*isEmpty\s*\(")
 _PATH_GUARD = re.compile(r"\.\s*(normalize|getCanonicalPath|getCanonicalFile|toRealPath)\s*\(")
 _PATH_SINK = re.compile(
-    r"\bnew\s+(File|FileInputStream|FileOutputStream|FileReader|FileWriter|RandomAccessFile)\s*\("
+    r"\bnew\s+(?:[\w.]+\.)?(File|FileInputStream|FileOutputStream|FileReader|FileWriter|RandomAccessFile)\s*\("
     r"|\b(Paths\s*\.\s*get|Path\s*\.\s*of)\s*\(|\.\s*(resolve|resolveSibling)\s*\(")
-_EXEC_SINK = re.compile(r"\bgetRuntime\s*\(\s*\)\s*\.\s*exec\s*\(|\bnew\s+ProcessBuilder\s*\(|\.\s*command\s*\(")
+_EXEC_SINK = re.compile(r"\bgetRuntime\s*\(\s*\)\s*\.\s*exec\s*\(|\bnew\s+(?:[\w.]+\.)?ProcessBuilder\s*\(|\.\s*command\s*\(")
 _XML_FACTORY = re.compile(
     r"\b(DocumentBuilderFactory|SAXParserFactory|XMLInputFactory|TransformerFactory|SchemaFactory)"
-    r"\s*\.\s*newInstance\s*\(|\bnew\s+(SAXReader|SAXBuilder)\s*\(|XMLReaderFactory\s*\.\s*createXMLReader\s*\(")
+    r"\s*\.\s*newInstance\s*\(|\bnew\s+(?:[\w.]+\.)?(SAXReader|SAXBuilder)\s*\(|XMLReaderFactory\s*\.\s*createXMLReader\s*\(")
 _XML_HARDENED = re.compile(
     r"disallow-doctype-decl|external-general-entities|FEATURE_SECURE_PROCESSING|ACCESS_EXTERNAL_DTD|"
     r"SUPPORT_DTD|IS_SUPPORTING_EXTERNAL_ENTITIES|setExpandEntityReferences\s*\(\s*false")
@@ -95,6 +95,12 @@ def blank_comments(source: str) -> str:
             out.append(ch)
             i += 1
     return "".join(out)
+
+
+def mask_strings(text: str) -> str:
+    """Blank the *contents* of string literals (same length, quotes kept) so that code-shaped
+    text inside a literal is never taken for code. Offsets stay valid for the original text."""
+    return _STRING_RE.sub(lambda m: '"' + " " * (len(m.group(0)) - 2) + '"', text)
 
 
 def _args(text: str, open_idx: int) -> str:
@@ -158,7 +164,8 @@ def _tainted_names(text: str) -> set[str]:
 
 def scan_source(source: str, filename: str = "<java>") -> list[SastFinding]:
     """Run every fallback rule on one Java source text."""
-    text = blank_comments(source)
+    text = blank_comments(source)       # comments blanked; used to read arguments and literals
+    code = mask_strings(text)           # literals blanked too; used to locate calls
     lines = source.splitlines()
     out: list[SastFinding] = []
     seen: set[tuple[str, int]] = set()
@@ -174,7 +181,7 @@ def scan_source(source: str, filename: str = "<java>") -> list[SastFinding]:
         snippet = lines[line - 1] if 1 <= line <= len(lines) else ""
         out.append(RULES[rule_id].finding(TOOL, filename, line, snippet, detail, severity))
 
-    tainted = _tainted_names(text)
+    tainted = _tainted_names(code)
 
     def is_tainted(arg: str) -> bool:
         if _NOT_TAINTING.search(arg):
@@ -182,8 +189,8 @@ def scan_source(source: str, filename: str = "<java>") -> list[SastFinding]:
         return bool(_SOURCES.search(arg)) or any(i in tainted for i in _idents(arg))
 
     # -- command execution ----------------------------------------------------------------------
-    for m in _EXEC_SINK.finditer(text):
-        if m.group(0).lstrip().startswith(".") and "ProcessBuilder" not in text:
+    for m in _EXEC_SINK.finditer(code):
+        if m.group(0).lstrip().startswith(".") and "ProcessBuilder" not in code:
             continue                                  # .command( on something that is not a ProcessBuilder
         arg = _args(text, m.end() - 1)
         if not arg.strip():
@@ -196,10 +203,10 @@ def scan_source(source: str, filename: str = "<java>") -> list[SastFinding]:
             emit("JAVA-CMD-001", m.start(), "引数がリテラルではない", "medium")
 
     # -- eval -----------------------------------------------------------------------------------
-    if re.search(r"\bScriptEngine|\bGroovyShell\b|\bJexl|\bSpelExpressionParser\b|\bOgnl\b", text):
-        for m in re.finditer(r"\.\s*(eval|evaluate|parseExpression|getValue)\s*\(", text):
+    if re.search(r"\bScriptEngine|\bGroovyShell\b|\bJexl|\bSpelExpressionParser\b|\bOgnl\b", code):
+        for m in re.finditer(r"\.\s*(eval|evaluate|parseExpression)\s*\(", code):
             arg = _args(text, m.end() - 1)
-            if arg.strip() and not _is_literal_only(arg) and m.group(1) != "getValue":
+            if arg.strip() and not _is_literal_only(arg):
                 emit("JAVA-EVAL-001", m.start())
 
     # -- SQL ------------------------------------------------------------------------------------
@@ -218,18 +225,18 @@ def scan_source(source: str, filename: str = "<java>") -> list[SastFinding]:
             emit("JAVA-SQL-001", m.start())
 
     # -- path traversal -------------------------------------------------------------------------
-    guarded = bool(_PATH_GUARD.search(text)) and ".startsWith(" in text.replace(" ", "")
+    guarded = bool(_PATH_GUARD.search(code)) and ".startsWith(" in code.replace(" ", "")
     if not guarded:
-        for m in _PATH_SINK.finditer(text):
+        for m in _PATH_SINK.finditer(code):
             arg = _args(text, m.end() - 1)
             if arg.strip() and is_tainted(arg):
                 emit("JAVA-PATH-001", m.start())
 
     # -- deserialisation ------------------------------------------------------------------------
-    for m in re.finditer(r"\bnew\s+(ObjectInputStream|XMLDecoder)\s*\(", text):
+    for m in re.finditer(r"\bnew\s+(?:[\w.]+\.)?(ObjectInputStream|XMLDecoder)\s*\(", code):
         emit("JAVA-DESER-001", m.start(), m.group(1))
-    if "ObjectInputStream" not in text:
-        for m in re.finditer(r"\.\s*readObject\s*\(\s*\)", text):
+    if "ObjectInputStream" not in code:
+        for m in re.finditer(r"\.\s*readObject\s*\(\s*\)", code):
             emit("JAVA-DESER-001", m.start(), "readObject")
 
     # -- weak hash / cipher -----------------------------------------------------------------------
@@ -237,7 +244,7 @@ def scan_source(source: str, filename: str = "<java>") -> list[SastFinding]:
         emit("JAVA-HASH-001", m.start(), m.group(1))
 
     # -- weak random for secrets ------------------------------------------------------------------
-    for m in re.finditer(r"\bnew\s+Random\s*\(|\bMath\s*\.\s*random\s*\(|\bThreadLocalRandom\b", text):
+    for m in re.finditer(r"\bnew\s+(?:java\.util\.)?Random\s*\(|\bMath\s*\.\s*random\s*\(|\bThreadLocalRandom\b", code):
         stmt = _statement_around(text, m.start())
         if any(is_sensitive_name(i) for i in _idents(stmt)):
             emit("JAVA-RAND-001", m.start())
@@ -260,17 +267,17 @@ def scan_source(source: str, filename: str = "<java>") -> list[SastFinding]:
 
     # -- XXE --------------------------------------------------------------------------------------
     if not _XML_HARDENED.search(text):
-        for m in _XML_FACTORY.finditer(text):
+        for m in _XML_FACTORY.finditer(code):
             emit("JAVA-XXE-001", m.start())
 
     # -- temp files -------------------------------------------------------------------------------
-    for m in re.finditer(r"\bFile\s*\.\s*createTempFile\s*\(", text):
+    for m in re.finditer(r"\bFile\s*\.\s*createTempFile\s*\(", code):
         emit("JAVA-TMP-001", m.start())
     for m in re.finditer(r'"(?:/var)?/tmp/[^"\n]*"', text):
         emit("JAVA-TMP-001", m.start())
 
     # -- logging of sensitive names -----------------------------------------------------------------
-    for m in _LOG_CALL.finditer(text):
+    for m in _LOG_CALL.finditer(code):
         arg = _args(text, m.end() - 1)
         names = _idents(arg)
         names += [k.group(1) for k in re.finditer(r'(?:get\w*\s*\(|\[)\s*"([A-Za-z][\w-]*)"', arg)]
@@ -279,7 +286,7 @@ def scan_source(source: str, filename: str = "<java>") -> list[SastFinding]:
             emit("JAVA-LOG-001", m.start(), hit[0])
 
     # -- float money ----------------------------------------------------------------------------------
-    for m in re.finditer(r"\b(?:double|float|Double|Float)\s+([A-Za-z_$][\w$]*)\s*(?=[=;,)])", text):
+    for m in re.finditer(r"\b(?:double|float|Double|Float)\s+([A-Za-z_$][\w$]*)\s*(?=[=;,)])", code):
         if is_money_name(m.group(1)):
             emit("JAVA-FLOAT-001", m.start(), m.group(1))
 
