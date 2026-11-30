@@ -347,6 +347,20 @@ def compile_cobol(source_path: str | os.PathLike, *, cache_dir: str | None = Non
     return final
 
 
+def flag_runtime_abort(obs: Observation) -> Observation:
+    """Mark runs that the GnuCOBOL runtime aborted from its signal handler.
+
+    Example: a 0x03 byte read by ACCEPT makes libcob raise SIGINT.  How much
+    buffered output survives then depends on what stdout is connected to, so
+    such a run is not a usable reference; the engine counts it as
+    ``reference_error`` instead of comparing it.
+    """
+    if obs.error is None and "caught signal" in obs.stderr_tail:
+        line = next((l for l in obs.stderr_tail.splitlines() if "caught signal" in l), "")
+        obs.error = f"COBOL runtime aborted: {line.strip()}"
+    return obs
+
+
 class CobolTarget(Target):
     """The original COBOL program: compiled once by ``cobc -x``, one process per case."""
 
@@ -367,8 +381,9 @@ class CobolTarget(Target):
         self._env = _clean_env()
 
     def _run(self, case: TestCase, workdir: str, iodir: str) -> Observation:
-        return run_process([self.binary], case, workdir, iodir, timeout=self.timeout,
-                           env=self._env, max_output=self.max_output)
+        obs = run_process([self.binary], case, workdir, iodir, timeout=self.timeout,
+                          env=self._env, max_output=self.max_output)
+        return flag_runtime_abort(obs)
 
 
 # --------------------------------------------------------------------------

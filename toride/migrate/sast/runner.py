@@ -147,14 +147,25 @@ def bandit_argv(executable: str, targets: Sequence[str]) -> list[str]:
     return [executable, "--format", "json", "--quiet", "--exit-zero", "--", *targets]
 
 
+_VERSION_CACHE: dict[tuple[str, float], str] = {}
+
+
 def _version(argv: list[str], env: dict[str, str]) -> str:
+    """First line of ``tool --version`` ('' if it cannot be read). Cached per executable file."""
+    try:
+        key = (argv[0], os.stat(argv[0]).st_mtime)
+    except OSError:
+        key = (argv[0], 0.0)
+    if key in _VERSION_CACHE:
+        return _VERSION_CACHE[key]
     try:
         cp = subprocess.run(argv, capture_output=True, text=True, timeout=VERSION_TIMEOUT, env=env,
                             stdin=subprocess.DEVNULL)
     except (OSError, subprocess.SubprocessError):
         return ""
     text = (cp.stdout or cp.stderr or "").strip().splitlines()
-    return text[0].strip() if text else ""
+    _VERSION_CACHE[key] = text[0].strip() if text else ""
+    return _VERSION_CACHE[key]
 
 
 def _batches(files: Sequence[str]) -> list[list[str]]:

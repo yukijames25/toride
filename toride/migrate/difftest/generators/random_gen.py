@@ -102,8 +102,8 @@ def random_count(rnd: random.Random, max_lines: int) -> int:
 def corrupt_line(rnd: random.Random, line: bytes, layout: RecordLayout | None) -> bytes:
     """One ill-formed variant of a line (never contains a newline)."""
     kind = rnd.randrange(8)
-    if kind == 0:      # garbage bytes
-        return bytes(rnd.choice([c for c in range(1, 256) if c not in (10, 13)])
+    if kind == 0:      # garbage bytes (not 0x03: libcob's ACCEPT turns it into SIGINT)
+        return bytes(rnd.choice([c for c in range(1, 256) if c not in (3, 10, 13)])
                      for _ in range(rnd.randint(1, max(2, len(line) + 5))))
     if kind == 1:      # overlong
         return line + bytes(rnd.choice(PRINTABLE) for _ in range(rnd.choice((1, 2, 10, 80, 300))))
@@ -124,7 +124,7 @@ def corrupt_line(rnd: random.Random, line: bytes, layout: RecordLayout | None) -
     if kind == 5:      # high / control bytes sprinkled in
         b = bytearray(line or b" ")
         for _ in range(rnd.randint(1, 3)):
-            b[rnd.randrange(len(b))] = rnd.choice((0x00, 0x01, 0x09, 0x7F, 0x80, 0x81, 0xA0, 0xFF))
+            b[rnd.randrange(len(b))] = rnd.choice((0x00, 0x01, 0x09, 0x7F, 0x80, 0x81, 0xA0, 0xFF, 0x03))
         return bytes(b)
     if kind == 6:      # carriage return at the end (CRLF input)
         return line + b"\r"

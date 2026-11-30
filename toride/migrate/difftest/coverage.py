@@ -31,7 +31,8 @@ from dataclasses import dataclass, field
 from typing import Iterable, Sequence
 
 from .targets import (DEFAULT_MAX_OUTPUT, DEFAULT_TIMEOUT, TargetSetupError, _clean_env,
-                      _tmp_root, cobc_available, compile_cobol, populate_workdir, run_process)
+                      _tmp_root, cobc_available, compile_cobol, flag_runtime_abort,
+                      populate_workdir, run_process)
 from .testcase import Observation, TestCase
 
 GCDA_MAGIC = 0x67636461          # "gcda"
@@ -256,8 +257,9 @@ class CobolCoverageProbe:
 
     def _run_gcov(self, case: TestCase, workdir: str, iodir: str) -> CoverageRun:
         env = _clean_env({"GCOV_PREFIX": self._data, "GCOV_PREFIX_STRIP": "99"})
-        obs = run_process([self._binary], case, workdir, iodir, timeout=self.timeout,
-                          env=env, max_output=self.max_output)
+        obs = flag_runtime_abort(run_process([self._binary], case, workdir, iodir,
+                                             timeout=self.timeout, env=env,
+                                             max_output=self.max_output))
         gcda = os.path.join(self._data, "prog.gcda")
         try:
             with open(gcda, "rb") as fh:

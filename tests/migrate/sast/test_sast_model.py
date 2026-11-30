@@ -125,4 +125,7 @@ def test_merge_reports():
     assert m.language == "mixed" and m.targets == ["d"] and len(m.files) == 2
     assert [t.tool for t in m.tools] == ["bandit", "semgrep"] and len(m.findings) == 2
     assert set(m.by_category()) == {"command-injection"}
-    assert m.by_category("high")["command-injection"] and not SastReport.merge([a]).by_category("high") == {}
+    assert len(m.by_category("high")["command-injection"]) == 2
+    assert SastReport.merge([a]).language == "python"
+    low = SastReport(language="python", findings=[f(sev="low")])
+    assert low.by_category("medium") == {} and set(low.by_category("low")) == {"command-injection"}

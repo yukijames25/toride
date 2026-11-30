@@ -149,7 +149,7 @@ class SastDiff:
         if not self.decidable:
             side = "移行前" if self.before_files == 0 else "移行後"
             return f"判定できません: {side}に検査できるファイルがありません"
-        after_ran = [t.tool for t in self.after_tools if t.status == RAN]
+        after_ran = list(dict.fromkeys(t.tool for t in self.after_tools if t.status == RAN))
         scope = f"{CAVEAT}。実行した検査: {', '.join(after_ran) or 'なし'}"
         n = self.introduced_count
         if n == 0:

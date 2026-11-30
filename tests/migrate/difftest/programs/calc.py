@@ -10,13 +10,11 @@ FEE_LIMIT_INCLUSIVE = True     # WS-AMOUNT >= 1000
 
 
 def accept(stdin, size):
-    """ACCEPT into a group item: one line, cut at NUL, space padded / truncated."""
+    """ACCEPT into a group item: one line, space padded / truncated
+    (NUL bytes are ordinary data; at end of input the item is filled with spaces)."""
     line = stdin.readline()
     if line.endswith(b"\n"):
         line = line[:-1]
-    nul = line.find(b"\x00")
-    if nul >= 0:
-        line = line[:nul]
     return line[:size].ljust(size, b" ")
 
 

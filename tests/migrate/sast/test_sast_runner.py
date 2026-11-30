@@ -185,9 +185,9 @@ def test_offline_env_blocks_proxies_and_drops_inherited_secrets(monkeypatch, tmp
     assert env["SEMGREP_SETTINGS_FILE"].startswith(str(tmp_path)) and env["HOME"] == str(tmp_path)
 
 
-RECORDER = """#!/bin/sh
-if [ "$1" = "--version" ]; then echo "9.9.9-fake"; exit 0; fi
-{ for a in "$@"; do printf 'ARG %s\\n' "$a"; done; env | sed 's/^/ENV /'; } > "%(log)s"
+SH = "#!/bin/sh\nPATH=/usr/bin:/bin\n"          # the fake tools need sleep / env / sed themselves
+RECORDER = SH + """if [ "$1" = "--version" ]; then echo "9.9.9-fake"; exit 0; fi
+{ for a in "$@"; do printf 'ARG %s\\n' "$a"; done; env | sed 's/^/ENV /'; } > "@LOG@"
 echo '{"results": [], "errors": []}'
 """
 
@@ -195,7 +195,7 @@ echo '{"results": [], "errors": []}'
 def test_the_command_actually_executed_is_the_offline_one(fx, fake_tool, tmp_path):
     """Not only the argv builder: record what a (fake) semgrep really receives."""
     log = tmp_path / "semgrep.log"
-    fake_tool("semgrep", RECORDER % {"log": log})
+    fake_tool("semgrep", RECORDER.replace("@LOG@", str(log)))
     rep = scan_python(fx("clean", "py_bad"), use_bandit=False)
     st = rep.tool("semgrep")
     assert st.status == RAN and st.version == "9.9.9-fake"
@@ -239,8 +239,8 @@ def test_every_bundled_semgrep_rule_has_cwe_metadata():
 
 # -- failures are reported, not hidden -------------------------------------------------------------------
 def test_tool_timeout_is_a_failure_and_fallback_still_reports(fx, fake_tool):
-    fake_tool("semgrep", '#!/bin/sh\nif [ "$1" = "--version" ]; then echo fake; exit 0; fi\nsleep 30\n')
-    fake_tool("bandit", '#!/bin/sh\nif [ "$1" = "--version" ]; then echo fake; exit 0; fi\nsleep 30\n')
+    fake_tool("semgrep", SH + 'if [ "$1" = "--version" ]; then echo fake; exit 0; fi\nsleep 30\n')
+    fake_tool("bandit", SH + 'if [ "$1" = "--version" ]; then echo fake; exit 0; fi\nsleep 30\n')
     rep = scan_python(fx("clean", "py_bad"), timeout=1)
     assert rep.tool("semgrep").status == FAILED and "時間切れ" in rep.tool("semgrep").reason
     assert rep.tool("bandit").status == FAILED and "時間切れ" in rep.tool("bandit").reason
@@ -250,8 +250,8 @@ def test_tool_timeout_is_a_failure_and_fallback_still_reports(fx, fake_tool):
 
 
 def test_tool_garbage_output_and_error_exit_are_failures(fx, fake_tool):
-    fake_tool("bandit", '#!/bin/sh\nif [ "$1" = "--version" ]; then echo fake; exit 0; fi\necho "not json"; exit 3\n')
-    fake_tool("semgrep", '#!/bin/sh\nif [ "$1" = "--version" ]; then echo fake; exit 0; fi\n'
+    fake_tool("bandit", SH + 'if [ "$1" = "--version" ]; then echo fake; exit 0; fi\necho "not json"; exit 3\n')
+    fake_tool("semgrep", SH + 'if [ "$1" = "--version" ]; then echo fake; exit 0; fi\n'
                          'echo \'{"results": [], "errors": [{"level": "error", "type": "Rule parse error", '
                          '"message": "bad rule"}]}\'; exit 2\n')
     rep = scan_python(fx("clean", "py_clean"))
