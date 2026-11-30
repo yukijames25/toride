@@ -1,6 +1,6 @@
 {
  "kind": "metric2_mutation",
- "date": "2026-11-30T20:42:15+00:00",
+ "date": "2026-11-30T21:00:16+00:00",
  "argv": [
   "eval/scripts/metric2_mutation.py",
   "--set",
@@ -11,18 +11,20 @@
   "8",
   "--budgets",
   "20,50",
+  "--seeds",
+  "20261201,1",
   "--programs",
   "PAYROLL,INVOICE",
   "--jobs",
-  "2",
+  "3",
   "--quiet",
   "--out",
   "eval/results/smoke/m2-dev.json"
  ],
  "git": {
-  "commit": "21c11a2c6e75cea0d34e63546c6a0bb79961e8d8",
-  "tracked_files_modified": 0,
-  "describe": "21c11a2"
+  "commit": "f677050d170cdea7376611f4a9c56dc1dcea47ab",
+  "tracked_files_modified": 3,
+  "describe": "freeze-v1-1-gf677050-dirty"
  },
  "tools": {
   "python": "3.13.18",
@@ -40,7 +42,8 @@
  ],
  "seed": 20261201,
  "input_seeds": [
-  20261201
+  20261201,
+  1
  ],
  "metric1_input": {
   "file": "eval/results/smoke/m1-dev-toride-rule-python.json",
@@ -88,7 +91,7 @@
   "the metric-1 input is itself not a protocol-conformant run",
   "only a subset of the programs (--programs / --limit)"
  ],
- "wall_seconds": 19.634,
+ "wall_seconds": 35.718,
  "summary": {
   "programs": 2,
   "mutants_enumerated": 299,
@@ -838,7 +841,270 @@
     "generated_code_identical_to_original": false
    }
   ],
-  "note_undetected": "undetected mutants stay in the denominator; some may be equivalent mutants (to be analysed by hand, never subtracted from the numbers)"
+  "note_undetected": "undetected mutants stay in the denominator; some may be equivalent mutants (to be analysed by hand, never subtracted from the numbers)",
+  "seeds": [
+   20261201,
+   1
+  ],
+  "per_seed": {
+   "20261201": {
+    "samples": {
+     "20": {
+      "n": 12,
+      "d": 16,
+      "rate": 0.75
+     },
+     "50": {
+      "n": 12,
+      "d": 16,
+      "rate": 0.75
+     }
+    },
+    "random": {
+     "20": {
+      "n": 2,
+      "d": 16,
+      "rate": 0.125
+     },
+     "50": {
+      "n": 3,
+      "d": 16,
+      "rate": 0.1875
+     }
+    },
+    "boundary": {
+     "20": {
+      "n": 5,
+      "d": 16,
+      "rate": 0.3125
+     },
+     "50": {
+      "n": 8,
+      "d": 16,
+      "rate": 0.5
+     }
+    },
+    "coverage": {
+     "20": {
+      "n": 12,
+      "d": 16,
+      "rate": 0.75
+     },
+     "50": {
+      "n": 12,
+      "d": 16,
+      "rate": 0.75
+     }
+    },
+    "combined": {
+     "20": {
+      "n": 12,
+      "d": 16,
+      "rate": 0.75
+     },
+     "50": {
+      "n": 12,
+      "d": 16,
+      "rate": 0.75
+     }
+    }
+   },
+   "1": {
+    "samples": {
+     "20": {
+      "n": 12,
+      "d": 16,
+      "rate": 0.75
+     },
+     "50": {
+      "n": 12,
+      "d": 16,
+      "rate": 0.75
+     }
+    },
+    "random": {
+     "20": {
+      "n": 2,
+      "d": 16,
+      "rate": 0.125
+     },
+     "50": {
+      "n": 4,
+      "d": 16,
+      "rate": 0.25
+     }
+    },
+    "boundary": {
+     "20": {
+      "n": 5,
+      "d": 16,
+      "rate": 0.3125
+     },
+     "50": {
+      "n": 8,
+      "d": 16,
+      "rate": 0.5
+     }
+    },
+    "coverage": {
+     "20": {
+      "n": 12,
+      "d": 16,
+      "rate": 0.75
+     },
+     "50": {
+      "n": 12,
+      "d": 16,
+      "rate": 0.75
+     }
+    },
+    "combined": {
+     "20": {
+      "n": 12,
+      "d": 16,
+      "rate": 0.75
+     },
+     "50": {
+      "n": 12,
+      "d": 16,
+      "rate": 0.75
+     }
+    }
+   }
+  },
+  "spread_over_seeds": {
+   "samples": {
+    "20": {
+     "detected_per_seed": [
+      12,
+      12
+     ],
+     "d": 16,
+     "min": 12,
+     "max": 12,
+     "mean_rate": 0.75,
+     "min_rate": 0.75,
+     "max_rate": 0.75
+    },
+    "50": {
+     "detected_per_seed": [
+      12,
+      12
+     ],
+     "d": 16,
+     "min": 12,
+     "max": 12,
+     "mean_rate": 0.75,
+     "min_rate": 0.75,
+     "max_rate": 0.75
+    }
+   },
+   "random": {
+    "20": {
+     "detected_per_seed": [
+      2,
+      2
+     ],
+     "d": 16,
+     "min": 2,
+     "max": 2,
+     "mean_rate": 0.125,
+     "min_rate": 0.125,
+     "max_rate": 0.125
+    },
+    "50": {
+     "detected_per_seed": [
+      3,
+      4
+     ],
+     "d": 16,
+     "min": 3,
+     "max": 4,
+     "mean_rate": 0.2188,
+     "min_rate": 0.1875,
+     "max_rate": 0.25
+    }
+   },
+   "boundary": {
+    "20": {
+     "detected_per_seed": [
+      5,
+      5
+     ],
+     "d": 16,
+     "min": 5,
+     "max": 5,
+     "mean_rate": 0.3125,
+     "min_rate": 0.3125,
+     "max_rate": 0.3125
+    },
+    "50": {
+     "detected_per_seed": [
+      8,
+      8
+     ],
+     "d": 16,
+     "min": 8,
+     "max": 8,
+     "mean_rate": 0.5,
+     "min_rate": 0.5,
+     "max_rate": 0.5
+    }
+   },
+   "coverage": {
+    "20": {
+     "detected_per_seed": [
+      12,
+      12
+     ],
+     "d": 16,
+     "min": 12,
+     "max": 12,
+     "mean_rate": 0.75,
+     "min_rate": 0.75,
+     "max_rate": 0.75
+    },
+    "50": {
+     "detected_per_seed": [
+      12,
+      12
+     ],
+     "d": 16,
+     "min": 12,
+     "max": 12,
+     "mean_rate": 0.75,
+     "min_rate": 0.75,
+     "max_rate": 0.75
+    }
+   },
+   "combined": {
+    "20": {
+     "detected_per_seed": [
+      12,
+      12
+     ],
+     "d": 16,
+     "min": 12,
+     "max": 12,
+     "mean_rate": 0.75,
+     "min_rate": 0.75,
+     "max_rate": 0.75
+    },
+    "50": {
+     "detected_per_seed": [
+      12,
+      12
+     ],
+     "d": 16,
+     "min": 12,
+     "max": 12,
+     "mean_rate": 0.75,
+     "min_rate": 0.75,
+     "max_rate": 0.75
+    }
+   }
+  },
+  "note_seeds": "the mutants are the same for every seed (selected with the primary seed); only the input-generation seed changes; samples do not depend on it"
  },
  "programs": [
   {
@@ -935,10 +1201,88 @@
        "arcs_total": 347
       }
      }
+    },
+    "1": {
+     "samples": {
+      "cases": 6,
+      "reference_ok": 6,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "ff4a00ff0ce6c8c29d7a5aacdcf01c6e2b15314d2c9c8690a8861e9feb2c7663",
+      "file": "eval/.cache/cases/dev/INVOICE/samples-0-0.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 6,
+       "lines_covered": 112,
+       "lines_executable": 112,
+       "line_percent": 100.0,
+       "arcs_covered": 294,
+       "arcs_total": 347
+      }
+     },
+     "random": {
+      "cases": 50,
+      "reference_ok": 50,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "561aa808e58206650b2e5b8728b7fc416e2dced0e207561b834fa8a24e72ee55",
+      "file": "eval/.cache/cases/dev/INVOICE/random-50-1.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 50,
+       "lines_covered": 77,
+       "lines_executable": 112,
+       "line_percent": 68.75,
+       "arcs_covered": 201,
+       "arcs_total": 347
+      }
+     },
+     "boundary": {
+      "cases": 50,
+      "reference_ok": 50,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "fc17f1269ff6d2cbff5b18825d5afc53dfb71484a024780de167e8c17a118eae",
+      "file": "eval/.cache/cases/dev/INVOICE/boundary-50-1.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 50,
+       "lines_covered": 104,
+       "lines_executable": 112,
+       "line_percent": 92.86,
+       "arcs_covered": 273,
+       "arcs_total": 347
+      }
+     },
+     "coverage": {
+      "cases": 50,
+      "reference_ok": 50,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "ce89b4334e04ed8d55f194df51c6f33a88ea49cfc8027c452498d909671c354e",
+      "file": "eval/.cache/cases/dev/INVOICE/coverage-50-1.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 50,
+       "lines_covered": 112,
+       "lines_executable": 112,
+       "line_percent": 100.0,
+       "arcs_covered": 295,
+       "arcs_total": 347
+      }
+     }
     }
    },
    "control": {
     "20261201": {
+     "cases_excluded_because_the_unmutated_translation_differs": {
+      "samples": 0,
+      "random": 0,
+      "boundary": 0,
+      "coverage": 0
+     }
+    },
+    "1": {
      "cases_excluded_because_the_unmutated_translation_differs": {
       "samples": 0,
       "random": 0,
@@ -963,10 +1307,22 @@
        "random": null,
        "boundary": null,
        "coverage": 1
+      },
+      "1": {
+       "samples": 1,
+       "random": null,
+       "boundary": null,
+       "coverage": 1
       }
      },
      "first_diff_case": {
       "20261201": {
+       "samples": "sample-extra-1",
+       "random": null,
+       "boundary": null,
+       "coverage": "cov-000001"
+      },
+      "1": {
        "samples": "sample-extra-1",
        "random": null,
        "boundary": null,
@@ -995,7 +1351,7 @@
        "50": true
       }
      },
-     "seconds": 2.335
+     "seconds": 3.863
     },
     {
      "id": "SIZEERR-ADD@L214#0",
@@ -1012,10 +1368,22 @@
        "random": null,
        "boundary": null,
        "coverage": null
+      },
+      "1": {
+       "samples": null,
+       "random": null,
+       "boundary": null,
+       "coverage": null
       }
      },
      "first_diff_case": {
       "20261201": {
+       "samples": null,
+       "random": null,
+       "boundary": null,
+       "coverage": null
+      },
+      "1": {
        "samples": null,
        "random": null,
        "boundary": null,
@@ -1044,7 +1412,7 @@
        "50": false
       }
      },
-     "seconds": 3.231
+     "seconds": 5.626
     },
     {
      "id": "PIC-WIDEN@L69#0",
@@ -1061,10 +1429,22 @@
        "random": null,
        "boundary": null,
        "coverage": null
+      },
+      "1": {
+       "samples": null,
+       "random": null,
+       "boundary": null,
+       "coverage": null
       }
      },
      "first_diff_case": {
       "20261201": {
+       "samples": null,
+       "random": null,
+       "boundary": null,
+       "coverage": null
+      },
+      "1": {
        "samples": null,
        "random": null,
        "boundary": null,
@@ -1093,7 +1473,7 @@
        "50": false
       }
      },
-     "seconds": 2.947
+     "seconds": 5.619
     },
     {
      "id": "CONST-NUDGE@L130#0",
@@ -1110,12 +1490,24 @@
        "random": 8,
        "boundary": 20,
        "coverage": 1
+      },
+      "1": {
+       "samples": 1,
+       "random": 10,
+       "boundary": 20,
+       "coverage": 1
       }
      },
      "first_diff_case": {
       "20261201": {
        "samples": "sample-extra-1",
        "random": "rand-000008",
+       "boundary": "bnd-000020",
+       "coverage": "cov-000001"
+      },
+      "1": {
+       "samples": "sample-extra-1",
+       "random": "rand-000010",
        "boundary": "bnd-000020",
        "coverage": "cov-000001"
       }
@@ -1142,7 +1534,7 @@
        "50": true
       }
      },
-     "seconds": 1.054
+     "seconds": 1.657
     },
     {
      "id": "SIGN-DROP@L70#0",
@@ -1159,10 +1551,22 @@
        "random": null,
        "boundary": 3,
        "coverage": 0
+      },
+      "1": {
+       "samples": 0,
+       "random": null,
+       "boundary": 3,
+       "coverage": 0
       }
      },
      "first_diff_case": {
       "20261201": {
+       "samples": "sample-main",
+       "random": null,
+       "boundary": "bnd-000003",
+       "coverage": "cov-000000"
+      },
+      "1": {
        "samples": "sample-main",
        "random": null,
        "boundary": "bnd-000003",
@@ -1191,7 +1595,7 @@
        "50": true
       }
      },
-     "seconds": 1.295
+     "seconds": 2.233
     },
     {
      "id": "ROUND-ADD@L189#0",
@@ -1208,10 +1612,22 @@
        "random": null,
        "boundary": 41,
        "coverage": 0
+      },
+      "1": {
+       "samples": 0,
+       "random": null,
+       "boundary": 41,
+       "coverage": 0
       }
      },
      "first_diff_case": {
       "20261201": {
+       "samples": "sample-main",
+       "random": null,
+       "boundary": "bnd-000041",
+       "coverage": "cov-000000"
+      },
+      "1": {
        "samples": "sample-main",
        "random": null,
        "boundary": "bnd-000041",
@@ -1240,7 +1656,7 @@
        "50": true
       }
      },
-     "seconds": 2.067
+     "seconds": 3.742
     },
     {
      "id": "SIZEERR-DROP@L166#0",
@@ -1257,10 +1673,22 @@
        "random": null,
        "boundary": null,
        "coverage": 2
+      },
+      "1": {
+       "samples": 2,
+       "random": null,
+       "boundary": null,
+       "coverage": 2
       }
      },
      "first_diff_case": {
       "20261201": {
+       "samples": "sample-extra-2",
+       "random": null,
+       "boundary": null,
+       "coverage": "cov-000002"
+      },
+      "1": {
        "samples": "sample-extra-2",
        "random": null,
        "boundary": null,
@@ -1289,7 +1717,7 @@
        "50": true
       }
      },
-     "seconds": 2.207
+     "seconds": 3.851
     },
     {
      "id": "JUST-FLIP@L75#0",
@@ -1306,12 +1734,24 @@
        "random": 36,
        "boundary": 0,
        "coverage": 0
+      },
+      "1": {
+       "samples": 0,
+       "random": null,
+       "boundary": 0,
+       "coverage": 0
       }
      },
      "first_diff_case": {
       "20261201": {
        "samples": "sample-main",
        "random": "rand-000036",
+       "boundary": "bnd-000000",
+       "coverage": "cov-000000"
+      },
+      "1": {
+       "samples": "sample-main",
+       "random": null,
        "boundary": "bnd-000000",
        "coverage": "cov-000000"
       }
@@ -1338,7 +1778,7 @@
        "50": true
       }
      },
-     "seconds": 1.069
+     "seconds": 2.097
     }
    ],
    "stillborn": 0,
@@ -1404,7 +1844,7 @@
      }
     }
    },
-   "seconds": 19.455
+   "seconds": 17.219
   },
   {
    "program": "PAYROLL",
@@ -1501,10 +1941,88 @@
        "arcs_total": 347
       }
      }
+    },
+    "1": {
+     "samples": {
+      "cases": 4,
+      "reference_ok": 4,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "3630f543ea4c4c10a38c460614c6d46875cc55e6af6dbe3ad37e23a51753cd95",
+      "file": "eval/.cache/cases/dev/PAYROLL/samples-0-0.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 4,
+       "lines_covered": 99,
+       "lines_executable": 101,
+       "line_percent": 98.02,
+       "arcs_covered": 318,
+       "arcs_total": 347
+      }
+     },
+     "random": {
+      "cases": 50,
+      "reference_ok": 50,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "6b09144d6bce79e44ee87a720c4cf872c6bf81c4252f2fb7c3856cdc7cbf24ac",
+      "file": "eval/.cache/cases/dev/PAYROLL/random-50-1.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 50,
+       "lines_covered": 80,
+       "lines_executable": 101,
+       "line_percent": 79.21,
+       "arcs_covered": 243,
+       "arcs_total": 347
+      }
+     },
+     "boundary": {
+      "cases": 50,
+      "reference_ok": 50,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "50cc049f2dd7b5617b66a38ef0d75dc2c4f7d072b9017c77f79ec6c35cf7bf92",
+      "file": "eval/.cache/cases/dev/PAYROLL/boundary-50-1.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 50,
+       "lines_covered": 88,
+       "lines_executable": 101,
+       "line_percent": 87.13,
+       "arcs_covered": 278,
+       "arcs_total": 347
+      }
+     },
+     "coverage": {
+      "cases": 50,
+      "reference_ok": 50,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "14cb69e8f6db974a2a480084cf013d3b331feebf47bd4eb786013740cbfad933",
+      "file": "eval/.cache/cases/dev/PAYROLL/coverage-50-1.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 50,
+       "lines_covered": 100,
+       "lines_executable": 101,
+       "line_percent": 99.01,
+       "arcs_covered": 325,
+       "arcs_total": 347
+      }
+     }
     }
    },
    "control": {
     "20261201": {
+     "cases_excluded_because_the_unmutated_translation_differs": {
+      "samples": 0,
+      "random": 0,
+      "boundary": 0,
+      "coverage": 0
+     }
+    },
+    "1": {
      "cases_excluded_because_the_unmutated_translation_differs": {
       "samples": 0,
       "random": 0,
@@ -1529,12 +2047,24 @@
        "random": null,
        "boundary": 43,
        "coverage": 0
+      },
+      "1": {
+       "samples": 0,
+       "random": 20,
+       "boundary": 43,
+       "coverage": 0
       }
      },
      "first_diff_case": {
       "20261201": {
        "samples": "sample-main",
        "random": null,
+       "boundary": "bnd-000043",
+       "coverage": "cov-000000"
+      },
+      "1": {
+       "samples": "sample-main",
+       "random": "rand-000020",
        "boundary": "bnd-000043",
        "coverage": "cov-000000"
       }
@@ -1561,7 +2091,7 @@
        "50": true
       }
      },
-     "seconds": 2.049
+     "seconds": 3.181
     },
     {
      "id": "SIZEERR-ADD@L76#0",
@@ -1578,10 +2108,22 @@
        "random": null,
        "boundary": null,
        "coverage": null
+      },
+      "1": {
+       "samples": null,
+       "random": null,
+       "boundary": null,
+       "coverage": null
       }
      },
      "first_diff_case": {
       "20261201": {
+       "samples": null,
+       "random": null,
+       "boundary": null,
+       "coverage": null
+      },
+      "1": {
        "samples": null,
        "random": null,
        "boundary": null,
@@ -1610,7 +2152,7 @@
        "50": false
       }
      },
-     "seconds": 3.269
+     "seconds": 5.678
     },
     {
      "id": "REFMOD-SHIFT@L88#0",
@@ -1627,12 +2169,24 @@
        "random": 0,
        "boundary": 0,
        "coverage": 0
+      },
+      "1": {
+       "samples": 0,
+       "random": 3,
+       "boundary": 0,
+       "coverage": 0
       }
      },
      "first_diff_case": {
       "20261201": {
        "samples": "sample-main",
        "random": "rand-000000",
+       "boundary": "bnd-000000",
+       "coverage": "cov-000000"
+      },
+      "1": {
+       "samples": "sample-main",
+       "random": "rand-000003",
        "boundary": "bnd-000000",
        "coverage": "cov-000000"
       }
@@ -1659,7 +2213,7 @@
        "50": true
       }
      },
-     "seconds": 0.42
+     "seconds": 0.689
     },
     {
      "id": "CONST-NUDGE@L177#0",
@@ -1676,10 +2230,22 @@
        "random": null,
        "boundary": 0,
        "coverage": 0
+      },
+      "1": {
+       "samples": 0,
+       "random": null,
+       "boundary": 0,
+       "coverage": 0
       }
      },
      "first_diff_case": {
       "20261201": {
+       "samples": "sample-main",
+       "random": null,
+       "boundary": "bnd-000000",
+       "coverage": "cov-000000"
+      },
+      "1": {
        "samples": "sample-main",
        "random": null,
        "boundary": "bnd-000000",
@@ -1708,7 +2274,7 @@
        "50": true
       }
      },
-     "seconds": 1.194
+     "seconds": 2.205
     },
     {
      "id": "SIGN-DROP@L54#0",
@@ -1725,10 +2291,22 @@
        "random": null,
        "boundary": 0,
        "coverage": 1
+      },
+      "1": {
+       "samples": 1,
+       "random": null,
+       "boundary": 0,
+       "coverage": 1
       }
      },
      "first_diff_case": {
       "20261201": {
+       "samples": "sample-extra-1",
+       "random": null,
+       "boundary": "bnd-000000",
+       "coverage": "cov-000001"
+      },
+      "1": {
        "samples": "sample-extra-1",
        "random": null,
        "boundary": "bnd-000000",
@@ -1757,7 +2335,7 @@
        "50": true
       }
      },
-     "seconds": 1.257
+     "seconds": 2.205
     },
     {
      "id": "ROUND-ADD@L153#0",
@@ -1774,12 +2352,24 @@
        "random": null,
        "boundary": null,
        "coverage": 0
+      },
+      "1": {
+       "samples": 0,
+       "random": 20,
+       "boundary": null,
+       "coverage": 0
       }
      },
      "first_diff_case": {
       "20261201": {
        "samples": "sample-main",
        "random": null,
+       "boundary": null,
+       "coverage": "cov-000000"
+      },
+      "1": {
+       "samples": "sample-main",
+       "random": "rand-000020",
        "boundary": null,
        "coverage": "cov-000000"
       }
@@ -1806,7 +2396,7 @@
        "50": true
       }
      },
-     "seconds": 2.199
+     "seconds": 3.312
     },
     {
      "id": "SIZEERR-DROP@L144#0",
@@ -1823,10 +2413,22 @@
        "random": null,
        "boundary": null,
        "coverage": 1
+      },
+      "1": {
+       "samples": 1,
+       "random": null,
+       "boundary": null,
+       "coverage": 1
       }
      },
      "first_diff_case": {
       "20261201": {
+       "samples": "sample-extra-1",
+       "random": null,
+       "boundary": null,
+       "coverage": "cov-000001"
+      },
+      "1": {
        "samples": "sample-extra-1",
        "random": null,
        "boundary": null,
@@ -1855,7 +2457,7 @@
        "50": true
       }
      },
-     "seconds": 2.242
+     "seconds": 3.755
     },
     {
      "id": "JUST-FLIP@L26#0",
@@ -1872,10 +2474,22 @@
        "random": null,
        "boundary": null,
        "coverage": null
+      },
+      "1": {
+       "samples": null,
+       "random": null,
+       "boundary": null,
+       "coverage": null
       }
      },
      "first_diff_case": {
       "20261201": {
+       "samples": null,
+       "random": null,
+       "boundary": null,
+       "coverage": null
+      },
+      "1": {
        "samples": null,
        "random": null,
        "boundary": null,
@@ -1904,7 +2518,7 @@
        "50": false
       }
      },
-     "seconds": 3.036
+     "seconds": 5.587
     }
    ],
    "stillborn": 0,
@@ -1970,7 +2584,7 @@
      }
     }
    },
-   "seconds": 18.934
+   "seconds": 18.498
   }
  ]
 }

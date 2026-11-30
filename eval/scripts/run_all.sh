@@ -6,12 +6,12 @@
 #   sh eval/scripts/run_all.sh heldout     # ONLY after the translator is frozen (tag freeze-v1)
 #
 # Environment: JOBS (default 3), SKIP_PUBLIC=1 (skip the GnuCOBOL corpus),
-#              SEEDS (metric 2 input seeds, default "20261201,1,2"; set SEEDS=20261201 for one run)
+#              SEEDS (metric 2 input seeds, default "20261201"; SEEDS=20261201,1,2 adds the optional 3-seed spread, about 3x the time)
 set -u
 SET="${1:?usage: run_all.sh dev|heldout}"
 case "$SET" in dev|heldout) ;; *) echo "set must be dev or heldout" >&2; exit 2 ;; esac
 JOBS="${JOBS:-3}"
-SEEDS="${SEEDS:-20261201,1,2}"
+SEEDS="${SEEDS:-20261201}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT" || exit 2
 S=eval/scripts
@@ -37,10 +37,6 @@ for pair in "toride-rule python" "toride-rule java" "baseline python" "baseline 
         --jobs "$JOBS" --out "$R/m1-$SET-$1-$2.json"
 done
 
-# metric 2: mutants of the verified toride-rule Python programs
-step "m2-$SET" python $S/metric2_mutation.py --set "$SET" --in "$R/m1-$SET-toride-rule-python.json" \
-    --seeds "$SEEDS" --jobs "$JOBS" --out "$R/m2-$SET.json"
-
 # metric 3: SAST diff, every arm and language (reuses the metric-1 work dir for toride-rule)
 for pair in "toride-rule python" "toride-rule java" "baseline python" "baseline java"; do
     set -- $pair
@@ -55,6 +51,10 @@ if [ "${SKIP_PUBLIC:-0}" != "1" ]; then
             --out "$R/public-$lang.json"
     done
 fi
+
+# metric 2 (the slow one, so last): mutants of the verified toride-rule Python programs
+step "m2-$SET" python $S/metric2_mutation.py --set "$SET" --in "$R/m1-$SET-toride-rule-python.json" \
+    --seeds "$SEEDS" --jobs "$JOBS" --out "$R/m2-$SET.json"
 
 step "summarize" python $S/summarize.py "$R"/*.json
 if [ -n "$FAILED" ]; then

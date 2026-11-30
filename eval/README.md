@@ -11,14 +11,15 @@ Python 3.10 以上、`cobc`（GnuCOBOL 3.1.2）、`gcc`/`gcov`、Java を測る�
 sh eval/scripts/run_all.sh dev        # 開発用。何度流してもよい
 sh eval/scripts/run_all.sh heldout    # 変換器を凍結（タグ freeze-v1）してから 1 回だけ
 ```
-ログは `eval/results/logs/`。`JOBS=3`（既定）、`SKIP_PUBLIC=1` で gnucobol を省略、`SEEDS=20261201` で指標 2 を 1 回だけにする。
+ログは `eval/results/logs/`。`JOBS=3`（既定）、`SKIP_PUBLIC=1` で gnucobol を省略、指標 2 は既定で種 1 つ。`SEEDS=20261201,1,2` で種を変えた 3 回（任意、時間は約 3 倍）。
+目安（4 コア・`JOBS=3`）: 指標 1 が 4 通りで 15〜20 分、指標 3 と gnucobol が数分、指標 2 が 40〜50 分（Python 版の実行が 1 件 20 ms ほどかかるため）。
 
 ## 1 つずつ
 | 数字 | コマンド |
 |---|---|
 | 指標 1（確かめられた本数 / 全本数、H、ケース一致率） | `python eval/scripts/metric1_equivalence.py --set dev --arm toride-rule --lang python --jobs 3 --out eval/results/m1-dev-toride-rule-python.json`（`--arm baseline`、`--lang java`、`--arm <翻訳の入ったディレクトリ>` も同じ） |
 | 指標 1 の副次（gnucobol 253 本） | `python eval/scripts/metric1_public.py --lang python --jobs 3 --out eval/results/public-python.json` |
-| 指標 2（検出率） | `python eval/scripts/metric2_mutation.py --set dev --in eval/results/m1-dev-toride-rule-python.json --seeds 20261201,1,2 --jobs 3 --out eval/results/m2-dev.json` |
+| 指標 2（検出率） | `python eval/scripts/metric2_mutation.py --set dev --in eval/results/m1-dev-toride-rule-python.json --jobs 3 --out eval/results/m2-dev.json`（`--seeds 20261201,1,2` で 3 回） |
 | 指標 3（SAST 差分） | `python eval/scripts/metric3_sast.py --set dev --arm toride-rule --lang python --jobs 3 --out eval/results/m3-dev-toride-rule-python.json` |
 | 表 | `python eval/scripts/summarize.py eval/results/*.json` → `eval/results/SUMMARY.md` |
 

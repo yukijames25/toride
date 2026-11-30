@@ -239,8 +239,7 @@ def one_program(job: dict) -> dict:
                 "cases_excluded_because_the_unmutated_translation_differs":
                     {name: len(v) for name, v in skip[seed].items()}}
 
-    rows = []
-    for m in chosen:
+    def run_mutant(m) -> dict:
         row = {"id": m.id, "operator": m.operator, "line": m.line, "description": m.description,
                "target": getattr(m, "target", "ir"), "stillborn": False, "stillborn_reason": None,
                "identical_to_original": None, "first_diff": {}, "first_diff_case": {}}
@@ -274,9 +273,18 @@ def one_program(job: dict) -> dict:
                 target.close()
             row["detected"] = detection_row(row["first_diff"][str(seeds[0])], budgets)
         row["seconds"] = round(time.perf_counter() - t0, 3)
-        rows.append(row)
         if not job["keep_mutants"]:
             shutil.rmtree(out_dir, ignore_errors=True)
+        return row
+
+    # one thread per mutant in flight: each mutant runs in its own worker process, the
+    # reference is a read-only cache, so the threads only wait on pipes and compare bytes
+    if job["jobs"] > 1 and len(chosen) > 1:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=job["jobs"]) as pool:
+            rows = list(pool.map(run_mutant, chosen))
+    else:
+        rows = [run_mutant(m) for m in chosen]
     for r in refs.values():
         r.close()
     entry["mutants"] = rows
@@ -313,7 +321,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--seeds", help="input-generation seeds, comma-separated; the first is the "
                                     "primary one (e.g. 20261201,1,2 for the spread)")
     ap.add_argument("--programs", help="comma-separated subset (smoke runs only)")
-    ap.add_argument("--jobs", type=int, default=1)
+    ap.add_argument("--jobs", type=int, default=1, help="mutants tested in parallel")
     ap.add_argument("--include-rt", action="store_true",
                     help="also use the RT- (runtime library) mutants; not the protocol's setting")
     ap.add_argument("--keep-mutants", action="store_true", help="keep the generated mutants on disk")
@@ -375,9 +383,10 @@ def main(argv: list[str] | None = None) -> int:
         jobs = [{"program": vars(p), "k": args.k, "select_seed": args.seed, "seeds": seeds,
                  "budgets": budgets, "timeout": args.timeout, "workdir": workdir,
                  "include_rt": args.include_rt, "keep_mutants": args.keep_mutants,
-                 "cache_root": args.cache_root, "verbose": not args.quiet} for p in programs]
+                 "cache_root": args.cache_root, "verbose": not args.quiet, "jobs": args.jobs}
+                for p in programs]
         t0 = time.perf_counter()
-        entries = E.parallel_map(one_program, jobs, args.jobs)
+        entries = [one_program(j) for j in jobs]     # --jobs parallelizes over the mutants
         result["wall_seconds"] = round(time.perf_counter() - t0, 3)
         result["summary"] = summarize(entries, budgets, seeds)
         result["programs"] = entries

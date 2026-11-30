@@ -13,3 +13,4 @@ out/
 *.gcda
 *.gcno
 .coverage
+eval/.cache/
