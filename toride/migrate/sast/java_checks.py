@@ -165,6 +165,7 @@ def _tainted_names(text: str) -> set[str]:
 def scan_source(source: str, filename: str = "<java>") -> list[SastFinding]:
     """Run every fallback rule on one Java source text."""
     text = blank_comments(source)       # comments blanked; used to read arguments and literals
+    text = text.replace("'\"'", "' '").replace("'\\\"'", "'  '")    # char literals holding a quote
     code = mask_strings(text)           # literals blanked too; used to locate calls
     lines = source.splitlines()
     out: list[SastFinding] = []
