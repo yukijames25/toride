@@ -8,3 +8,8 @@
 - 15:20 **NIST COBOL-85 スイートは取得できず**。GnuCOBOL の tarball には newcob.val が入っておらず（別途ダウンロードが必要）、配布元（itl.nist.gov / gnucobol.sourceforge.io）はこの環境のネットワーク規則で遮断。
   代わりの公開データとして、GnuCOBOL 3.1.2 の tarball（Ubuntu ミラーから取得可）に入っている GnuCOBOL 自身のテストスイートを使う。semgrep.dev も遮断のため、semgrep はローカルルールのみ。
 - 15:35 骨組み（CLI・結果形式）と設計の契約（DESIGN.md / COBOL_SUBSET.md）を作成。
+- 15:36 A（shield）・HTML 報告・D（attack）が完成（テスト 227 件 / 46 件合格）。公開コーパス抽出（GnuCOBOL 同梱テスト 693 件中 253 件採用）。
+- 15:40 dev コーパス 12 本・フロントエンド（COBOL → IR、テスト 100 件）完成。Python / Java バックエンドとベースライン翻訳を開始。
+  - 注意: フロントエンドの担当が最後に heldout の 12 本も「構文解析だけ」通した（直しは無し）。heldout は構文解析の確認にだけ触れており、変換器の実装は見ていない。バックエンド担当には heldout を読まない・動かさないよう指示。
+  - heldout のファイルは途中経過のチェックポイントで git には入っているが、凍結前に流さない。
+- 15:50 heldout コーパス 12 本完成。
