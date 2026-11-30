@@ -1,11 +1,10 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CHKDIGIT.
       *****************************************************************
-      * ACCOUNT / REFERENCE NUMBER CHECK DIGIT VERIFICATION           *
+      * ACCOUNT NUMBER CHECK DIGIT VERIFICATION (HYPHENS IGNORED)     *
       *   LUHN   MODULUS 10 "DOUBLE-ADD-DOUBLE", 12 TO 19 DIGITS      *
       *   MOD11  MODULUS 11, WEIGHTS 10..2, 9 DIGITS + CHECK (0-9,X)  *
       *   BANK7  MODULUS 10, WEIGHTS 3-1-3-1-3-1, 6 DIGITS + CHECK    *
-      * HYPHENS IN THE NUMBER ARE IGNORED.                            *
       *****************************************************************
        ENVIRONMENT DIVISION.
        DATA DIVISION.
@@ -236,12 +235,8 @@
        G-010.
            MOVE WS-DIGITS (WS-LEN:1) TO WS-ACTUAL.
            MOVE SPACES TO WS-MASK.
-           IF WS-LEN > 4
-               MOVE ALL "*" TO WS-MASK (1:WS-LEN - 4)
-               MOVE WS-DIGITS (WS-LEN - 3:4) TO WS-MASK (WS-LEN - 3:4)
-           ELSE
-               MOVE WS-DIGITS TO WS-MASK
-           END-IF.
+           MOVE ALL "*" TO WS-MASK (1:WS-LEN - 4).
+           MOVE WS-DIGITS (WS-LEN - 3:4) TO WS-MASK (WS-LEN - 3:4).
            IF WS-ACTUAL = WS-EXPECTED
                ADD 1 TO WS-VALID-CNT
                DISPLAY WS-SCHEME " " WS-MASK " LEN " WS-LEN
@@ -252,5 +247,3 @@
                    " HYPHENS " WS-HYPHENS " INVALID - CHECK DIGIT "
                    WS-ACTUAL " EXPECTED " WS-EXPECTED
            END-IF.
-       G-EXIT.
-           EXIT.

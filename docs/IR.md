@@ -140,6 +140,9 @@ conditions, subscripts, reference modification, function arguments and EVALUATE 
 `A = 2 OR NOT > 0` -> `Or[A = 2, A <= 0]`. All four were checked against cobc. The subject node is *shared by
 copy semantics only in JSON*: in memory the same `Ref` object may appear in several Relations — do not mutate nodes.
 Not supported: abbreviation across parentheses (`A = (1 OR 2)`) -> ParseError.
+Class and sign conditions never become the implied subject (`A IS ZERO OR B` is a ParseError here; cobc itself
+rejects some of these forms). `tests/migrate/cobol/test_cobol_oracle.py` compiles 34 conditions with cobc, runs
+them for 14 value combinations and checks that the expanded IR evaluates to the same truth values.
 
 ## 5. Statements
 
@@ -201,8 +204,7 @@ line-sequential padding/trimming, DISPLAY formatting. Ask cobc, not this documen
 
 ## 7. What raises UnsupportedFeature
 
-COPY/REPLACE are not detected specially (COPY surfaces as an unsupported statement or a ParseError in the data
-division). Explicitly rejected: CALL, SORT, MERGE, ALTER, REWRITE/DELETE/START, DECLARATIVES, SPECIAL-NAMES/
+Explicitly rejected: COPY / REPLACE (anywhere), CALL, SORT, MERGE, ALTER, REWRITE/DELETE/START, DECLARATIVES, SPECIAL-NAMES/
 REPOSITORY entries, LINKAGE/LOCAL-STORAGE/SCREEN/REPORT sections, PROCEDURE DIVISION USING, levels 66/78,
 USAGE COMP-1/2/5/INDEX/POINTER/..., SYNC, EXTERNAL/GLOBAL, PIC `P`, >18 digits, OCCURS DEPENDING ON, >2 table
 dimensions, INDEXED/RELATIVE files, ASSIGN TO a data item, SD, RECORD VARYING, MOVE/ADD/SUBTRACT CORRESPONDING,

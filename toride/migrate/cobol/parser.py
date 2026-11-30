@@ -24,6 +24,12 @@ UNSUPPORTED_VERBS = {
     "JSON", "XML",
 }
 VERBS = SUPPORTED_VERBS | UNSUPPORTED_VERBS
+# words that can never be a paragraph name even when followed by a period
+NOT_PROC_NAMES = VERBS | {
+    "END-" + v for v in ("ACCEPT", "ADD", "CALL", "COMPUTE", "DELETE", "DISPLAY",
+                         "DIVIDE", "EVALUATE", "IF", "MULTIPLY", "PERFORM", "READ",
+                         "RETURN", "REWRITE", "SEARCH", "START", "STRING", "SUBTRACT",
+                         "UNSTRING", "WRITE")} | {"ELSE", "WHEN", "THEN", "DECLARATIVES"}
 
 FIGURATIVES = {
     "ZERO": "ZERO", "ZEROS": "ZERO", "ZEROES": "ZERO",
@@ -60,6 +66,9 @@ NEGATE = {"=": "<>", "<>": "=", "<": ">=", ">=": "<", ">": "<=", "<=": ">"}
 class Parser:
     def __init__(self, text: str, name: str = ""):
         self.toks: list[Token] = tokenize(text)
+        for t in self.toks:
+            if t.kind == WORD and t.value in ("COPY", "REPLACE"):
+                raise UnsupportedFeature(t.value, t.line)
         self.pos = 0
         self.prog = ir.Program(source_name=name)
         self.by_name: dict[str, list[int]] = {}
@@ -1015,7 +1024,7 @@ class Parser:
             t = self.toks[i]
             if t.kind == EOF:
                 break
-            if start and t.kind in (WORD, NUM) and t.value not in VERBS:
+            if start and t.kind in (WORD, NUM) and t.value not in NOT_PROC_NAMES:
                 n1 = self.toks[i + 1]
                 if n1.kind == DOT:
                     if t.kind == NUM:
@@ -1037,15 +1046,15 @@ class Parser:
         self.prog.sections.append(sec)
         while self.tok.kind != EOF:
             t = self.tok
-            if t.kind == WORD and t.value not in VERBS and self.peek().kind == DOT \
-                    and not t.value.startswith("END-"):
+            if t.kind == WORD and t.value not in NOT_PROC_NAMES \
+                    and self.peek().kind == DOT:
                 self.advance()
                 self.advance()
                 para = ir.Paragraph(name=t.value, line=t.line)
                 sec.paragraphs.append(para)
                 continue
             if t.kind == WORD and self.peek().kind == WORD and \
-                    self.peek().value == "SECTION" and t.value not in VERBS:
+                    self.peek().value == "SECTION" and t.value not in NOT_PROC_NAMES:
                 self.advance()
                 self.advance()
                 if self.tok.kind == NUM:

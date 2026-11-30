@@ -1,13 +1,8 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LOYALTY.
-      *****************************************************************
       * MEMBER LOYALTY POINT LEDGER                                   *
-      * LINE 1    : PROCESSING DATE (YYYYMMDD)                        *
-      * LINE 2... : POINT TRANSACTIONS, ANY MEMBER ORDER              *
-      * POINTS EXPIRE BY AGE IN MONTHS RELATIVE TO THE PROCESSING DATE*
-      * MEMBER NAMES ARRIVE IN SHIFT-JIS AND ARE HANDLED AS BYTES.    *
-      *****************************************************************
-       ENVIRONMENT DIVISION.
+      * LINE 1 = PROCESSING DATE YYYYMMDD, THEN POINT TRANSACTIONS.   *
+      * POINTS EXPIRE BY AGE IN MONTHS.  NAMES ARE SHIFT-JIS BYTES.   *
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  HDR-LINE.
@@ -15,7 +10,6 @@
                10  HDR-YYYY        PIC 9(4).
                10  HDR-MM          PIC 99.
                10  HDR-DD          PIC 99.
-           05  FILLER              PIC X(32).
        01  TXN-LINE.
            05  TXN-MEMBER          PIC X(6).
            05  TXN-NAME            PIC X(16).
@@ -28,7 +22,6 @@
            05  TXN-AMOUNT-X        PIC X(7).
            05  TXN-AMOUNT REDEFINES TXN-AMOUNT-X PIC 9(7).
            05  TXN-RANK            PIC X.
-           05  FILLER              PIC X.
        01  MONTH-DAYS-DATA         PIC X(24)
                                    VALUE "312831303130313130313031".
        01  MONTH-DAYS-TABLE REDEFINES MONTH-DAYS-DATA.
@@ -80,11 +73,7 @@
                STOP RUN
            END-IF
            DISPLAY "POINT LEDGER AS OF " HDR-YYYY "/" HDR-MM "/" HDR-DD
-           PERFORM VARYING WS-M FROM 1 BY 1 UNTIL WS-M > 9
-               MOVE SPACES TO MB-ID (WS-M) MB-NAME (WS-M)
-               MOVE ZERO TO MB-EARNED (WS-M) MB-EXPIRED (WS-M)
-                            MB-REDEEMED (WS-M) MB-BALANCE (WS-M)
-           END-PERFORM
+           INITIALIZE MEMBER-TABLE
            PERFORM READ-TXN UNTIL INPUT-ENDED OR WS-TXN-CNT >= 100
            PERFORM PRINT-MEMBER
                VARYING WS-M FROM 1 BY 1 UNTIL WS-M > WS-MEM-CNT
@@ -93,7 +82,6 @@
                MOVE 4 TO RETURN-CODE
            END-IF
            STOP RUN.
-
        READ-TXN.
            MOVE SPACES TO TXN-LINE
            ACCEPT TXN-LINE
@@ -103,27 +91,22 @@
                ADD 1 TO WS-TXN-CNT
                PERFORM POST-TXN THRU POST-TXN-EXIT
            END-IF.
-
        POST-TXN.
-           MOVE TXN-DATE TO CHK-DATE
-           PERFORM CHECK-DATE THRU CHECK-DATE-EXIT
+           MOVE TXN-DATE TO CHK-DATE.
+           PERFORM CHECK-DATE THRU CHECK-DATE-EXIT.
            IF NOT DATE-IS-VALID
                DISPLAY TXN-MEMBER " ERROR: BAD DATE " CHK-DATE-X
-               GO TO POST-TXN-ERROR
-           END-IF
+               GO TO POST-TXN-ERROR.
            IF TXN-DATE > HDR-DATE
                DISPLAY TXN-MEMBER " ERROR: FUTURE DATED " CHK-DATE-X
-               GO TO POST-TXN-ERROR
-           END-IF
+               GO TO POST-TXN-ERROR.
            IF TXN-AMOUNT-X NOT NUMERIC OR TXN-AMOUNT-X = "0000000"
                DISPLAY TXN-MEMBER " ERROR: BAD AMOUNT"
-               GO TO POST-TXN-ERROR
-           END-IF
-           PERFORM FIND-MEMBER
+               GO TO POST-TXN-ERROR.
+           PERFORM FIND-MEMBER.
            IF WS-M > 8
                DISPLAY TXN-MEMBER " ERROR: MEMBER TABLE FULL"
-               GO TO POST-TXN-ERROR
-           END-IF
+               GO TO POST-TXN-ERROR.
            COMPUTE WS-AGE-MONTHS =
                (HDR-YYYY * 12 + HDR-MM) - (TXN-YYYY * 12 + TXN-MM)
            IF TXN-DD > HDR-DD AND WS-AGE-MONTHS > 0
@@ -162,7 +145,6 @@
            ADD 1 TO WS-ERR-CNT.
        POST-TXN-EXIT.
            EXIT.
-
        EARN-PURCHASE.
            DIVIDE TXN-AMOUNT BY 100
                GIVING WS-BASE-PTS REMAINDER WS-ODD-YEN
@@ -182,9 +164,6 @@
                IF CUSTOMER-DAY
                    ADD WS-BASE-PTS TO WS-PTS
                END-IF
-               IF TXN-AMOUNT >= 50000
-                   ADD 500 TO WS-PTS
-               END-IF
                EVALUATE WS-AGE-MONTHS
                    WHEN 0 THRU 21
                        CONTINUE
@@ -194,27 +173,18 @@
                        MOVE "EXPIRED" TO WS-STATUS-TEXT
                END-EVALUATE
            END-IF.
-
        REDEEM-POINTS.
-           DIVIDE TXN-AMOUNT BY 500 GIVING WS-Q REMAINDER WS-R400
-           IF WS-R400 NOT = 0
-               DISPLAY TXN-MEMBER " ERROR: REDEEM IN UNITS OF 500"
+           IF TXN-AMOUNT > MB-BALANCE (WS-M)
+               MOVE MB-BALANCE (WS-M) TO WS-ED-BAL
+               DISPLAY TXN-MEMBER " ERROR: INSUFFICIENT POINTS,"
+                   " BALANCE " WS-ED-BAL
                ADD 1 TO WS-ERR-CNT
            ELSE
-               IF TXN-AMOUNT > MB-BALANCE (WS-M)
-                   MOVE MB-BALANCE (WS-M) TO WS-ED-BAL
-                   DISPLAY TXN-MEMBER " ERROR: INSUFFICIENT POINTS,"
-                       " BALANCE " WS-ED-BAL
-                   ADD 1 TO WS-ERR-CNT
-               ELSE
-                   SUBTRACT TXN-AMOUNT FROM MB-BALANCE (WS-M)
-                   ADD TXN-AMOUNT TO MB-REDEEMED (WS-M)
-                   MOVE TXN-AMOUNT TO WS-ED-PTS
-                   DISPLAY TXN-MEMBER " R " CHK-DATE-X " USED "
-                       WS-ED-PTS
-               END-IF
+               SUBTRACT TXN-AMOUNT FROM MB-BALANCE (WS-M)
+               ADD TXN-AMOUNT TO MB-REDEEMED (WS-M)
+               MOVE TXN-AMOUNT TO WS-ED-PTS
+               DISPLAY TXN-MEMBER " R " CHK-DATE-X " USED " WS-ED-PTS
            END-IF.
-
        FIND-MEMBER.
            PERFORM VARYING WS-M FROM 1 BY 1
                    UNTIL WS-M > WS-MEM-CNT
@@ -232,7 +202,6 @@
                        MB-NAME (WS-M) (1:10) "]"
                END-IF
            END-IF.
-
        PRINT-MEMBER.
            PERFORM VARYING WS-NAME-LEN FROM 16 BY -1
                    UNTIL WS-NAME-LEN = 0
@@ -253,39 +222,29 @@
                END-STRING
            END-IF
            DISPLAY "MEMBER [" WS-LABEL "] NAME BYTES " WS-NAME-LEN
-           MOVE MB-EARNED (WS-M) TO WS-ED-PTS
-           DISPLAY "   EARNED   " WS-ED-PTS
-           MOVE MB-EXPIRED (WS-M) TO WS-ED-PTS
-           DISPLAY "   EXPIRED  " WS-ED-PTS
-           MOVE MB-REDEEMED (WS-M) TO WS-ED-PTS
-           DISPLAY "   REDEEMED " WS-ED-PTS
+           DISPLAY "   EARNED " MB-EARNED (WS-M) " EXPIRED "
+               MB-EXPIRED (WS-M) " REDEEMED " MB-REDEEMED (WS-M)
            MOVE MB-BALANCE (WS-M) TO WS-ED-BAL
+           MOVE SPACES TO WS-STATUS-TEXT
            IF MB-BALANCE (WS-M) >= 10000
-               DISPLAY "   BALANCE  " WS-ED-BAL " GOLD CANDIDATE"
-           ELSE
-               DISPLAY "   BALANCE  " WS-ED-BAL
-           END-IF.
-
+               MOVE "GOLD CANDIDATE" TO WS-STATUS-TEXT
+           END-IF
+           DISPLAY "   BALANCE  " WS-ED-BAL " " WS-STATUS-TEXT.
        CHECK-DATE.
-           MOVE "N" TO WS-DATE-OK
+           MOVE "N" TO WS-DATE-OK.
            IF CHK-DATE-X NOT NUMERIC
-               GO TO CHECK-DATE-EXIT
-           END-IF
+               GO TO CHECK-DATE-EXIT.
            IF CHK-YYYY < 1990 OR CHK-MM < 1 OR CHK-MM > 12
-               GO TO CHECK-DATE-EXIT
-           END-IF
-           MOVE MONTH-DAYS (CHK-MM) TO WS-MAX-DAY
-           DIVIDE CHK-YYYY BY 4 GIVING WS-Q REMAINDER WS-R4
-           DIVIDE CHK-YYYY BY 100 GIVING WS-Q REMAINDER WS-R100
-           DIVIDE CHK-YYYY BY 400 GIVING WS-Q REMAINDER WS-R400
+               GO TO CHECK-DATE-EXIT.
+           MOVE MONTH-DAYS (CHK-MM) TO WS-MAX-DAY.
+           DIVIDE CHK-YYYY BY 4 GIVING WS-Q REMAINDER WS-R4.
+           DIVIDE CHK-YYYY BY 100 GIVING WS-Q REMAINDER WS-R100.
+           DIVIDE CHK-YYYY BY 400 GIVING WS-Q REMAINDER WS-R400.
            IF CHK-MM = 2
-               IF (WS-R4 = 0 AND WS-R100 NOT = 0) OR WS-R400 = 0
-                   MOVE 29 TO WS-MAX-DAY
-               END-IF
-           END-IF
+              AND ((WS-R4 = 0 AND WS-R100 NOT = 0) OR WS-R400 = 0)
+               MOVE 29 TO WS-MAX-DAY.
            IF CHK-DD < 1 OR CHK-DD > WS-MAX-DAY
-               GO TO CHECK-DATE-EXIT
-           END-IF
+               GO TO CHECK-DATE-EXIT.
            MOVE "Y" TO WS-DATE-OK.
        CHECK-DATE-EXIT.
            EXIT.

@@ -1,10 +1,8 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INSPREM.
-      *----------------------------------------------------------------
       * LIFE INSURANCE PREMIUM RATING
-      * ONE APPLICATION PER INPUT LINE.  THE RATE PER 1,000 OF COVER
-      * DEPENDS ON AGE BAND AND SMOKER STATUS, THEN PLAN, SEX, SIZE
-      * AND PAYMENT MODE FACTORS ARE APPLIED.
+      * RATE PER 1,000 OF COVER BY AGE BAND AND SMOKER STATUS, THEN
+      * PLAN, SEX, SIZE AND PAYMENT MODE FACTORS.
       *----------------------------------------------------------------
        ENVIRONMENT DIVISION.
        DATA DIVISION.
@@ -24,7 +22,6 @@
                88  MODE-SEMI           VALUE "S".
                88  MODE-MONTHLY        VALUE "M".
            05  APP-RIDERS-X        PIC X.
-           05  FILLER              PIC X(14).
        01  WS-FLAGS.
            05  WS-DONE-FLAG        PIC X VALUE "N".
                88  WS-DONE             VALUE "Y".
@@ -64,7 +61,6 @@
            05  PR-NET              PIC $$,$$$,$$9.99.
            05  PR-DUE              PIC *,***,**9.
            05  PR-YEAR             PIC ZZ,ZZZ,ZZ9.
-           05  PR-CNT              PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-CONTROL.
            PERFORM UNTIL WS-DONE OR WS-LINES >= 150
@@ -78,15 +74,13 @@
                END-IF
            END-PERFORM
            PERFORM PRINT-SUMMARY
+           IF WS-REFER-CNT > 0
+               MOVE 4 TO RETURN-CODE
+           END-IF
            IF WS-INVALID-CNT > 0
                MOVE 8 TO RETURN-CODE
-           ELSE
-               IF WS-REFER-CNT > 0
-                   MOVE 4 TO RETURN-CODE
-               END-IF
            END-IF
            STOP RUN.
-
        RATE-APPLICATION.
            MOVE SPACE TO WS-RESULT
            PERFORM EDIT-APPLICATION
@@ -109,7 +103,6 @@
                WHEN OTHER
                    ADD 1 TO WS-INVALID-CNT
            END-EVALUATE.
-
        EDIT-APPLICATION.
            IF APP-AGE-X NOT NUMERIC
                DISPLAY APP-POLICY " INVALID AGE [" APP-AGE-X "]"
@@ -138,19 +131,17 @@
                SET APP-INVALID TO TRUE
            END-IF
            IF APP-RIDERS-X = SPACE
-               MOVE 0 TO WS-RIDERS
+               MOVE "0" TO APP-RIDERS-X
+           END-IF
+           IF APP-RIDERS-X NUMERIC
+               MOVE APP-RIDERS-X TO WS-RIDERS
            ELSE
-               IF APP-RIDERS-X NUMERIC
-                   MOVE APP-RIDERS-X TO WS-RIDERS
-               ELSE
-                   DISPLAY APP-POLICY " INVALID RIDER COUNT"
-                   SET APP-INVALID TO TRUE
-               END-IF
+               DISPLAY APP-POLICY " INVALID RIDER COUNT"
+               SET APP-INVALID TO TRUE
            END-IF
            IF NOT APP-INVALID
                MOVE APP-AGE-X TO WS-AGE
            END-IF.
-
        FIND-BASE-RATE.
            EVALUATE WS-AGE ALSO APP-SMOKER
                WHEN 18 THRU 29 ALSO "N"
@@ -190,12 +181,10 @@
                    DISPLAY APP-POLICY " UNKNOWN PLAN " APP-PLAN
                    SET APP-INVALID TO TRUE
            END-EVALUATE
+           MOVE 1.00 TO WS-SEX-FACTOR
            IF SEX-FEMALE
                MOVE 0.92 TO WS-SEX-FACTOR
-           ELSE
-               MOVE 1.00 TO WS-SEX-FACTOR
            END-IF.
-
        COMPUTE-PREMIUM.
       *    COVER IS RATED IN COMPLETE THOUSANDS ONLY
            COMPUTE WS-UNITS = WS-COVER / 1000
@@ -239,7 +228,6 @@
                GIVING WS-YEAR-COST
            ADD WS-MODAL-DUE TO WS-TOTAL-DUE
            SET APP-ACCEPTED TO TRUE.
-
        PRINT-QUOTE.
            MOVE WS-COVER TO PR-COVER
            MOVE WS-RATE TO PR-RATE
@@ -254,16 +242,9 @@
            MOVE WS-YEAR-COST TO PR-YEAR
            DISPLAY "   NET ANNUAL " PR-NET "  MODE " APP-MODE
                " DUE " PR-DUE " X " WS-INSTALMENTS " = " PR-YEAR.
-
        PRINT-SUMMARY.
            DISPLAY "=== RATING SUMMARY ==="
-           MOVE WS-ACCEPT-CNT TO PR-CNT
-           DISPLAY "ACCEPTED " PR-CNT
-           MOVE WS-DECLINE-CNT TO PR-CNT
-           DISPLAY "DECLINED " PR-CNT
-           MOVE WS-REFER-CNT TO PR-CNT
-           DISPLAY "REFERRED " PR-CNT
-           MOVE WS-INVALID-CNT TO PR-CNT
-           DISPLAY "INVALID  " PR-CNT
+           DISPLAY "ACCEPTED " WS-ACCEPT-CNT " DECLINED " WS-DECLINE-CNT
+           DISPLAY "REFERRED " WS-REFER-CNT " INVALID  " WS-INVALID-CNT
            MOVE WS-TOTAL-DUE TO PR-YEAR
            DISPLAY "FIRST INSTALMENTS DUE " PR-YEAR.

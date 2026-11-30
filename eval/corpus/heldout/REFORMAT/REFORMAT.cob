@@ -109,41 +109,13 @@
                MOVE 4 TO RETURN-CODE
            END-IF
            STOP RUN.
-
        CONVERT-RECORD.
            IF IN-REC (1:1) = "#"
                ADD 1 TO WS-SKIPPED
                EXIT PARAGRAPH
            END-IF
            MOVE "N" TO WS-REJECT-FLAG
-           MOVE SPACES TO WS-SPLIT WS-REASON
-           MOVE ZERO TO WS-FIELD-CNT
-           UNSTRING IN-REC DELIMITED BY ","
-               INTO F-ID F-NAME F-PREF F-POSTAL F-BAL F-STATUS F-EXTRA
-               TALLYING IN WS-FIELD-CNT
-           END-UNSTRING
-           IF WS-FIELD-CNT NOT = 6
-               MOVE "WRONG FIELD COUNT" TO WS-REASON
-               SET REC-REJECTED TO TRUE
-           END-IF
-           IF NOT REC-REJECTED
-               PERFORM EDIT-ID
-           END-IF
-           IF NOT REC-REJECTED
-               PERFORM EDIT-NAME
-           END-IF
-           IF NOT REC-REJECTED
-               PERFORM EDIT-PREFECTURE
-           END-IF
-           IF NOT REC-REJECTED
-               PERFORM EDIT-POSTAL
-           END-IF
-           IF NOT REC-REJECTED
-               PERFORM EDIT-BALANCE
-           END-IF
-           IF NOT REC-REJECTED
-               PERFORM EDIT-STATUS
-           END-IF
+           PERFORM SPLIT-FIELDS THRU EDIT-EXIT
            IF REC-REJECTED
                ADD 1 TO WS-REJECTED
                DISPLAY "LINE " WS-LINE-NO " REJECTED - " WS-REASON
@@ -153,51 +125,49 @@
                ADD 1 TO WS-WRITTEN
                ADD HR-BALANCE TO WS-HASH-TOTAL
            END-IF.
-
+      *    THE EDITS BELOW RUN TOP TO BOTTOM AS ONE PERFORM RANGE;
+      *    THE FIRST FAILURE JUMPS TO EDIT-REJECT.
+       SPLIT-FIELDS.
+           MOVE SPACES TO WS-SPLIT WS-REASON.
+           MOVE ZERO TO WS-FIELD-CNT.
+           UNSTRING IN-REC DELIMITED BY ","
+               INTO F-ID F-NAME F-PREF F-POSTAL F-BAL F-STATUS F-EXTRA
+               TALLYING IN WS-FIELD-CNT.
+           IF WS-FIELD-CNT NOT = 6
+               MOVE "WRONG FIELD COUNT" TO WS-REASON
+               GO TO EDIT-REJECT.
        EDIT-ID.
-           MOVE ZERO TO WS-LEN
+           MOVE ZERO TO WS-LEN.
            INSPECT F-ID TALLYING WS-LEN
-               FOR CHARACTERS BEFORE INITIAL SPACE
+               FOR CHARACTERS BEFORE INITIAL SPACE.
            IF WS-LEN = 0 OR WS-LEN > 6
                MOVE "ID LENGTH" TO WS-REASON
-               SET REC-REJECTED TO TRUE
-           ELSE
-               MOVE F-ID (1:WS-LEN) TO WS-ID-RJ
-               INSPECT WS-ID-RJ REPLACING LEADING SPACE BY "0"
-               IF WS-ID-RJ NUMERIC
-                   MOVE WS-ID-RJ TO HR-ID
-               ELSE
-                   MOVE "ID NOT NUMERIC" TO WS-REASON
-                   SET REC-REJECTED TO TRUE
-               END-IF
-           END-IF.
-
+               GO TO EDIT-REJECT.
+           MOVE F-ID (1:WS-LEN) TO WS-ID-RJ.
+           INSPECT WS-ID-RJ REPLACING LEADING SPACE BY "0".
+           IF WS-ID-RJ NOT NUMERIC
+               MOVE "ID NOT NUMERIC" TO WS-REASON
+               GO TO EDIT-REJECT.
+           MOVE WS-ID-RJ TO HR-ID.
        EDIT-NAME.
            PERFORM VARYING WS-LEN FROM 24 BY -1 UNTIL WS-LEN = 0
                IF F-NAME (WS-LEN:1) NOT = SPACE
                    EXIT PERFORM
                END-IF
-           END-PERFORM
+           END-PERFORM.
            IF WS-LEN = 0
                MOVE "NAME MISSING" TO WS-REASON
-               SET REC-REJECTED TO TRUE
-           ELSE
-               MOVE F-NAME TO HR-NAME
-               IF WS-LEN > 12
-                   MOVE "T" TO HR-NAME-CUT
-                   ADD 1 TO WS-TRUNCATED
-               ELSE
-                   MOVE SPACE TO HR-NAME-CUT
-               END-IF
-           END-IF.
-
+               GO TO EDIT-REJECT.
+           MOVE F-NAME TO HR-NAME.
+           MOVE SPACE TO HR-NAME-CUT.
+           IF WS-LEN > 12
+               MOVE "T" TO HR-NAME-CUT
+               ADD 1 TO WS-TRUNCATED.
        EDIT-PREFECTURE.
            IF F-PREF (1:2) NOT NUMERIC OR F-PREF (3:2) NOT = SPACES
                MOVE "PREFECTURE CODE" TO WS-REASON
-               SET REC-REJECTED TO TRUE
-               EXIT PARAGRAPH
-           END-IF
-           MOVE F-PREF (1:2) TO WS-PREF-N
+               GO TO EDIT-REJECT.
+           MOVE F-PREF (1:2) TO WS-PREF-N.
            EVALUATE WS-PREF-N
                WHEN 1
                    MOVE "HOKKAIDO" TO HR-REGION
@@ -217,21 +187,18 @@
                    MOVE "KYUSHU" TO HR-REGION
                WHEN OTHER
                    MOVE "PREFECTURE RANGE" TO WS-REASON
-                   SET REC-REJECTED TO TRUE
+                   GO TO EDIT-REJECT
            END-EVALUATE.
-
        EDIT-POSTAL.
-           MOVE ZERO TO WS-HYPHENS
-           MOVE SPACES TO WS-POST-1 WS-POST-2
-           INSPECT F-POSTAL TALLYING WS-HYPHENS FOR ALL "-"
+           MOVE ZERO TO WS-HYPHENS.
+           MOVE SPACES TO WS-POST-1 WS-POST-2.
+           INSPECT F-POSTAL TALLYING WS-HYPHENS FOR ALL "-".
            IF WS-HYPHENS = 0
                MOVE F-POSTAL (1:3) TO WS-POST-1
                MOVE F-POSTAL (4:5) TO WS-POST-2
            ELSE
                UNSTRING F-POSTAL DELIMITED BY "-"
-                   INTO WS-POST-1 WS-POST-2
-               END-UNSTRING
-           END-IF
+                   INTO WS-POST-1 WS-POST-2.
            IF WS-POST-1 (1:3) NUMERIC AND WS-POST-1 (4:2) = SPACES
               AND WS-POST-2 (1:4) NUMERIC AND WS-POST-2 (5:1) = SPACE
               AND WS-HYPHENS < 2 AND F-POSTAL (9:2) = SPACES
@@ -240,47 +207,39 @@
                    DELIMITED BY SIZE INTO HR-POSTAL
            ELSE
                MOVE "POSTAL CODE" TO WS-REASON
-               SET REC-REJECTED TO TRUE
-           END-IF.
-
+               GO TO EDIT-REJECT.
        EDIT-BALANCE.
-           MOVE ZERO TO WS-LEN
+           MOVE ZERO TO WS-LEN.
+           MOVE 1 TO WS-BAL-START.
            INSPECT F-BAL TALLYING WS-LEN
-               FOR CHARACTERS BEFORE INITIAL SPACE
+               FOR CHARACTERS BEFORE INITIAL SPACE.
            IF F-BAL (1:1) = "-"
                MOVE 2 TO WS-BAL-START
-               SUBTRACT 1 FROM WS-LEN
-           ELSE
-               MOVE 1 TO WS-BAL-START
-           END-IF
+               SUBTRACT 1 FROM WS-LEN.
            IF WS-LEN = 0 OR WS-LEN > 9
                MOVE "BALANCE LENGTH" TO WS-REASON
-               SET REC-REJECTED TO TRUE
-               EXIT PARAGRAPH
-           END-IF
-           MOVE F-BAL (WS-BAL-START:WS-LEN) TO WS-BAL-RJ
-           INSPECT WS-BAL-RJ REPLACING LEADING SPACE BY "0"
+               GO TO EDIT-REJECT.
+           MOVE F-BAL (WS-BAL-START:WS-LEN) TO WS-BAL-RJ.
+           INSPECT WS-BAL-RJ REPLACING LEADING SPACE BY "0".
            IF WS-BAL-RJ NOT NUMERIC
                MOVE "BALANCE NOT NUMERIC" TO WS-REASON
-               SET REC-REJECTED TO TRUE
+               GO TO EDIT-REJECT.
+           IF WS-BAL-START = 2
+               COMPUTE HR-BALANCE = ZERO - WS-BAL-UNSIGNED
            ELSE
-               IF WS-BAL-START = 2
-                   COMPUTE HR-BALANCE = ZERO - WS-BAL-UNSIGNED
-               ELSE
-                   MOVE WS-BAL-UNSIGNED TO HR-BALANCE
-               END-IF
-           END-IF.
-
+               MOVE WS-BAL-UNSIGNED TO HR-BALANCE.
        EDIT-STATUS.
-           INSPECT F-STATUS CONVERTING "asc" TO "ASC"
-           MOVE F-STATUS TO HR-STATUS
+           INSPECT F-STATUS CONVERTING "asc" TO "ASC".
+           MOVE F-STATUS TO HR-STATUS.
            IF F-STATUS (2:3) NOT = SPACES
               OR NOT (HR-ACTIVE OR HR-SUSPENDED OR HR-CLOSED)
                MOVE "STATUS CODE" TO WS-REASON
-               SET REC-REJECTED TO TRUE
-           ELSE
-               IF HR-CLOSED AND HR-BALANCE NOT = ZERO
-                   DISPLAY "LINE " WS-LINE-NO
-                       " WARNING - CLOSED ACCOUNT WITH BALANCE"
-               END-IF
-           END-IF.
+               GO TO EDIT-REJECT.
+           IF HR-CLOSED AND HR-BALANCE NOT = ZERO
+               DISPLAY "LINE " WS-LINE-NO
+                   " WARNING - CLOSED ACCOUNT WITH BALANCE".
+           GO TO EDIT-EXIT.
+       EDIT-REJECT.
+           SET REC-REJECTED TO TRUE.
+       EDIT-EXIT.
+           EXIT.

@@ -168,8 +168,8 @@
                    DISPLAY "LINE " WS-LINE-NO " SUBTOTAL OVERFLOW"
                    SET TOTAL-OVERFLOW TO TRUE
                NOT ON SIZE ERROR
-                   ADD WS-AMOUNT TO CL-BASE (WS-C)
-                   ADD WS-TAX TO CL-LINE-TAX (WS-C)
+                   ADD WS-AMOUNT TO CL-BASE (WS-C) END-ADD
+                   ADD WS-TAX TO CL-LINE-TAX (WS-C) END-ADD
            END-ADD
            MOVE SPACES TO OUT-DETAIL
            MOVE IT-CODE TO OD-CODE

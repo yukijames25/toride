@@ -813,9 +813,6 @@ class _Procedure:
                         break
                     self._note(subj, lit, in_until)
                     j = k2
-            elif tok.kind in ("str", "num") and tok.kind == "str":
-                if tok.text.strip():
-                    _add(self.spec.string_literals, tok.text)
             i += 1
 
         # ACCEPTs inside looped paragraphs (transitively through PERFORM)

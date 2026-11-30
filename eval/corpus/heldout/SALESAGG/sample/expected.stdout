@@ -1,0 +1,21 @@
+SALES SUMMARY BY REGION AND BRANCH
+  01-0101 éDñyñ{ìX       15      50,750   3,383.33  RET   0
+  01-0102 îüäŸéxìX        7       9,000   1,285.71  RET   1
+* REGION 01 BRANCHES   2       22******59,750  
+  03-0301 ìåãûâcã∆èä    150   1,322,567   8,817.11  RET   0
+LINE 00009 OUT OF SEQUENCE - SKIPPED
+LINE 00011 INVALID DATA - SKIPPED
+  03-0305 â°ïlÇ›Ç»Ç∆      7      42,389-  6,055.57- RET   1
+* REGION 03 BRANCHES   2      157***1,280,178  
+LINE 00014 INVALID SIGN - SKIPPED
+  05-0501 ëÂç„É~ÉiÉ~      0       7,500-      0.00  RET   1
+  05-0502 ∑Æ≥ƒ ¥∑œ¥      33      33,333   1,010.09  RET   0
+* REGION 05 BRANCHES   2       33******25,833  
+** GRAND TOTAL                 212    1,365,761
+SHARE 010101 éDñyñ{   3.7%
+SHARE 010102 îüäŸéx   0.7%
+SHARE 030301 ìåãûâc  96.8%
+SHARE 030305 â°ïlÇ›  -3.1%
+SHARE 050501 ëÂç„É~  -0.5%
+SHARE 050502 ∑Æ≥ƒ ¥   2.4%
+LINES SKIPPED 00003

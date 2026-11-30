@@ -44,6 +44,7 @@
        01  WS-ZIP7              PIC X(7).
        01  WS-NAME-LEN          PIC 99.
        01  WS-DIGITS            PIC 99.
+       01  WS-UPTR              PIC 9(3).
        01  WS-PTR               PIC 99.
        01  WS-MARK              PIC X.
        01  WS-NOTE              PIC X(24).
@@ -78,12 +79,17 @@
            MOVE SPACES TO WS-FIELDS WS-NOTE
            MOVE ZERO TO WS-FIELD-COUNT
            MOVE "N" TO WS-EXTRA-SW
+           MOVE 1 TO WS-UPTR
            UNSTRING CUST-REC DELIMITED BY ","
                INTO WS-ID WS-NAME WS-ZIP WS-PREF WS-ADDR WS-TEL
                     WS-CLASS
+               WITH POINTER WS-UPTR
                TALLYING IN WS-FIELD-COUNT
-               ON OVERFLOW SET EXTRA-DATA TO TRUE
            END-UNSTRING
+      *    POINTER STILL INSIDE THE RECORD: AN 8TH FIELD WAS PRESENT.
+           IF WS-UPTR <= 100
+               SET EXTRA-DATA TO TRUE
+           END-IF
            IF WS-FIELD-COUNT < 6
                DISPLAY WS-REC-NO " REJECTED: ONLY " WS-FIELD-COUNT
                        " FIELDS"
