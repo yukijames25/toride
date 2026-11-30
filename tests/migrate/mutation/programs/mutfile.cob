@@ -1,0 +1,26 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MUTFILE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT OUT-FILE ASSIGN TO "OUT.DAT"
+               ORGANIZATION IS LINE SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  OUT-FILE.
+       01  OUT-REC.
+           05  OUT-NAME      PIC X(6).
+           05  FILLER        PIC X(4).
+           05  OUT-TAIL      PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  IN-LINE           PIC X(10).
+       PROCEDURE DIVISION.
+       MAIN.
+           OPEN OUTPUT OUT-FILE
+           ACCEPT IN-LINE
+           MOVE SPACES TO OUT-REC
+           MOVE IN-LINE TO OUT-NAME
+           MOVE IN-LINE(1:3) TO OUT-TAIL
+           WRITE OUT-REC
+           CLOSE OUT-FILE
+           STOP RUN.

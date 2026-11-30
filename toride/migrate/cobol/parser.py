@@ -876,6 +876,10 @@ class Parser:
             self.advance()
         if name == "BYTE-LENGTH":
             name = "LENGTH"
+        # cobc reads `F(A, -1)` as two arguments, but the separator comma is gone after lexing and
+        # `A -1` would be folded into one subtraction here.  Refuse rather than mistranslate.
+        if any(isinstance(a, ir.BinOp) and a.op in "+-" for a in args):
+            self.unsupported(f"FUNCTION {name} with a signed or additive argument (ambiguous)", line)
         nargs = len([a for a in args])
         ok = {"MOD": (2, 2), "REM": (2, 2), "MAX": (1, 99), "MIN": (1, 99),
               "TRIM": (1, 2)}.get(name, (1, 1))

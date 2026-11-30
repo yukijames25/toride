@@ -1,0 +1,1976 @@
+{
+ "kind": "metric2_mutation",
+ "date": "2026-11-30T20:42:15+00:00",
+ "argv": [
+  "eval/scripts/metric2_mutation.py",
+  "--set",
+  "dev",
+  "--in",
+  "eval/results/smoke/m1-dev-toride-rule-python.json",
+  "--k",
+  "8",
+  "--budgets",
+  "20,50",
+  "--programs",
+  "PAYROLL,INVOICE",
+  "--jobs",
+  "2",
+  "--quiet",
+  "--out",
+  "eval/results/smoke/m2-dev.json"
+ ],
+ "git": {
+  "commit": "21c11a2c6e75cea0d34e63546c6a0bb79961e8d8",
+  "tracked_files_modified": 0,
+  "describe": "21c11a2"
+ },
+ "tools": {
+  "python": "3.13.18",
+  "cobc": "cobc (GnuCOBOL) 3.1.2.0",
+  "gcov": "gcov (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "toride": "0.1.0"
+ },
+ "set": "dev",
+ "arm": "toride-rule",
+ "lang": "python",
+ "k": 8,
+ "budgets": [
+  20,
+  50
+ ],
+ "seed": 20261201,
+ "input_seeds": [
+  20261201
+ ],
+ "metric1_input": {
+  "file": "eval/results/smoke/m1-dev-toride-rule-python.json",
+  "commit": "1d555f29873615893d1d58d0c7fb04571cdf97e7",
+  "date": "2026-11-30T16:19:38+00:00",
+  "budget": 50,
+  "seed": 20261201,
+  "verified": [
+   "ADDRFMT",
+   "INVOICE",
+   "PAYROLL"
+  ],
+  "programs_total": 3
+ },
+ "operators": [
+  "ALNUM-LEN",
+  "ARITH-ORDER",
+  "CONST-NUDGE",
+  "EDIT-PIC",
+  "INIT-VALUE",
+  "JUST-FLIP",
+  "LOOP-BOUND",
+  "MOVE-TRUNC",
+  "PIC-NARROW",
+  "PIC-SCALE",
+  "PIC-WIDEN",
+  "REFMOD-SHIFT",
+  "REL-BOUNDARY",
+  "ROUND-ADD",
+  "ROUND-DROP",
+  "SIGN-ADD",
+  "SIGN-DROP",
+  "SIZEERR-ADD",
+  "SIZEERR-DROP",
+  "STR-DELIM",
+  "THRU-BOUND"
+ ],
+ "budget_semantics": "a budget-b suite is the first b cases of the cached budget-50 stream of the strategy (budgets nest); combined = first b/3 of each of random, boundary, coverage; boundary may have fewer cases than b when its space is exhausted",
+ "detection": "at least one case differs from the reference COBOL (stdout bytes, exit code, files written; candidate crash/timeout counts as a difference)",
+ "workdir": "eval/.cache/work/dev/mutants",
+ "protocol_conformant": false,
+ "deviations": [
+  "k 8 != 30",
+  "budgets [20, 50] != [100, 300, 1000]",
+  "the metric-1 input is itself not a protocol-conformant run",
+  "only a subset of the programs (--programs / --limit)"
+ ],
+ "wall_seconds": 19.634,
+ "summary": {
+  "programs": 2,
+  "mutants_enumerated": 299,
+  "mutants_selected": 16,
+  "stillborn": 0,
+  "mutants_in_denominator": 16,
+  "primary_seed": 20261201,
+  "per_strategy": {
+   "samples": {
+    "20": {
+     "n": 12,
+     "d": 16,
+     "rate": 0.75
+    },
+    "50": {
+     "n": 12,
+     "d": 16,
+     "rate": 0.75
+    }
+   },
+   "random": {
+    "20": {
+     "n": 2,
+     "d": 16,
+     "rate": 0.125
+    },
+    "50": {
+     "n": 3,
+     "d": 16,
+     "rate": 0.1875
+    }
+   },
+   "boundary": {
+    "20": {
+     "n": 5,
+     "d": 16,
+     "rate": 0.3125
+    },
+    "50": {
+     "n": 8,
+     "d": 16,
+     "rate": 0.5
+    }
+   },
+   "coverage": {
+    "20": {
+     "n": 12,
+     "d": 16,
+     "rate": 0.75
+    },
+    "50": {
+     "n": 12,
+     "d": 16,
+     "rate": 0.75
+    }
+   },
+   "combined": {
+    "20": {
+     "n": 12,
+     "d": 16,
+     "rate": 0.75
+    },
+    "50": {
+     "n": 12,
+     "d": 16,
+     "rate": 0.75
+    }
+   }
+  },
+  "detected_by_any_strategy": {
+   "n": 12,
+   "d": 16,
+   "rate": 0.75
+  },
+  "per_operator": {
+   "ARITH-ORDER": {
+    "selected": 2,
+    "stillborn": 0,
+    "detected_by_any_strategy": {
+     "n": 2,
+     "d": 2,
+     "rate": 1.0
+    },
+    "per_strategy": {
+     "samples": {
+      "20": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      },
+      "50": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      }
+     },
+     "random": {
+      "20": {
+       "n": 0,
+       "d": 2,
+       "rate": 0.0
+      },
+      "50": {
+       "n": 0,
+       "d": 2,
+       "rate": 0.0
+      }
+     },
+     "boundary": {
+      "20": {
+       "n": 0,
+       "d": 2,
+       "rate": 0.0
+      },
+      "50": {
+       "n": 1,
+       "d": 2,
+       "rate": 0.5
+      }
+     },
+     "coverage": {
+      "20": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      },
+      "50": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      }
+     },
+     "combined": {
+      "20": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      },
+      "50": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      }
+     }
+    }
+   },
+   "CONST-NUDGE": {
+    "selected": 2,
+    "stillborn": 0,
+    "detected_by_any_strategy": {
+     "n": 2,
+     "d": 2,
+     "rate": 1.0
+    },
+    "per_strategy": {
+     "samples": {
+      "20": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      },
+      "50": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      }
+     },
+     "random": {
+      "20": {
+       "n": 1,
+       "d": 2,
+       "rate": 0.5
+      },
+      "50": {
+       "n": 1,
+       "d": 2,
+       "rate": 0.5
+      }
+     },
+     "boundary": {
+      "20": {
+       "n": 1,
+       "d": 2,
+       "rate": 0.5
+      },
+      "50": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      }
+     },
+     "coverage": {
+      "20": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      },
+      "50": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      }
+     },
+     "combined": {
+      "20": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      },
+      "50": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      }
+     }
+    }
+   },
+   "JUST-FLIP": {
+    "selected": 2,
+    "stillborn": 0,
+    "detected_by_any_strategy": {
+     "n": 1,
+     "d": 2,
+     "rate": 0.5
+    },
+    "per_strategy": {
+     "samples": {
+      "20": {
+       "n": 1,
+       "d": 2,
+       "rate": 0.5
+      },
+      "50": {
+       "n": 1,
+       "d": 2,
+       "rate": 0.5
+      }
+     },
+     "random": {
+      "20": {
+       "n": 0,
+       "d": 2,
+       "rate": 0.0
+      },
+      "50": {
+       "n": 1,
+       "d": 2,
+       "rate": 0.5
+      }
+     },
+     "boundary": {
+      "20": {
+       "n": 1,
+       "d": 2,
+       "rate": 0.5
+      },
+      "50": {
+       "n": 1,
+       "d": 2,
+       "rate": 0.5
+      }
+     },
+     "coverage": {
+      "20": {
+       "n": 1,
+       "d": 2,
+       "rate": 0.5
+      },
+      "50": {
+       "n": 1,
+       "d": 2,
+       "rate": 0.5
+      }
+     },
+     "combined": {
+      "20": {
+       "n": 1,
+       "d": 2,
+       "rate": 0.5
+      },
+      "50": {
+       "n": 1,
+       "d": 2,
+       "rate": 0.5
+      }
+     }
+    }
+   },
+   "PIC-WIDEN": {
+    "selected": 1,
+    "stillborn": 0,
+    "detected_by_any_strategy": {
+     "n": 0,
+     "d": 1,
+     "rate": 0.0
+    },
+    "per_strategy": {
+     "samples": {
+      "20": {
+       "n": 0,
+       "d": 1,
+       "rate": 0.0
+      },
+      "50": {
+       "n": 0,
+       "d": 1,
+       "rate": 0.0
+      }
+     },
+     "random": {
+      "20": {
+       "n": 0,
+       "d": 1,
+       "rate": 0.0
+      },
+      "50": {
+       "n": 0,
+       "d": 1,
+       "rate": 0.0
+      }
+     },
+     "boundary": {
+      "20": {
+       "n": 0,
+       "d": 1,
+       "rate": 0.0
+      },
+      "50": {
+       "n": 0,
+       "d": 1,
+       "rate": 0.0
+      }
+     },
+     "coverage": {
+      "20": {
+       "n": 0,
+       "d": 1,
+       "rate": 0.0
+      },
+      "50": {
+       "n": 0,
+       "d": 1,
+       "rate": 0.0
+      }
+     },
+     "combined": {
+      "20": {
+       "n": 0,
+       "d": 1,
+       "rate": 0.0
+      },
+      "50": {
+       "n": 0,
+       "d": 1,
+       "rate": 0.0
+      }
+     }
+    }
+   },
+   "REFMOD-SHIFT": {
+    "selected": 1,
+    "stillborn": 0,
+    "detected_by_any_strategy": {
+     "n": 1,
+     "d": 1,
+     "rate": 1.0
+    },
+    "per_strategy": {
+     "samples": {
+      "20": {
+       "n": 1,
+       "d": 1,
+       "rate": 1.0
+      },
+      "50": {
+       "n": 1,
+       "d": 1,
+       "rate": 1.0
+      }
+     },
+     "random": {
+      "20": {
+       "n": 1,
+       "d": 1,
+       "rate": 1.0
+      },
+      "50": {
+       "n": 1,
+       "d": 1,
+       "rate": 1.0
+      }
+     },
+     "boundary": {
+      "20": {
+       "n": 1,
+       "d": 1,
+       "rate": 1.0
+      },
+      "50": {
+       "n": 1,
+       "d": 1,
+       "rate": 1.0
+      }
+     },
+     "coverage": {
+      "20": {
+       "n": 1,
+       "d": 1,
+       "rate": 1.0
+      },
+      "50": {
+       "n": 1,
+       "d": 1,
+       "rate": 1.0
+      }
+     },
+     "combined": {
+      "20": {
+       "n": 1,
+       "d": 1,
+       "rate": 1.0
+      },
+      "50": {
+       "n": 1,
+       "d": 1,
+       "rate": 1.0
+      }
+     }
+    }
+   },
+   "ROUND-ADD": {
+    "selected": 2,
+    "stillborn": 0,
+    "detected_by_any_strategy": {
+     "n": 2,
+     "d": 2,
+     "rate": 1.0
+    },
+    "per_strategy": {
+     "samples": {
+      "20": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      },
+      "50": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      }
+     },
+     "random": {
+      "20": {
+       "n": 0,
+       "d": 2,
+       "rate": 0.0
+      },
+      "50": {
+       "n": 0,
+       "d": 2,
+       "rate": 0.0
+      }
+     },
+     "boundary": {
+      "20": {
+       "n": 0,
+       "d": 2,
+       "rate": 0.0
+      },
+      "50": {
+       "n": 1,
+       "d": 2,
+       "rate": 0.5
+      }
+     },
+     "coverage": {
+      "20": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      },
+      "50": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      }
+     },
+     "combined": {
+      "20": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      },
+      "50": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      }
+     }
+    }
+   },
+   "SIGN-DROP": {
+    "selected": 2,
+    "stillborn": 0,
+    "detected_by_any_strategy": {
+     "n": 2,
+     "d": 2,
+     "rate": 1.0
+    },
+    "per_strategy": {
+     "samples": {
+      "20": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      },
+      "50": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      }
+     },
+     "random": {
+      "20": {
+       "n": 0,
+       "d": 2,
+       "rate": 0.0
+      },
+      "50": {
+       "n": 0,
+       "d": 2,
+       "rate": 0.0
+      }
+     },
+     "boundary": {
+      "20": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      },
+      "50": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      }
+     },
+     "coverage": {
+      "20": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      },
+      "50": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      }
+     },
+     "combined": {
+      "20": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      },
+      "50": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      }
+     }
+    }
+   },
+   "SIZEERR-ADD": {
+    "selected": 2,
+    "stillborn": 0,
+    "detected_by_any_strategy": {
+     "n": 0,
+     "d": 2,
+     "rate": 0.0
+    },
+    "per_strategy": {
+     "samples": {
+      "20": {
+       "n": 0,
+       "d": 2,
+       "rate": 0.0
+      },
+      "50": {
+       "n": 0,
+       "d": 2,
+       "rate": 0.0
+      }
+     },
+     "random": {
+      "20": {
+       "n": 0,
+       "d": 2,
+       "rate": 0.0
+      },
+      "50": {
+       "n": 0,
+       "d": 2,
+       "rate": 0.0
+      }
+     },
+     "boundary": {
+      "20": {
+       "n": 0,
+       "d": 2,
+       "rate": 0.0
+      },
+      "50": {
+       "n": 0,
+       "d": 2,
+       "rate": 0.0
+      }
+     },
+     "coverage": {
+      "20": {
+       "n": 0,
+       "d": 2,
+       "rate": 0.0
+      },
+      "50": {
+       "n": 0,
+       "d": 2,
+       "rate": 0.0
+      }
+     },
+     "combined": {
+      "20": {
+       "n": 0,
+       "d": 2,
+       "rate": 0.0
+      },
+      "50": {
+       "n": 0,
+       "d": 2,
+       "rate": 0.0
+      }
+     }
+    }
+   },
+   "SIZEERR-DROP": {
+    "selected": 2,
+    "stillborn": 0,
+    "detected_by_any_strategy": {
+     "n": 2,
+     "d": 2,
+     "rate": 1.0
+    },
+    "per_strategy": {
+     "samples": {
+      "20": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      },
+      "50": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      }
+     },
+     "random": {
+      "20": {
+       "n": 0,
+       "d": 2,
+       "rate": 0.0
+      },
+      "50": {
+       "n": 0,
+       "d": 2,
+       "rate": 0.0
+      }
+     },
+     "boundary": {
+      "20": {
+       "n": 0,
+       "d": 2,
+       "rate": 0.0
+      },
+      "50": {
+       "n": 0,
+       "d": 2,
+       "rate": 0.0
+      }
+     },
+     "coverage": {
+      "20": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      },
+      "50": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      }
+     },
+     "combined": {
+      "20": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      },
+      "50": {
+       "n": 2,
+       "d": 2,
+       "rate": 1.0
+      }
+     }
+    }
+   }
+  },
+  "undetected_by_everything": [
+   {
+    "program": "INVOICE",
+    "id": "SIZEERR-ADD@L214#0",
+    "operator": "SIZEERR-ADD",
+    "line": 214,
+    "description": "COMPUTE WS-TAX-DIFF: overflow leaves the target unchanged",
+    "generated_code_identical_to_original": false
+   },
+   {
+    "program": "INVOICE",
+    "id": "PIC-WIDEN@L69#0",
+    "operator": "PIC-WIDEN",
+    "line": 69,
+    "description": "WS-TAX-DUE: PIC 9(9) -> 9(10) (one more integer digit)",
+    "generated_code_identical_to_original": false
+   },
+   {
+    "program": "PAYROLL",
+    "id": "SIZEERR-ADD@L76#0",
+    "operator": "SIZEERR-ADD",
+    "line": 76,
+    "description": "ADD WS-ERR-COUNT: overflow leaves the target unchanged",
+    "generated_code_identical_to_original": false
+   },
+   {
+    "program": "PAYROLL",
+    "id": "JUST-FLIP@L26#0",
+    "operator": "JUST-FLIP",
+    "line": 26,
+    "description": "IN-DEP-X: JUSTIFIED RIGHT added",
+    "generated_code_identical_to_original": false
+   }
+  ],
+  "note_undetected": "undetected mutants stay in the denominator; some may be equivalent mutants (to be analysed by hand, never subtracted from the numbers)"
+ },
+ "programs": [
+  {
+   "program": "INVOICE",
+   "enumerated": 139,
+   "selected": 8,
+   "enumerated_per_operator": {
+    "ROUND-DROP": 1,
+    "ROUND-ADD": 1,
+    "SIZEERR-DROP": 1,
+    "SIZEERR-ADD": 15,
+    "PIC-WIDEN": 15,
+    "PIC-NARROW": 17,
+    "PIC-SCALE": 14,
+    "SIGN-DROP": 1,
+    "SIGN-ADD": 18,
+    "ALNUM-LEN": 5,
+    "JUST-FLIP": 6,
+    "EDIT-PIC": 15,
+    "INIT-VALUE": 5,
+    "REL-BOUNDARY": 2,
+    "CONST-NUDGE": 18,
+    "ARITH-ORDER": 1,
+    "MOVE-TRUNC": 1,
+    "LOOP-BOUND": 3
+   },
+   "suites": {
+    "20261201": {
+     "samples": {
+      "cases": 6,
+      "reference_ok": 6,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "ff4a00ff0ce6c8c29d7a5aacdcf01c6e2b15314d2c9c8690a8861e9feb2c7663",
+      "file": "eval/.cache/cases/dev/INVOICE/samples-0-0.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 6,
+       "lines_covered": 112,
+       "lines_executable": 112,
+       "line_percent": 100.0,
+       "arcs_covered": 294,
+       "arcs_total": 347
+      }
+     },
+     "random": {
+      "cases": 50,
+      "reference_ok": 50,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "10ccc8e1c4bfcb77bdbae3c61157f6a1d065beb97f4e242d06d246437e773cf8",
+      "file": "eval/.cache/cases/dev/INVOICE/random-50-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 50,
+       "lines_covered": 97,
+       "lines_executable": 112,
+       "line_percent": 86.61,
+       "arcs_covered": 250,
+       "arcs_total": 347
+      }
+     },
+     "boundary": {
+      "cases": 50,
+      "reference_ok": 50,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "fc17f1269ff6d2cbff5b18825d5afc53dfb71484a024780de167e8c17a118eae",
+      "file": "eval/.cache/cases/dev/INVOICE/boundary-50-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 50,
+       "lines_covered": 104,
+       "lines_executable": 112,
+       "line_percent": 92.86,
+       "arcs_covered": 273,
+       "arcs_total": 347
+      }
+     },
+     "coverage": {
+      "cases": 50,
+      "reference_ok": 50,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "007cf3c00f112752ce56ead8f3ce3d9d2e891bd3ce4efadf42ca1786e80f0b6f",
+      "file": "eval/.cache/cases/dev/INVOICE/coverage-50-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 50,
+       "lines_covered": 112,
+       "lines_executable": 112,
+       "line_percent": 100.0,
+       "arcs_covered": 295,
+       "arcs_total": 347
+      }
+     }
+    }
+   },
+   "control": {
+    "20261201": {
+     "cases_excluded_because_the_unmutated_translation_differs": {
+      "samples": 0,
+      "random": 0,
+      "boundary": 0,
+      "coverage": 0
+     }
+    }
+   },
+   "mutants": [
+    {
+     "id": "ARITH-ORDER@L187#0",
+     "operator": "ARITH-ORDER",
+     "line": 187,
+     "description": "COMPUTE WS-TAX: quotient truncated to an integer",
+     "target": "ir",
+     "stillborn": false,
+     "stillborn_reason": null,
+     "identical_to_original": false,
+     "first_diff": {
+      "20261201": {
+       "samples": 1,
+       "random": null,
+       "boundary": null,
+       "coverage": 1
+      }
+     },
+     "first_diff_case": {
+      "20261201": {
+       "samples": "sample-extra-1",
+       "random": null,
+       "boundary": null,
+       "coverage": "cov-000001"
+      }
+     },
+     "detected": {
+      "samples": {
+       "20": true,
+       "50": true
+      },
+      "random": {
+       "20": false,
+       "50": false
+      },
+      "boundary": {
+       "20": false,
+       "50": false
+      },
+      "coverage": {
+       "20": true,
+       "50": true
+      },
+      "combined": {
+       "20": true,
+       "50": true
+      }
+     },
+     "seconds": 2.335
+    },
+    {
+     "id": "SIZEERR-ADD@L214#0",
+     "operator": "SIZEERR-ADD",
+     "line": 214,
+     "description": "COMPUTE WS-TAX-DIFF: overflow leaves the target unchanged",
+     "target": "ir",
+     "stillborn": false,
+     "stillborn_reason": null,
+     "identical_to_original": false,
+     "first_diff": {
+      "20261201": {
+       "samples": null,
+       "random": null,
+       "boundary": null,
+       "coverage": null
+      }
+     },
+     "first_diff_case": {
+      "20261201": {
+       "samples": null,
+       "random": null,
+       "boundary": null,
+       "coverage": null
+      }
+     },
+     "detected": {
+      "samples": {
+       "20": false,
+       "50": false
+      },
+      "random": {
+       "20": false,
+       "50": false
+      },
+      "boundary": {
+       "20": false,
+       "50": false
+      },
+      "coverage": {
+       "20": false,
+       "50": false
+      },
+      "combined": {
+       "20": false,
+       "50": false
+      }
+     },
+     "seconds": 3.231
+    },
+    {
+     "id": "PIC-WIDEN@L69#0",
+     "operator": "PIC-WIDEN",
+     "line": 69,
+     "description": "WS-TAX-DUE: PIC 9(9) -> 9(10) (one more integer digit)",
+     "target": "ir",
+     "stillborn": false,
+     "stillborn_reason": null,
+     "identical_to_original": false,
+     "first_diff": {
+      "20261201": {
+       "samples": null,
+       "random": null,
+       "boundary": null,
+       "coverage": null
+      }
+     },
+     "first_diff_case": {
+      "20261201": {
+       "samples": null,
+       "random": null,
+       "boundary": null,
+       "coverage": null
+      }
+     },
+     "detected": {
+      "samples": {
+       "20": false,
+       "50": false
+      },
+      "random": {
+       "20": false,
+       "50": false
+      },
+      "boundary": {
+       "20": false,
+       "50": false
+      },
+      "coverage": {
+       "20": false,
+       "50": false
+      },
+      "combined": {
+       "20": false,
+       "50": false
+      }
+     },
+     "seconds": 2.947
+    },
+    {
+     "id": "CONST-NUDGE@L130#0",
+     "operator": "CONST-NUDGE",
+     "line": 130,
+     "description": "MOVE: literal 4 -> 5",
+     "target": "ir",
+     "stillborn": false,
+     "stillborn_reason": null,
+     "identical_to_original": false,
+     "first_diff": {
+      "20261201": {
+       "samples": 1,
+       "random": 8,
+       "boundary": 20,
+       "coverage": 1
+      }
+     },
+     "first_diff_case": {
+      "20261201": {
+       "samples": "sample-extra-1",
+       "random": "rand-000008",
+       "boundary": "bnd-000020",
+       "coverage": "cov-000001"
+      }
+     },
+     "detected": {
+      "samples": {
+       "20": true,
+       "50": true
+      },
+      "random": {
+       "20": true,
+       "50": true
+      },
+      "boundary": {
+       "20": false,
+       "50": true
+      },
+      "coverage": {
+       "20": true,
+       "50": true
+      },
+      "combined": {
+       "20": true,
+       "50": true
+      }
+     },
+     "seconds": 1.054
+    },
+    {
+     "id": "SIGN-DROP@L70#0",
+     "operator": "SIGN-DROP",
+     "line": 70,
+     "description": "WS-TAX-DIFF: PIC S9(9) -> 9(9) (unsigned)",
+     "target": "ir",
+     "stillborn": false,
+     "stillborn_reason": null,
+     "identical_to_original": false,
+     "first_diff": {
+      "20261201": {
+       "samples": 0,
+       "random": null,
+       "boundary": 3,
+       "coverage": 0
+      }
+     },
+     "first_diff_case": {
+      "20261201": {
+       "samples": "sample-main",
+       "random": null,
+       "boundary": "bnd-000003",
+       "coverage": "cov-000000"
+      }
+     },
+     "detected": {
+      "samples": {
+       "20": true,
+       "50": true
+      },
+      "random": {
+       "20": false,
+       "50": false
+      },
+      "boundary": {
+       "20": true,
+       "50": true
+      },
+      "coverage": {
+       "20": true,
+       "50": true
+      },
+      "combined": {
+       "20": true,
+       "50": true
+      }
+     },
+     "seconds": 1.295
+    },
+    {
+     "id": "ROUND-ADD@L189#0",
+     "operator": "ROUND-ADD",
+     "line": 189,
+     "description": "COMPUTE WS-TAX: ROUNDED added",
+     "target": "ir",
+     "stillborn": false,
+     "stillborn_reason": null,
+     "identical_to_original": false,
+     "first_diff": {
+      "20261201": {
+       "samples": 0,
+       "random": null,
+       "boundary": 41,
+       "coverage": 0
+      }
+     },
+     "first_diff_case": {
+      "20261201": {
+       "samples": "sample-main",
+       "random": null,
+       "boundary": "bnd-000041",
+       "coverage": "cov-000000"
+      }
+     },
+     "detected": {
+      "samples": {
+       "20": true,
+       "50": true
+      },
+      "random": {
+       "20": false,
+       "50": false
+      },
+      "boundary": {
+       "20": false,
+       "50": true
+      },
+      "coverage": {
+       "20": true,
+       "50": true
+      },
+      "combined": {
+       "20": true,
+       "50": true
+      }
+     },
+     "seconds": 2.067
+    },
+    {
+     "id": "SIZEERR-DROP@L166#0",
+     "operator": "SIZEERR-DROP",
+     "line": 166,
+     "description": "ADD WS-SUBTOTAL: [NOT] ON SIZE ERROR removed (silent truncation)",
+     "target": "ir",
+     "stillborn": false,
+     "stillborn_reason": null,
+     "identical_to_original": false,
+     "first_diff": {
+      "20261201": {
+       "samples": 2,
+       "random": null,
+       "boundary": null,
+       "coverage": 2
+      }
+     },
+     "first_diff_case": {
+      "20261201": {
+       "samples": "sample-extra-2",
+       "random": null,
+       "boundary": null,
+       "coverage": "cov-000002"
+      }
+     },
+     "detected": {
+      "samples": {
+       "20": true,
+       "50": true
+      },
+      "random": {
+       "20": false,
+       "50": false
+      },
+      "boundary": {
+       "20": false,
+       "50": false
+      },
+      "coverage": {
+       "20": true,
+       "50": true
+      },
+      "combined": {
+       "20": true,
+       "50": true
+      }
+     },
+     "seconds": 2.207
+    },
+    {
+     "id": "JUST-FLIP@L75#0",
+     "operator": "JUST-FLIP",
+     "line": 75,
+     "description": "OD-NAME: JUSTIFIED RIGHT added",
+     "target": "ir",
+     "stillborn": false,
+     "stillborn_reason": null,
+     "identical_to_original": false,
+     "first_diff": {
+      "20261201": {
+       "samples": 0,
+       "random": 36,
+       "boundary": 0,
+       "coverage": 0
+      }
+     },
+     "first_diff_case": {
+      "20261201": {
+       "samples": "sample-main",
+       "random": "rand-000036",
+       "boundary": "bnd-000000",
+       "coverage": "cov-000000"
+      }
+     },
+     "detected": {
+      "samples": {
+       "20": true,
+       "50": true
+      },
+      "random": {
+       "20": false,
+       "50": true
+      },
+      "boundary": {
+       "20": true,
+       "50": true
+      },
+      "coverage": {
+       "20": true,
+       "50": true
+      },
+      "combined": {
+       "20": true,
+       "50": true
+      }
+     },
+     "seconds": 1.069
+    }
+   ],
+   "stillborn": 0,
+   "per_strategy": {
+    "samples": {
+     "20": {
+      "n": 6,
+      "d": 8,
+      "rate": 0.75
+     },
+     "50": {
+      "n": 6,
+      "d": 8,
+      "rate": 0.75
+     }
+    },
+    "random": {
+     "20": {
+      "n": 1,
+      "d": 8,
+      "rate": 0.125
+     },
+     "50": {
+      "n": 2,
+      "d": 8,
+      "rate": 0.25
+     }
+    },
+    "boundary": {
+     "20": {
+      "n": 2,
+      "d": 8,
+      "rate": 0.25
+     },
+     "50": {
+      "n": 4,
+      "d": 8,
+      "rate": 0.5
+     }
+    },
+    "coverage": {
+     "20": {
+      "n": 6,
+      "d": 8,
+      "rate": 0.75
+     },
+     "50": {
+      "n": 6,
+      "d": 8,
+      "rate": 0.75
+     }
+    },
+    "combined": {
+     "20": {
+      "n": 6,
+      "d": 8,
+      "rate": 0.75
+     },
+     "50": {
+      "n": 6,
+      "d": 8,
+      "rate": 0.75
+     }
+    }
+   },
+   "seconds": 19.455
+  },
+  {
+   "program": "PAYROLL",
+   "enumerated": 160,
+   "selected": 8,
+   "enumerated_per_operator": {
+    "ROUND-DROP": 2,
+    "ROUND-ADD": 2,
+    "SIZEERR-DROP": 1,
+    "SIZEERR-ADD": 11,
+    "PIC-WIDEN": 15,
+    "PIC-NARROW": 15,
+    "PIC-SCALE": 25,
+    "SIGN-DROP": 2,
+    "SIGN-ADD": 13,
+    "ALNUM-LEN": 3,
+    "JUST-FLIP": 1,
+    "EDIT-PIC": 12,
+    "INIT-VALUE": 5,
+    "REL-BOUNDARY": 6,
+    "THRU-BOUND": 18,
+    "CONST-NUDGE": 24,
+    "ARITH-ORDER": 2,
+    "REFMOD-SHIFT": 1,
+    "LOOP-BOUND": 2
+   },
+   "suites": {
+    "20261201": {
+     "samples": {
+      "cases": 4,
+      "reference_ok": 4,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "3630f543ea4c4c10a38c460614c6d46875cc55e6af6dbe3ad37e23a51753cd95",
+      "file": "eval/.cache/cases/dev/PAYROLL/samples-0-0.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 4,
+       "lines_covered": 99,
+       "lines_executable": 101,
+       "line_percent": 98.02,
+       "arcs_covered": 318,
+       "arcs_total": 347
+      }
+     },
+     "random": {
+      "cases": 50,
+      "reference_ok": 50,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "562d0974652306782a83e8e7c908f020b9016dd2fa2b404674a64e3eb587b611",
+      "file": "eval/.cache/cases/dev/PAYROLL/random-50-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 50,
+       "lines_covered": 46,
+       "lines_executable": 101,
+       "line_percent": 45.54,
+       "arcs_covered": 136,
+       "arcs_total": 347
+      }
+     },
+     "boundary": {
+      "cases": 50,
+      "reference_ok": 50,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "50cc049f2dd7b5617b66a38ef0d75dc2c4f7d072b9017c77f79ec6c35cf7bf92",
+      "file": "eval/.cache/cases/dev/PAYROLL/boundary-50-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 50,
+       "lines_covered": 88,
+       "lines_executable": 101,
+       "line_percent": 87.13,
+       "arcs_covered": 278,
+       "arcs_total": 347
+      }
+     },
+     "coverage": {
+      "cases": 50,
+      "reference_ok": 50,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "25f9fb900758bbbfb7bd2b7290bde14203b30932d8d46b09b58a016a19a51299",
+      "file": "eval/.cache/cases/dev/PAYROLL/coverage-50-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 50,
+       "lines_covered": 99,
+       "lines_executable": 101,
+       "line_percent": 98.02,
+       "arcs_covered": 318,
+       "arcs_total": 347
+      }
+     }
+    }
+   },
+   "control": {
+    "20261201": {
+     "cases_excluded_because_the_unmutated_translation_differs": {
+      "samples": 0,
+      "random": 0,
+      "boundary": 0,
+      "coverage": 0
+     }
+    }
+   },
+   "mutants": [
+    {
+     "id": "ARITH-ORDER@L153#0",
+     "operator": "ARITH-ORDER",
+     "line": 153,
+     "description": "COMPUTE WS-OT-PCT: quotient truncated to an integer",
+     "target": "ir",
+     "stillborn": false,
+     "stillborn_reason": null,
+     "identical_to_original": false,
+     "first_diff": {
+      "20261201": {
+       "samples": 0,
+       "random": null,
+       "boundary": 43,
+       "coverage": 0
+      }
+     },
+     "first_diff_case": {
+      "20261201": {
+       "samples": "sample-main",
+       "random": null,
+       "boundary": "bnd-000043",
+       "coverage": "cov-000000"
+      }
+     },
+     "detected": {
+      "samples": {
+       "20": true,
+       "50": true
+      },
+      "random": {
+       "20": false,
+       "50": false
+      },
+      "boundary": {
+       "20": false,
+       "50": true
+      },
+      "coverage": {
+       "20": true,
+       "50": true
+      },
+      "combined": {
+       "20": true,
+       "50": true
+      }
+     },
+     "seconds": 2.049
+    },
+    {
+     "id": "SIZEERR-ADD@L76#0",
+     "operator": "SIZEERR-ADD",
+     "line": 76,
+     "description": "ADD WS-ERR-COUNT: overflow leaves the target unchanged",
+     "target": "ir",
+     "stillborn": false,
+     "stillborn_reason": null,
+     "identical_to_original": false,
+     "first_diff": {
+      "20261201": {
+       "samples": null,
+       "random": null,
+       "boundary": null,
+       "coverage": null
+      }
+     },
+     "first_diff_case": {
+      "20261201": {
+       "samples": null,
+       "random": null,
+       "boundary": null,
+       "coverage": null
+      }
+     },
+     "detected": {
+      "samples": {
+       "20": false,
+       "50": false
+      },
+      "random": {
+       "20": false,
+       "50": false
+      },
+      "boundary": {
+       "20": false,
+       "50": false
+      },
+      "coverage": {
+       "20": false,
+       "50": false
+      },
+      "combined": {
+       "20": false,
+       "50": false
+      }
+     },
+     "seconds": 3.269
+    },
+    {
+     "id": "REFMOD-SHIFT@L88#0",
+     "operator": "REFMOD-SHIFT",
+     "line": 88,
+     "description": "IF WS-LINE(1:3) -> (2:3)",
+     "target": "ir",
+     "stillborn": false,
+     "stillborn_reason": null,
+     "identical_to_original": false,
+     "first_diff": {
+      "20261201": {
+       "samples": 0,
+       "random": 0,
+       "boundary": 0,
+       "coverage": 0
+      }
+     },
+     "first_diff_case": {
+      "20261201": {
+       "samples": "sample-main",
+       "random": "rand-000000",
+       "boundary": "bnd-000000",
+       "coverage": "cov-000000"
+      }
+     },
+     "detected": {
+      "samples": {
+       "20": true,
+       "50": true
+      },
+      "random": {
+       "20": true,
+       "50": true
+      },
+      "boundary": {
+       "20": true,
+       "50": true
+      },
+      "coverage": {
+       "20": true,
+       "50": true
+      },
+      "combined": {
+       "20": true,
+       "50": true
+      }
+     },
+     "seconds": 0.42
+    },
+    {
+     "id": "CONST-NUDGE@L177#0",
+     "operator": "CONST-NUDGE",
+     "line": 177,
+     "description": "MOVE: literal 12.50 -> 12.51",
+     "target": "ir",
+     "stillborn": false,
+     "stillborn_reason": null,
+     "identical_to_original": false,
+     "first_diff": {
+      "20261201": {
+       "samples": 0,
+       "random": null,
+       "boundary": 0,
+       "coverage": 0
+      }
+     },
+     "first_diff_case": {
+      "20261201": {
+       "samples": "sample-main",
+       "random": null,
+       "boundary": "bnd-000000",
+       "coverage": "cov-000000"
+      }
+     },
+     "detected": {
+      "samples": {
+       "20": true,
+       "50": true
+      },
+      "random": {
+       "20": false,
+       "50": false
+      },
+      "boundary": {
+       "20": true,
+       "50": true
+      },
+      "coverage": {
+       "20": true,
+       "50": true
+      },
+      "combined": {
+       "20": true,
+       "50": true
+      }
+     },
+     "seconds": 1.194
+    },
+    {
+     "id": "SIGN-DROP@L54#0",
+     "operator": "SIGN-DROP",
+     "line": 54,
+     "description": "WS-TOT-NET: PIC S9(7)V99 -> 9(7)V9(2) (unsigned)",
+     "target": "ir",
+     "stillborn": false,
+     "stillborn_reason": null,
+     "identical_to_original": false,
+     "first_diff": {
+      "20261201": {
+       "samples": 1,
+       "random": null,
+       "boundary": 0,
+       "coverage": 1
+      }
+     },
+     "first_diff_case": {
+      "20261201": {
+       "samples": "sample-extra-1",
+       "random": null,
+       "boundary": "bnd-000000",
+       "coverage": "cov-000001"
+      }
+     },
+     "detected": {
+      "samples": {
+       "20": true,
+       "50": true
+      },
+      "random": {
+       "20": false,
+       "50": false
+      },
+      "boundary": {
+       "20": true,
+       "50": true
+      },
+      "coverage": {
+       "20": true,
+       "50": true
+      },
+      "combined": {
+       "20": true,
+       "50": true
+      }
+     },
+     "seconds": 1.257
+    },
+    {
+     "id": "ROUND-ADD@L153#0",
+     "operator": "ROUND-ADD",
+     "line": 153,
+     "description": "COMPUTE WS-OT-PCT: ROUNDED added",
+     "target": "ir",
+     "stillborn": false,
+     "stillborn_reason": null,
+     "identical_to_original": false,
+     "first_diff": {
+      "20261201": {
+       "samples": 0,
+       "random": null,
+       "boundary": null,
+       "coverage": 0
+      }
+     },
+     "first_diff_case": {
+      "20261201": {
+       "samples": "sample-main",
+       "random": null,
+       "boundary": null,
+       "coverage": "cov-000000"
+      }
+     },
+     "detected": {
+      "samples": {
+       "20": true,
+       "50": true
+      },
+      "random": {
+       "20": false,
+       "50": false
+      },
+      "boundary": {
+       "20": false,
+       "50": false
+      },
+      "coverage": {
+       "20": true,
+       "50": true
+      },
+      "combined": {
+       "20": true,
+       "50": true
+      }
+     },
+     "seconds": 2.199
+    },
+    {
+     "id": "SIZEERR-DROP@L144#0",
+     "operator": "SIZEERR-DROP",
+     "line": 144,
+     "description": "COMPUTE WS-GROSS: [NOT] ON SIZE ERROR removed (silent truncation)",
+     "target": "ir",
+     "stillborn": false,
+     "stillborn_reason": null,
+     "identical_to_original": false,
+     "first_diff": {
+      "20261201": {
+       "samples": 1,
+       "random": null,
+       "boundary": null,
+       "coverage": 1
+      }
+     },
+     "first_diff_case": {
+      "20261201": {
+       "samples": "sample-extra-1",
+       "random": null,
+       "boundary": null,
+       "coverage": "cov-000001"
+      }
+     },
+     "detected": {
+      "samples": {
+       "20": true,
+       "50": true
+      },
+      "random": {
+       "20": false,
+       "50": false
+      },
+      "boundary": {
+       "20": false,
+       "50": false
+      },
+      "coverage": {
+       "20": true,
+       "50": true
+      },
+      "combined": {
+       "20": true,
+       "50": true
+      }
+     },
+     "seconds": 2.242
+    },
+    {
+     "id": "JUST-FLIP@L26#0",
+     "operator": "JUST-FLIP",
+     "line": 26,
+     "description": "IN-DEP-X: JUSTIFIED RIGHT added",
+     "target": "ir",
+     "stillborn": false,
+     "stillborn_reason": null,
+     "identical_to_original": false,
+     "first_diff": {
+      "20261201": {
+       "samples": null,
+       "random": null,
+       "boundary": null,
+       "coverage": null
+      }
+     },
+     "first_diff_case": {
+      "20261201": {
+       "samples": null,
+       "random": null,
+       "boundary": null,
+       "coverage": null
+      }
+     },
+     "detected": {
+      "samples": {
+       "20": false,
+       "50": false
+      },
+      "random": {
+       "20": false,
+       "50": false
+      },
+      "boundary": {
+       "20": false,
+       "50": false
+      },
+      "coverage": {
+       "20": false,
+       "50": false
+      },
+      "combined": {
+       "20": false,
+       "50": false
+      }
+     },
+     "seconds": 3.036
+    }
+   ],
+   "stillborn": 0,
+   "per_strategy": {
+    "samples": {
+     "20": {
+      "n": 6,
+      "d": 8,
+      "rate": 0.75
+     },
+     "50": {
+      "n": 6,
+      "d": 8,
+      "rate": 0.75
+     }
+    },
+    "random": {
+     "20": {
+      "n": 1,
+      "d": 8,
+      "rate": 0.125
+     },
+     "50": {
+      "n": 1,
+      "d": 8,
+      "rate": 0.125
+     }
+    },
+    "boundary": {
+     "20": {
+      "n": 3,
+      "d": 8,
+      "rate": 0.375
+     },
+     "50": {
+      "n": 4,
+      "d": 8,
+      "rate": 0.5
+     }
+    },
+    "coverage": {
+     "20": {
+      "n": 6,
+      "d": 8,
+      "rate": 0.75
+     },
+     "50": {
+      "n": 6,
+      "d": 8,
+      "rate": 0.75
+     }
+    },
+    "combined": {
+     "20": {
+      "n": 6,
+      "d": 8,
+      "rate": 0.75
+     },
+     "50": {
+      "n": 6,
+      "d": 8,
+      "rate": 0.75
+     }
+    }
+   },
+   "seconds": 18.934
+  }
+ ]
+}
