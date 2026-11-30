@@ -18,6 +18,7 @@ class Token:
     kind: str
     value: str      # WORD: upper case; NUM: digits[.digits]; STR: content; OP: symbol
     line: int
+    after_comma: bool = False   # a separator comma/semicolon preceded this token
 
     def __repr__(self) -> str:
         return f"{self.kind}:{self.value!r}@{self.line}"
@@ -87,6 +88,7 @@ _DIGITS = set("0123456789")
 
 def tokenize(text: str) -> list[Token]:
     toks: list[Token] = []
+    comma_before: set[int] = set()
     want_pic = False
     for no, line in logical_lines(text):
         i, n = 0, len(line)
@@ -190,6 +192,7 @@ def tokenize(text: str) -> list[Token]:
                 i += 1
                 continue
             if c in ",;":
+                comma_before.add(len(toks))
                 i += 1
                 continue
             two = line[i:i + 2]
@@ -199,9 +202,16 @@ def tokenize(text: str) -> list[Token]:
                 continue
             if c in "+-*/=<>():":
                 toks.append(Token(OP, c, no))
+                # ` -1`: a sign glued to a digit and preceded by a separator is a signed literal
+                # in cobc's argument lists (`F(A -1)` has two arguments, `F(A - 1)` has one)
+                if c in "+-" and line[i + 1:i + 2].isdigit() and (i == 0 or line[i - 1] in " ,;"):
+                    toks[-1].after_comma = True
                 i += 1
                 continue
             raise ParseError(f"unexpected character {c!r}", no)
     last = toks[-1].line if toks else 0
     toks.append(Token(EOF, "", last))
+    for idx in comma_before:
+        if idx < len(toks):
+            toks[idx].after_comma = True
     return toks

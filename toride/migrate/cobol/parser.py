@@ -84,6 +84,7 @@ class Parser:
         self._subj = None
         self._op: Optional[str] = None
         self._lenient = 0
+        self._in_func_args = 0
 
     # ---------------------------------------------------------------- tokens
     @property
@@ -864,6 +865,7 @@ class Parser:
         if self.accept_op("("):
             if name in ("LENGTH", "BYTE-LENGTH"):
                 self._lenient += 1
+            self._in_func_args += 1
             try:
                 while not self.at_op(")"):
                     if name == "TRIM" and self.at("LEADING", "TRAILING"):
@@ -871,15 +873,12 @@ class Parser:
                     else:
                         args.append(self.parse_expr())
             finally:
+                self._in_func_args -= 1
                 if name in ("LENGTH", "BYTE-LENGTH"):
                     self._lenient -= 1
             self.advance()
         if name == "BYTE-LENGTH":
             name = "LENGTH"
-        # cobc reads `F(A, -1)` as two arguments, but the separator comma is gone after lexing and
-        # `A -1` would be folded into one subtraction here.  Refuse rather than mistranslate.
-        if any(isinstance(a, ir.BinOp) and a.op in "+-" for a in args):
-            self.unsupported(f"FUNCTION {name} with a signed or additive argument (ambiguous)", line)
         nargs = len([a for a in args])
         ok = {"MOD": (2, 2), "REM": (2, 2), "MAX": (1, 99), "MIN": (1, 99),
               "TRIM": (1, 2)}.get(name, (1, 1))
@@ -890,6 +889,9 @@ class Parser:
     def parse_expr(self) -> ir.Node:
         left = self.parse_term()
         while self.at_op("+", "-"):
+            # `F(A, -1)`: a sign right after a separator comma starts a new argument (as in cobc)
+            if self._in_func_args and self.tok.after_comma:
+                break
             op = self.advance().value
             left = ir.BinOp(op, left, self.parse_term())
         return left
