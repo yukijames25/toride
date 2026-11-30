@@ -1,0 +1,13 @@
+[21:33:16] BANKBAT: verified (V 3005/3005 equal, H 999/999; 6.748s)
+[21:33:17] ADDRFMT: verified (V 3004/3004 equal, H 1000/1000; 8.35s)
+[21:33:25] CURRCONV: verified (V 3003/3003 equal, H 990/990; 9.01s)
+[21:33:27] DATECHK: verified (V 3003/3003 equal, H 992/992; 9.459s)
+[21:33:32] GRADES: verified (V 3004/3004 equal, H 986/986; 6.872s)
+[21:33:34] INTEREST: verified (V 3003/3003 equal, H 986/986; 7.398s)
+[21:33:41] INVOICE: verified (V 3006/3006 equal, H 997/997; 8.785s)
+[21:33:45] INVUPD: verified (V 3004/3004 equal, H 1000/1000; 10.508s)
+[21:33:51] LOANAMT: verified (V 3005/3005 equal, H 988/988; 9.918s)
+[21:33:53] PAYROLL: verified (V 3004/3004 equal, H 991/991; 8.445s)
+[21:33:59] PRICETBL: verified (V 3003/3003 equal, H 992/992; 7.996s)
+[21:34:03] SALESRPT: verified (V 3005/3005 equal, H 1000/1000; 9.314s)
+dev provided:dev python: verified 12/12 {'verified': 12, 'different': 0, 'build-failed': 0, 'unsupported': 0, 'not-compared': 0}  -> eval/results/m1-dev-toride-loop-python.json

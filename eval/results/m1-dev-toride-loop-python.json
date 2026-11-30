@@ -1,0 +1,2250 @@
+{
+ "kind": "metric1_equivalence",
+ "date": "2026-11-30T21:33:09+00:00",
+ "argv": [
+  "eval/scripts/metric1_equivalence.py",
+  "--set",
+  "dev",
+  "--arm",
+  "eval/loop/dev",
+  "--lang",
+  "python",
+  "--jobs",
+  "2",
+  "--out",
+  "eval/results/m1-dev-toride-loop-python.json"
+ ],
+ "git": {
+  "commit": "7773eb25dad796ab22a61d624399d2a9b19f16b7",
+  "tracked_files_modified": 1,
+  "describe": "freeze-v1-6-g7773eb2-dirty"
+ },
+ "tools": {
+  "python": "3.13.18",
+  "cobc": "cobc (GnuCOBOL) 3.1.2.0",
+  "gcov": "gcov (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "toride": "0.1.0"
+ },
+ "set": "dev",
+ "arm": "provided:dev",
+ "lang": "python",
+ "budget": 1000,
+ "seed": 20261201,
+ "suite_v": "samples + random + boundary + coverage (malformed_rate=0, literal_rate=0)",
+ "suite_h": "random, malformed_rate=0.3",
+ "workdir": null,
+ "note": "verified means: no difference observed on the tested inputs; this is not a proof of equivalence",
+ "protocol_conformant": true,
+ "deviations": [],
+ "wall_seconds": 53.668,
+ "jobs": 2,
+ "summary": {
+  "programs": 12,
+  "verified": 12,
+  "verified_rate": {
+   "n": 12,
+   "d": 12,
+   "rate": 1.0
+  },
+  "by_status": {
+   "verified": 12,
+   "different": 0,
+   "build-failed": 0,
+   "unsupported": 0,
+   "not-compared": 0
+  },
+  "unsupported_features": [],
+  "h_no_difference": 12,
+  "verified_and_h_no_difference": 12,
+  "v_case_agreement_compared": {
+   "n": 36049,
+   "d": 36049,
+   "rate": 1.0
+  },
+  "v_case_agreement_all_programs": {
+   "n": 36049,
+   "d": 36049,
+   "rate": 1.0
+  },
+  "h_case_agreement_compared": {
+   "n": 11921,
+   "d": 11921,
+   "rate": 1.0
+  },
+  "h_case_agreement_all_programs": {
+   "n": 11921,
+   "d": 11921,
+   "rate": 1.0
+  },
+  "definitions": {
+   "verified": "translated + built, >= 1 comparable case in V, 0 differing cases",
+   "h_no_difference": "translated + built, >= 1 comparable case in H, 0 differing cases",
+   "case_agreement_compared": "equal cases / compared cases, over programs that could be run",
+   "case_agreement_all_programs": "equal cases / cases the reference completed, over ALL programs (cases of programs without a runnable candidate count as not equal)"
+  }
+ },
+ "programs": [
+  {
+   "program": "ADDRFMT",
+   "cobol": "eval/corpus/dev/ADDRFMT/ADDRFMT.cob",
+   "cobol_sha256": "ccde20ee616007bfb430574b2e1829f71d52ef9d9583161c6f4c0f7091bd8eeb",
+   "suite": {
+    "v_sha256": "0a3855e2a14284a5315a52f6e52258713608e61cf050db036b0c6363a06e151b",
+    "h_sha256": "13b6e6e8b1152f29073c3de9ef31696bcd0180cf82a05fd0af73ea94dae86882",
+    "streams": {
+     "samples": {
+      "cases": 4,
+      "reference_ok": 4,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "43132f2182a8f38cd055713207256e9cda4753697c37729bb412a9aa19206fe2",
+      "file": "eval/.cache/cases/dev/ADDRFMT/samples-0-0.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 4,
+       "lines_covered": 89,
+       "lines_executable": 89,
+       "line_percent": 100.0,
+       "arcs_covered": 241,
+       "arcs_total": 279
+      }
+     },
+     "random": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "96c28557ca8bc6536ccef427ea9d9ee3b1b12f2f50c04b0d6803c5f80e9c401d",
+      "file": "eval/.cache/cases/dev/ADDRFMT/random-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 41,
+       "lines_executable": 89,
+       "line_percent": 46.07,
+       "arcs_covered": 93,
+       "arcs_total": 279
+      }
+     },
+     "boundary": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "6c58fce5b16a81101c66d35ac62da0267169dd4bcc32c31ce3dcad7833859af2",
+      "file": "eval/.cache/cases/dev/ADDRFMT/boundary-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 47,
+       "lines_executable": 89,
+       "line_percent": 52.81,
+       "arcs_covered": 107,
+       "arcs_total": 279
+      }
+     },
+     "coverage": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "4d7c6c5c7e8cfce71e61f2d79c512397dd2c28ccc7ee02f5278433af9ec4bd93",
+      "file": "eval/.cache/cases/dev/ADDRFMT/coverage-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 89,
+       "lines_executable": 89,
+       "line_percent": 100.0,
+       "arcs_covered": 242,
+       "arcs_total": 279
+      }
+     },
+     "hrandom": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "1122c076670e92e81962f40e5026b7f3f26c0d44c64962612ad9c99c7c0cc088",
+      "file": "eval/.cache/cases/dev/ADDRFMT/hrandom-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 49,
+       "lines_executable": 89,
+       "line_percent": 55.06,
+       "arcs_covered": 110,
+       "arcs_total": 279
+      }
+     }
+    },
+    "v_reference_comparable": 3004,
+    "h_reference_comparable": 1000,
+    "v_cobol_line_coverage": {
+     "mode": "gcov",
+     "runs": 3004,
+     "lines_covered": 89,
+     "lines_executable": 89,
+     "line_percent": 100.0,
+     "missed_lines": []
+    }
+   },
+   "candidate": {
+    "path": "eval/loop/dev/ADDRFMT/python/ADDRFMT.py",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.0
+   },
+   "v": {
+    "total": 3004,
+    "compared": 3004,
+    "equal": 3004,
+    "different": 0,
+    "reference_error": 0,
+    "reference_timeout": 0,
+    "candidate_error": 0,
+    "candidate_timeout": 0,
+    "by_origin": {
+     "sample": {
+      "total": 4,
+      "equal": 4
+     },
+     "random": {
+      "total": 1000,
+      "equal": 1000
+     },
+     "boundary": {
+      "total": 1000,
+      "equal": 1000
+     },
+     "coverage": {
+      "total": 1000,
+      "equal": 1000
+     }
+    },
+    "channels": {},
+    "counterexamples": [],
+    "candidate_seconds": 6.133,
+    "seconds": 6.146,
+    "minimizer_reference_runs": 0
+   },
+   "h": {
+    "total": 1000,
+    "compared": 1000,
+    "equal": 1000,
+    "different": 0,
+    "reference_error": 0,
+    "reference_timeout": 0,
+    "candidate_error": 0,
+    "candidate_timeout": 0,
+    "by_origin": {
+     "random": {
+      "total": 1000,
+      "equal": 1000
+     }
+    },
+    "channels": {},
+    "counterexamples": [],
+    "candidate_seconds": 1.986,
+    "seconds": 1.99,
+    "minimizer_reference_runs": 0
+   },
+   "status": "verified",
+   "h_status": "verified",
+   "timings": {
+    "suite_seconds": 0.14,
+    "translate_seconds": 0.0,
+    "build_seconds": 0.062,
+    "v_seconds": 6.146,
+    "h_seconds": 1.99,
+    "total_seconds": 8.35
+   }
+  },
+  {
+   "program": "BANKBAT",
+   "cobol": "eval/corpus/dev/BANKBAT/BANKBAT.cob",
+   "cobol_sha256": "1b6246d55dad810ebf5862036c459486e5391e3461063812b0ad72438a7d80ae",
+   "suite": {
+    "v_sha256": "0ffd29a802479841c9fe15576baad155afa5875a19778f5f2831dfcbf92a2309",
+    "h_sha256": "d1c2a6530fcb3adf7b247c1c45bfb69aac75646c607c75af4ad4456166b5856c",
+    "streams": {
+     "samples": {
+      "cases": 5,
+      "reference_ok": 5,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "ea47b04118969318ec074570cc28d599d3debe6c487b1b812cbfbed5a262bc0c",
+      "file": "eval/.cache/cases/dev/BANKBAT/samples-0-0.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 5,
+       "lines_covered": 90,
+       "lines_executable": 95,
+       "line_percent": 94.74,
+       "arcs_covered": 209,
+       "arcs_total": 233
+      }
+     },
+     "random": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "f4537f1f51f3de278b84b794d54a117be7608345228098926c8bc2868ea6490f",
+      "file": "eval/.cache/cases/dev/BANKBAT/random-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 64,
+       "lines_executable": 95,
+       "line_percent": 67.37,
+       "arcs_covered": 142,
+       "arcs_total": 233
+      }
+     },
+     "boundary": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "2b77531db6901df1498fc6e8c57a5f4cc3eb73509e8f8ec437905f0954c864dd",
+      "file": "eval/.cache/cases/dev/BANKBAT/boundary-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 86,
+       "lines_executable": 95,
+       "line_percent": 90.53,
+       "arcs_covered": 196,
+       "arcs_total": 233
+      }
+     },
+     "coverage": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "1df2da59da1b596e4318f950de146e8f18b5f7e3b1984800ad763f322c3e2637",
+      "file": "eval/.cache/cases/dev/BANKBAT/coverage-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 95,
+       "lines_executable": 95,
+       "line_percent": 100.0,
+       "arcs_covered": 219,
+       "arcs_total": 233
+      }
+     },
+     "hrandom": {
+      "cases": 1000,
+      "reference_ok": 999,
+      "reference_timeout": 0,
+      "reference_error": 1,
+      "sha256": "94246af2ef50c404cf5fa377db495a24cbe82c5e22dcb7d7e3ac1d16d53a8d58",
+      "file": "eval/.cache/cases/dev/BANKBAT/hrandom-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 68,
+       "lines_executable": 95,
+       "line_percent": 71.58,
+       "arcs_covered": 154,
+       "arcs_total": 233
+      }
+     }
+    },
+    "v_reference_comparable": 3005,
+    "h_reference_comparable": 999,
+    "v_cobol_line_coverage": {
+     "mode": "gcov",
+     "runs": 3005,
+     "lines_covered": 95,
+     "lines_executable": 95,
+     "line_percent": 100.0,
+     "missed_lines": []
+    }
+   },
+   "candidate": {
+    "path": "eval/loop/dev/BANKBAT/python/BANKBAT.py",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.0
+   },
+   "v": {
+    "total": 3005,
+    "compared": 3005,
+    "equal": 3005,
+    "different": 0,
+    "reference_error": 0,
+    "reference_timeout": 0,
+    "candidate_error": 0,
+    "candidate_timeout": 0,
+    "by_origin": {
+     "sample": {
+      "total": 5,
+      "equal": 5
+     },
+     "random": {
+      "total": 1000,
+      "equal": 1000
+     },
+     "boundary": {
+      "total": 1000,
+      "equal": 1000
+     },
+     "coverage": {
+      "total": 1000,
+      "equal": 1000
+     }
+    },
+    "channels": {},
+    "counterexamples": [],
+    "candidate_seconds": 4.712,
+    "seconds": 4.721,
+    "minimizer_reference_runs": 0
+   },
+   "h": {
+    "total": 1000,
+    "compared": 999,
+    "equal": 999,
+    "different": 0,
+    "reference_error": 1,
+    "reference_timeout": 0,
+    "candidate_error": 0,
+    "candidate_timeout": 0,
+    "by_origin": {
+     "random": {
+      "total": 1000,
+      "equal": 999,
+      "reference_error": 1
+     }
+    },
+    "channels": {},
+    "counterexamples": [],
+    "candidate_seconds": 1.865,
+    "seconds": 1.867,
+    "minimizer_reference_runs": 0
+   },
+   "status": "verified",
+   "h_status": "verified",
+   "timings": {
+    "suite_seconds": 0.086,
+    "translate_seconds": 0.0,
+    "build_seconds": 0.057,
+    "v_seconds": 4.721,
+    "h_seconds": 1.867,
+    "total_seconds": 6.748
+   }
+  },
+  {
+   "program": "CURRCONV",
+   "cobol": "eval/corpus/dev/CURRCONV/CURRCONV.cob",
+   "cobol_sha256": "77bb3712f4293c8bd26b472565bfa58df875cb00964073bb2aafad251894435a",
+   "suite": {
+    "v_sha256": "887c8432b018540103d157e6dda64540b76b2ea9c935aa8c11effdd1e1500aa4",
+    "h_sha256": "2beb82210fa49184e72c5c32fe1c005a4fb8cec20cbef7fec8f206527e23f04a",
+    "streams": {
+     "samples": {
+      "cases": 3,
+      "reference_ok": 3,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "36fc0d3f990c76fbd6fc0f7ddf81662ec890411c961cfaa9d44529a57b2e1b90",
+      "file": "eval/.cache/cases/dev/CURRCONV/samples-0-0.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 3,
+       "lines_covered": 80,
+       "lines_executable": 85,
+       "line_percent": 94.12,
+       "arcs_covered": 264,
+       "arcs_total": 291
+      }
+     },
+     "random": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "f6dec0650ffca871c25a6f93a3c4cc01a77bbeea548de1bfcc5e07340604ba7e",
+      "file": "eval/.cache/cases/dev/CURRCONV/random-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 27,
+       "lines_executable": 85,
+       "line_percent": 31.76,
+       "arcs_covered": 89,
+       "arcs_total": 291
+      }
+     },
+     "boundary": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "dddc126fd25015a543a3ff17cb546772ce172847e6fcc50ff16ccfe5ad0be466",
+      "file": "eval/.cache/cases/dev/CURRCONV/boundary-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 70,
+       "lines_executable": 85,
+       "line_percent": 82.35,
+       "arcs_covered": 226,
+       "arcs_total": 291
+      }
+     },
+     "coverage": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "5db82ff42efdd53625b29111e57aa7d6bfba7e6c26f0d8136e75d7ee961c7193",
+      "file": "eval/.cache/cases/dev/CURRCONV/coverage-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 81,
+       "lines_executable": 85,
+       "line_percent": 95.29,
+       "arcs_covered": 266,
+       "arcs_total": 291
+      }
+     },
+     "hrandom": {
+      "cases": 1000,
+      "reference_ok": 990,
+      "reference_timeout": 0,
+      "reference_error": 10,
+      "sha256": "8a3bd75de387efae132837e65b7b96e0a97f70ba57d9a3524ad9c4a56dc5722d",
+      "file": "eval/.cache/cases/dev/CURRCONV/hrandom-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 54,
+       "lines_executable": 85,
+       "line_percent": 63.53,
+       "arcs_covered": 168,
+       "arcs_total": 291
+      }
+     }
+    },
+    "v_reference_comparable": 3003,
+    "h_reference_comparable": 990,
+    "v_cobol_line_coverage": {
+     "mode": "gcov",
+     "runs": 3003,
+     "lines_covered": 81,
+     "lines_executable": 85,
+     "line_percent": 95.29,
+     "missed_lines": [
+      134,
+      139,
+      144,
+      148
+     ]
+    }
+   },
+   "candidate": {
+    "path": "eval/loop/dev/CURRCONV/python/CURRCONV.py",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.0
+   },
+   "v": {
+    "total": 3003,
+    "compared": 3003,
+    "equal": 3003,
+    "different": 0,
+    "reference_error": 0,
+    "reference_timeout": 0,
+    "candidate_error": 0,
+    "candidate_timeout": 0,
+    "by_origin": {
+     "sample": {
+      "total": 3,
+      "equal": 3
+     },
+     "random": {
+      "total": 1000,
+      "equal": 1000
+     },
+     "boundary": {
+      "total": 1000,
+      "equal": 1000
+     },
+     "coverage": {
+      "total": 1000,
+      "equal": 1000
+     }
+    },
+    "channels": {},
+    "counterexamples": [],
+    "candidate_seconds": 6.834,
+    "seconds": 6.844,
+    "minimizer_reference_runs": 0
+   },
+   "h": {
+    "total": 1000,
+    "compared": 990,
+    "equal": 990,
+    "different": 0,
+    "reference_error": 10,
+    "reference_timeout": 0,
+    "candidate_error": 0,
+    "candidate_timeout": 0,
+    "by_origin": {
+     "random": {
+      "total": 1000,
+      "equal": 990,
+      "reference_error": 10
+     }
+    },
+    "channels": {},
+    "counterexamples": [],
+    "candidate_seconds": 1.972,
+    "seconds": 1.975,
+    "minimizer_reference_runs": 0
+   },
+   "status": "verified",
+   "h_status": "verified",
+   "timings": {
+    "suite_seconds": 0.156,
+    "translate_seconds": 0.0,
+    "build_seconds": 0.03,
+    "v_seconds": 6.844,
+    "h_seconds": 1.975,
+    "total_seconds": 9.01
+   }
+  },
+  {
+   "program": "DATECHK",
+   "cobol": "eval/corpus/dev/DATECHK/DATECHK.cob",
+   "cobol_sha256": "b2015a7cba39158834a74829098c899aa0d46210974da703c041d7e2971786f5",
+   "suite": {
+    "v_sha256": "3a95f43cfc9c10547647ad6d04d6689557da1e8681a9c894b27e542713e7a788",
+    "h_sha256": "cc73855f81fd8061bd33f7bb8596350695dfe4d0ac5dd8f58fe200d7677ac235",
+    "streams": {
+     "samples": {
+      "cases": 3,
+      "reference_ok": 3,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "590cce3e5363b321aac67dfd116c9df7e8ca511cacf8ad95d61899ad93316c21",
+      "file": "eval/.cache/cases/dev/DATECHK/samples-0-0.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 3,
+       "lines_covered": 88,
+       "lines_executable": 88,
+       "line_percent": 100.0,
+       "arcs_covered": 280,
+       "arcs_total": 298
+      }
+     },
+     "random": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "ca48eee3980a9e0dd6265fec83240d47928769ac36cf4341f20eaa9be1036358",
+      "file": "eval/.cache/cases/dev/DATECHK/random-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 30,
+       "lines_executable": 88,
+       "line_percent": 34.09,
+       "arcs_covered": 84,
+       "arcs_total": 298
+      }
+     },
+     "boundary": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "0dee7597f897a36e4b856009407352833cd4a81e819c7467e7984397037fe04e",
+      "file": "eval/.cache/cases/dev/DATECHK/boundary-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 71,
+       "lines_executable": 88,
+       "line_percent": 80.68,
+       "arcs_covered": 225,
+       "arcs_total": 298
+      }
+     },
+     "coverage": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "0da454c5df0c36592ddec0b8c469fa93f4ade30246cd716a426043b9533674ec",
+      "file": "eval/.cache/cases/dev/DATECHK/coverage-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 88,
+       "lines_executable": 88,
+       "line_percent": 100.0,
+       "arcs_covered": 280,
+       "arcs_total": 298
+      }
+     },
+     "hrandom": {
+      "cases": 1000,
+      "reference_ok": 992,
+      "reference_timeout": 0,
+      "reference_error": 8,
+      "sha256": "fac43a50d91ba7fdc428327e5cdb9f47508cfe8b234f452d6e125f468d94eafc",
+      "file": "eval/.cache/cases/dev/DATECHK/hrandom-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 71,
+       "lines_executable": 88,
+       "line_percent": 80.68,
+       "arcs_covered": 225,
+       "arcs_total": 298
+      }
+     }
+    },
+    "v_reference_comparable": 3003,
+    "h_reference_comparable": 992,
+    "v_cobol_line_coverage": {
+     "mode": "gcov",
+     "runs": 3003,
+     "lines_covered": 88,
+     "lines_executable": 88,
+     "line_percent": 100.0,
+     "missed_lines": []
+    }
+   },
+   "candidate": {
+    "path": "eval/loop/dev/DATECHK/python/DATECHK.py",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.0
+   },
+   "v": {
+    "total": 3003,
+    "compared": 3003,
+    "equal": 3003,
+    "different": 0,
+    "reference_error": 0,
+    "reference_timeout": 0,
+    "candidate_error": 0,
+    "candidate_timeout": 0,
+    "by_origin": {
+     "sample": {
+      "total": 3,
+      "equal": 3
+     },
+     "random": {
+      "total": 1000,
+      "equal": 1000
+     },
+     "boundary": {
+      "total": 1000,
+      "equal": 1000
+     },
+     "coverage": {
+      "total": 1000,
+      "equal": 1000
+     }
+    },
+    "channels": {},
+    "counterexamples": [],
+    "candidate_seconds": 6.718,
+    "seconds": 6.727,
+    "minimizer_reference_runs": 0
+   },
+   "h": {
+    "total": 1000,
+    "compared": 992,
+    "equal": 992,
+    "different": 0,
+    "reference_error": 8,
+    "reference_timeout": 0,
+    "candidate_error": 0,
+    "candidate_timeout": 0,
+    "by_origin": {
+     "random": {
+      "total": 1000,
+      "reference_error": 8,
+      "equal": 992
+     }
+    },
+    "channels": {},
+    "counterexamples": [],
+    "candidate_seconds": 2.464,
+    "seconds": 2.467,
+    "minimizer_reference_runs": 0
+   },
+   "status": "verified",
+   "h_status": "verified",
+   "timings": {
+    "suite_seconds": 0.185,
+    "translate_seconds": 0.0,
+    "build_seconds": 0.064,
+    "v_seconds": 6.727,
+    "h_seconds": 2.467,
+    "total_seconds": 9.459
+   }
+  },
+  {
+   "program": "GRADES",
+   "cobol": "eval/corpus/dev/GRADES/GRADES.cob",
+   "cobol_sha256": "fd4dcd3ece71b95ebc83ab398c95228e4e2d2c2acbfa35f6bcfffae5bd7bd3b3",
+   "suite": {
+    "v_sha256": "298e817ad1580e569f790aa7289c8030545f2ff2e71c01f1852843a3b01d81d3",
+    "h_sha256": "0ab976c4ed7d935f5d054184cdb6b0ce64c7b0c24f665c60a2df54fa13f065e8",
+    "streams": {
+     "samples": {
+      "cases": 4,
+      "reference_ok": 4,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "d02688ae89bb101da31633d2f3507afded4cc60cc9f413840a85b045cd1f7aa0",
+      "file": "eval/.cache/cases/dev/GRADES/samples-0-0.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 4,
+       "lines_covered": 97,
+       "lines_executable": 97,
+       "line_percent": 100.0,
+       "arcs_covered": 298,
+       "arcs_total": 315
+      }
+     },
+     "random": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "8890054b445e9b1c1842418a4e626b4f2eeb36d0f81107ea25c2fb73f75c22ee",
+      "file": "eval/.cache/cases/dev/GRADES/random-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 94,
+       "lines_executable": 97,
+       "line_percent": 96.91,
+       "arcs_covered": 290,
+       "arcs_total": 315
+      }
+     },
+     "boundary": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "d616a2000b4e99bc3fde54f61d00411940674ed7f48b6ce84cbca6f80d081632",
+      "file": "eval/.cache/cases/dev/GRADES/boundary-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 97,
+       "lines_executable": 97,
+       "line_percent": 100.0,
+       "arcs_covered": 298,
+       "arcs_total": 315
+      }
+     },
+     "coverage": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "6da206c55aa010144dcb45e5120d6df550bb7ef208f694786bc57155883fdc00",
+      "file": "eval/.cache/cases/dev/GRADES/coverage-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 97,
+       "lines_executable": 97,
+       "line_percent": 100.0,
+       "arcs_covered": 298,
+       "arcs_total": 315
+      }
+     },
+     "hrandom": {
+      "cases": 1000,
+      "reference_ok": 986,
+      "reference_timeout": 0,
+      "reference_error": 14,
+      "sha256": "a3d429d2ad19691801d6d5ba12d77082d713e7632d0e446c5790c2e5795aba78",
+      "file": "eval/.cache/cases/dev/GRADES/hrandom-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 95,
+       "lines_executable": 97,
+       "line_percent": 97.94,
+       "arcs_covered": 294,
+       "arcs_total": 315
+      }
+     }
+    },
+    "v_reference_comparable": 3004,
+    "h_reference_comparable": 986,
+    "v_cobol_line_coverage": {
+     "mode": "gcov",
+     "runs": 3004,
+     "lines_covered": 97,
+     "lines_executable": 97,
+     "line_percent": 100.0,
+     "missed_lines": []
+    }
+   },
+   "candidate": {
+    "path": "eval/loop/dev/GRADES/python/GRADES.py",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.0
+   },
+   "v": {
+    "total": 3004,
+    "compared": 3004,
+    "equal": 3004,
+    "different": 0,
+    "reference_error": 0,
+    "reference_timeout": 0,
+    "candidate_error": 0,
+    "candidate_timeout": 0,
+    "by_origin": {
+     "sample": {
+      "total": 4,
+      "equal": 4
+     },
+     "random": {
+      "total": 1000,
+      "equal": 1000
+     },
+     "boundary": {
+      "total": 1000,
+      "equal": 1000
+     },
+     "coverage": {
+      "total": 1000,
+      "equal": 1000
+     }
+    },
+    "channels": {},
+    "counterexamples": [],
+    "candidate_seconds": 5.106,
+    "seconds": 5.117,
+    "minimizer_reference_runs": 0
+   },
+   "h": {
+    "total": 1000,
+    "compared": 986,
+    "equal": 986,
+    "different": 0,
+    "reference_error": 14,
+    "reference_timeout": 0,
+    "candidate_error": 0,
+    "candidate_timeout": 0,
+    "by_origin": {
+     "random": {
+      "total": 1000,
+      "equal": 986,
+      "reference_error": 14
+     }
+    },
+    "channels": {},
+    "counterexamples": [],
+    "candidate_seconds": 1.526,
+    "seconds": 1.529,
+    "minimizer_reference_runs": 0
+   },
+   "status": "verified",
+   "h_status": "verified",
+   "timings": {
+    "suite_seconds": 0.182,
+    "translate_seconds": 0.0,
+    "build_seconds": 0.04,
+    "v_seconds": 5.117,
+    "h_seconds": 1.529,
+    "total_seconds": 6.872
+   }
+  },
+  {
+   "program": "INTEREST",
+   "cobol": "eval/corpus/dev/INTEREST/INTEREST.cob",
+   "cobol_sha256": "b6dc6aa12970df7b1ba6244d5387e860e89e08e31e71b4e11d466cbba239c40a",
+   "suite": {
+    "v_sha256": "881505a546c836e01c033303b4324889f2ba74ce6bc14d4bf9201bcaa8845847",
+    "h_sha256": "4fc3555705d6512123e61086c4299195d7baf1c21788a126a6510a8b94640512",
+    "streams": {
+     "samples": {
+      "cases": 3,
+      "reference_ok": 3,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "f161d68b3e3ca1bdf22832e66d9015d37a3d5a78348a4d3175fd402cd82779eb",
+      "file": "eval/.cache/cases/dev/INTEREST/samples-0-0.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 3,
+       "lines_covered": 83,
+       "lines_executable": 83,
+       "line_percent": 100.0,
+       "arcs_covered": 237,
+       "arcs_total": 257
+      }
+     },
+     "random": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "6022455bf88800014b6365decd40fedc6c4425b49f4a9df14bc7b158e288835f",
+      "file": "eval/.cache/cases/dev/INTEREST/random-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 83,
+       "lines_executable": 83,
+       "line_percent": 100.0,
+       "arcs_covered": 231,
+       "arcs_total": 257
+      }
+     },
+     "boundary": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "eb79439a9578d1d24864b326822b40b42db5862b625ae206a8dbc9e622703d5f",
+      "file": "eval/.cache/cases/dev/INTEREST/boundary-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 78,
+       "lines_executable": 83,
+       "line_percent": 93.98,
+       "arcs_covered": 223,
+       "arcs_total": 257
+      }
+     },
+     "coverage": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "8e0c779e12e479938f8f3cec1081df7c304cc2410c0f18a7508f3f32bfec0d5e",
+      "file": "eval/.cache/cases/dev/INTEREST/coverage-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 83,
+       "lines_executable": 83,
+       "line_percent": 100.0,
+       "arcs_covered": 237,
+       "arcs_total": 257
+      }
+     },
+     "hrandom": {
+      "cases": 1000,
+      "reference_ok": 986,
+      "reference_timeout": 0,
+      "reference_error": 14,
+      "sha256": "0bad10d7fd464d5efdd83809cf22c16ab76f60b4fe8e646063446d2128036524",
+      "file": "eval/.cache/cases/dev/INTEREST/hrandom-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 82,
+       "lines_executable": 83,
+       "line_percent": 98.8,
+       "arcs_covered": 228,
+       "arcs_total": 257
+      }
+     }
+    },
+    "v_reference_comparable": 3003,
+    "h_reference_comparable": 986,
+    "v_cobol_line_coverage": {
+     "mode": "gcov",
+     "runs": 3003,
+     "lines_covered": 83,
+     "lines_executable": 83,
+     "line_percent": 100.0,
+     "missed_lines": []
+    }
+   },
+   "candidate": {
+    "path": "eval/loop/dev/INTEREST/python/INTEREST.py",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.0
+   },
+   "v": {
+    "total": 3003,
+    "compared": 3003,
+    "equal": 3003,
+    "different": 0,
+    "reference_error": 0,
+    "reference_timeout": 0,
+    "candidate_error": 0,
+    "candidate_timeout": 0,
+    "by_origin": {
+     "sample": {
+      "total": 3,
+      "equal": 3
+     },
+     "random": {
+      "total": 1000,
+      "equal": 1000
+     },
+     "boundary": {
+      "total": 1000,
+      "equal": 1000
+     },
+     "coverage": {
+      "total": 1000,
+      "equal": 1000
+     }
+    },
+    "channels": {},
+    "counterexamples": [],
+    "candidate_seconds": 5.433,
+    "seconds": 5.443,
+    "minimizer_reference_runs": 0
+   },
+   "h": {
+    "total": 1000,
+    "compared": 986,
+    "equal": 986,
+    "different": 0,
+    "reference_error": 14,
+    "reference_timeout": 0,
+    "candidate_error": 0,
+    "candidate_timeout": 0,
+    "by_origin": {
+     "random": {
+      "total": 1000,
+      "equal": 986,
+      "reference_error": 14
+     }
+    },
+    "channels": {},
+    "counterexamples": [],
+    "candidate_seconds": 1.617,
+    "seconds": 1.62,
+    "minimizer_reference_runs": 0
+   },
+   "status": "verified",
+   "h_status": "verified",
+   "timings": {
+    "suite_seconds": 0.245,
+    "translate_seconds": 0.0,
+    "build_seconds": 0.085,
+    "v_seconds": 5.443,
+    "h_seconds": 1.62,
+    "total_seconds": 7.398
+   }
+  },
+  {
+   "program": "INVOICE",
+   "cobol": "eval/corpus/dev/INVOICE/INVOICE.cob",
+   "cobol_sha256": "88c58a77ff8c5fd53f446675725c826d2cbefe06f61138a3e565d0a2dc771724",
+   "suite": {
+    "v_sha256": "def0aacc64a157d2d097a0fdda41492fa52ef35ddbfacd1a08a6d88d412b6f2a",
+    "h_sha256": "1713628269657f141648b22d11e9a7e9c9e398d28389d8365297be90ed7c7767",
+    "streams": {
+     "samples": {
+      "cases": 6,
+      "reference_ok": 6,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "ff4a00ff0ce6c8c29d7a5aacdcf01c6e2b15314d2c9c8690a8861e9feb2c7663",
+      "file": "eval/.cache/cases/dev/INVOICE/samples-0-0.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 6,
+       "lines_covered": 112,
+       "lines_executable": 112,
+       "line_percent": 100.0,
+       "arcs_covered": 294,
+       "arcs_total": 347
+      }
+     },
+     "random": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "589029be395188dc137112ce0549118a44fa27f3c0e731f7d6d31880230301d5",
+      "file": "eval/.cache/cases/dev/INVOICE/random-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 102,
+       "lines_executable": 112,
+       "line_percent": 91.07,
+       "arcs_covered": 274,
+       "arcs_total": 347
+      }
+     },
+     "boundary": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "59a0d11f6014a3d0d91d83b875723db5d542dd84f2e450a81647edb6004fa550",
+      "file": "eval/.cache/cases/dev/INVOICE/boundary-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 109,
+       "lines_executable": 112,
+       "line_percent": 97.32,
+       "arcs_covered": 289,
+       "arcs_total": 347
+      }
+     },
+     "coverage": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "e307b89ec7f0db458a8a5674b6f96a9dd7edec07ad3b96272bd8f579256d7dbd",
+      "file": "eval/.cache/cases/dev/INVOICE/coverage-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 112,
+       "lines_executable": 112,
+       "line_percent": 100.0,
+       "arcs_covered": 295,
+       "arcs_total": 347
+      }
+     },
+     "hrandom": {
+      "cases": 1000,
+      "reference_ok": 997,
+      "reference_timeout": 0,
+      "reference_error": 3,
+      "sha256": "fef04f24ffbc9e7bc6dd3f96b63b4cf37608688b833945a6fb13439b7f016e7d",
+      "file": "eval/.cache/cases/dev/INVOICE/hrandom-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 107,
+       "lines_executable": 112,
+       "line_percent": 95.54,
+       "arcs_covered": 285,
+       "arcs_total": 347
+      }
+     }
+    },
+    "v_reference_comparable": 3006,
+    "h_reference_comparable": 997,
+    "v_cobol_line_coverage": {
+     "mode": "gcov",
+     "runs": 3006,
+     "lines_covered": 112,
+     "lines_executable": 112,
+     "line_percent": 100.0,
+     "missed_lines": []
+    }
+   },
+   "candidate": {
+    "path": "eval/loop/dev/INVOICE/python/INVOICE.py",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.0
+   },
+   "v": {
+    "total": 3006,
+    "compared": 3006,
+    "equal": 3006,
+    "different": 0,
+    "reference_error": 0,
+    "reference_timeout": 0,
+    "candidate_error": 0,
+    "candidate_timeout": 0,
+    "by_origin": {
+     "sample": {
+      "total": 6,
+      "equal": 6
+     },
+     "random": {
+      "total": 1000,
+      "equal": 1000
+     },
+     "boundary": {
+      "total": 1000,
+      "equal": 1000
+     },
+     "coverage": {
+      "total": 1000,
+      "equal": 1000
+     }
+    },
+    "channels": {},
+    "counterexamples": [],
+    "candidate_seconds": 6.76,
+    "seconds": 6.777,
+    "minimizer_reference_runs": 0
+   },
+   "h": {
+    "total": 1000,
+    "compared": 997,
+    "equal": 997,
+    "different": 0,
+    "reference_error": 3,
+    "reference_timeout": 0,
+    "candidate_error": 0,
+    "candidate_timeout": 0,
+    "by_origin": {
+     "random": {
+      "total": 1000,
+      "equal": 997,
+      "reference_error": 3
+     }
+    },
+    "channels": {},
+    "counterexamples": [],
+    "candidate_seconds": 1.873,
+    "seconds": 1.877,
+    "minimizer_reference_runs": 0
+   },
+   "status": "verified",
+   "h_status": "verified",
+   "timings": {
+    "suite_seconds": 0.088,
+    "translate_seconds": 0.0,
+    "build_seconds": 0.032,
+    "v_seconds": 6.777,
+    "h_seconds": 1.877,
+    "total_seconds": 8.785
+   }
+  },
+  {
+   "program": "INVUPD",
+   "cobol": "eval/corpus/dev/INVUPD/INVUPD.cob",
+   "cobol_sha256": "800b49fe0220044519dd8d672189a20ab1821d94e24706cc725707b0e8b3973c",
+   "suite": {
+    "v_sha256": "23cb5cf17047f13b68b5c35436df7f1405627af66c6425381de82556d64f9733",
+    "h_sha256": "b539f94250c49c801f18c6f074e0dfb9f9cf35513be7d06fdc09a46ce04f8100",
+    "streams": {
+     "samples": {
+      "cases": 4,
+      "reference_ok": 4,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "d01ad1775933c4c2d04a42b4fe28da8983a3179eba5a3e6381023710d5abb2a6",
+      "file": "eval/.cache/cases/dev/INVUPD/samples-0-0.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 4,
+       "lines_covered": 106,
+       "lines_executable": 106,
+       "line_percent": 100.0,
+       "arcs_covered": 306,
+       "arcs_total": 356
+      }
+     },
+     "random": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "598b34264940b7b7aaf8648793220b610dd3aa4126d68f2e5f41ce4640d1a4f8",
+      "file": "eval/.cache/cases/dev/INVUPD/random-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 74,
+       "lines_executable": 106,
+       "line_percent": 69.81,
+       "arcs_covered": 220,
+       "arcs_total": 356
+      }
+     },
+     "boundary": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "730dd6710c0b96b535b47334d2631c00d8270e30a794f2a452981bb3fbe5f581",
+      "file": "eval/.cache/cases/dev/INVUPD/boundary-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 94,
+       "lines_executable": 106,
+       "line_percent": 88.68,
+       "arcs_covered": 281,
+       "arcs_total": 356
+      }
+     },
+     "coverage": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "963f0200ec93d8857d6e6bfdc005228b6c1cb505aacc5662623a2107d7d88b7e",
+      "file": "eval/.cache/cases/dev/INVUPD/coverage-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 106,
+       "lines_executable": 106,
+       "line_percent": 100.0,
+       "arcs_covered": 313,
+       "arcs_total": 356
+      }
+     },
+     "hrandom": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "797c890335941c749e79b4556f4e4feefe5918bf12f550d89a487c98eeb2d5ed",
+      "file": "eval/.cache/cases/dev/INVUPD/hrandom-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 93,
+       "lines_executable": 106,
+       "line_percent": 87.74,
+       "arcs_covered": 277,
+       "arcs_total": 356
+      }
+     }
+    },
+    "v_reference_comparable": 3004,
+    "h_reference_comparable": 1000,
+    "v_cobol_line_coverage": {
+     "mode": "gcov",
+     "runs": 3004,
+     "lines_covered": 106,
+     "lines_executable": 106,
+     "line_percent": 100.0,
+     "missed_lines": []
+    }
+   },
+   "candidate": {
+    "path": "eval/loop/dev/INVUPD/python/INVUPD.py",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.0
+   },
+   "v": {
+    "total": 3004,
+    "compared": 3004,
+    "equal": 3004,
+    "different": 0,
+    "reference_error": 0,
+    "reference_timeout": 0,
+    "candidate_error": 0,
+    "candidate_timeout": 0,
+    "by_origin": {
+     "sample": {
+      "total": 4,
+      "equal": 4
+     },
+     "random": {
+      "total": 1000,
+      "equal": 1000
+     },
+     "boundary": {
+      "total": 1000,
+      "equal": 1000
+     },
+     "coverage": {
+      "total": 1000,
+      "equal": 1000
+     }
+    },
+    "channels": {},
+    "counterexamples": [],
+    "candidate_seconds": 7.385,
+    "seconds": 7.398,
+    "minimizer_reference_runs": 0
+   },
+   "h": {
+    "total": 1000,
+    "compared": 1000,
+    "equal": 1000,
+    "different": 0,
+    "reference_error": 0,
+    "reference_timeout": 0,
+    "candidate_error": 0,
+    "candidate_timeout": 0,
+    "by_origin": {
+     "random": {
+      "total": 1000,
+      "equal": 1000
+     }
+    },
+    "channels": {},
+    "counterexamples": [],
+    "candidate_seconds": 2.835,
+    "seconds": 2.84,
+    "minimizer_reference_runs": 0
+   },
+   "status": "verified",
+   "h_status": "verified",
+   "timings": {
+    "suite_seconds": 0.21,
+    "translate_seconds": 0.0,
+    "build_seconds": 0.049,
+    "v_seconds": 7.398,
+    "h_seconds": 2.84,
+    "total_seconds": 10.508
+   }
+  },
+  {
+   "program": "LOANAMT",
+   "cobol": "eval/corpus/dev/LOANAMT/LOANAMT.cob",
+   "cobol_sha256": "5596f8b4607106cb8ac4041ed92e286b2c5a792a96ff3772018d2c83c5925858",
+   "suite": {
+    "v_sha256": "d199b20cf0a4ca454be3f214319b280e9cdc9969db60b5c7af7969ca23c3c963",
+    "h_sha256": "efb46cf89f00313b78f9d541b85252da4e17c1a75d010c0fbe5aa7292b3f8dbd",
+    "streams": {
+     "samples": {
+      "cases": 5,
+      "reference_ok": 5,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "d28dcc649e5f06159fe96d74f7f3d08f9ba8d49e525d668b6ee04dfcc2450523",
+      "file": "eval/.cache/cases/dev/LOANAMT/samples-0-0.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 5,
+       "lines_covered": 88,
+       "lines_executable": 88,
+       "line_percent": 100.0,
+       "arcs_covered": 260,
+       "arcs_total": 280
+      }
+     },
+     "random": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "8495fbb71ec7177ec1190b0a4210539804a0b6cefdc990818f3a3a6baf19b00d",
+      "file": "eval/.cache/cases/dev/LOANAMT/random-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 83,
+       "lines_executable": 88,
+       "line_percent": 94.32,
+       "arcs_covered": 247,
+       "arcs_total": 280
+      }
+     },
+     "boundary": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "2357b637f08cef524a6440c74ad0ee8786c83d8c626df7b943fd672011c6bd34",
+      "file": "eval/.cache/cases/dev/LOANAMT/boundary-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 88,
+       "lines_executable": 88,
+       "line_percent": 100.0,
+       "arcs_covered": 261,
+       "arcs_total": 280
+      }
+     },
+     "coverage": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "94978ea81e3e0d1265dddec987e69137dfca6c5ed0a08eb3ede6e9b44cacb47b",
+      "file": "eval/.cache/cases/dev/LOANAMT/coverage-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 88,
+       "lines_executable": 88,
+       "line_percent": 100.0,
+       "arcs_covered": 261,
+       "arcs_total": 280
+      }
+     },
+     "hrandom": {
+      "cases": 1000,
+      "reference_ok": 988,
+      "reference_timeout": 0,
+      "reference_error": 12,
+      "sha256": "eb7a1c4f6fb0731b8378283f5c6ed1e9396e19fcdcddbe59595883c266af2721",
+      "file": "eval/.cache/cases/dev/LOANAMT/hrandom-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 83,
+       "lines_executable": 88,
+       "line_percent": 94.32,
+       "arcs_covered": 246,
+       "arcs_total": 280
+      }
+     }
+    },
+    "v_reference_comparable": 3005,
+    "h_reference_comparable": 988,
+    "v_cobol_line_coverage": {
+     "mode": "gcov",
+     "runs": 3005,
+     "lines_covered": 88,
+     "lines_executable": 88,
+     "line_percent": 100.0,
+     "missed_lines": []
+    }
+   },
+   "candidate": {
+    "path": "eval/loop/dev/LOANAMT/python/LOANAMT.py",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.0
+   },
+   "v": {
+    "total": 3005,
+    "compared": 3005,
+    "equal": 3005,
+    "different": 0,
+    "reference_error": 0,
+    "reference_timeout": 0,
+    "candidate_error": 0,
+    "candidate_timeout": 0,
+    "by_origin": {
+     "sample": {
+      "total": 5,
+      "equal": 5
+     },
+     "random": {
+      "total": 1000,
+      "equal": 1000
+     },
+     "boundary": {
+      "total": 1000,
+      "equal": 1000
+     },
+     "coverage": {
+      "total": 1000,
+      "equal": 1000
+     }
+    },
+    "channels": {},
+    "counterexamples": [],
+    "candidate_seconds": 7.754,
+    "seconds": 7.765,
+    "minimizer_reference_runs": 0
+   },
+   "h": {
+    "total": 1000,
+    "compared": 988,
+    "equal": 988,
+    "different": 0,
+    "reference_error": 12,
+    "reference_timeout": 0,
+    "candidate_error": 0,
+    "candidate_timeout": 0,
+    "by_origin": {
+     "random": {
+      "total": 1000,
+      "reference_error": 12,
+      "equal": 988
+     }
+    },
+    "channels": {},
+    "counterexamples": [],
+    "candidate_seconds": 1.893,
+    "seconds": 1.896,
+    "minimizer_reference_runs": 0
+   },
+   "status": "verified",
+   "h_status": "verified",
+   "timings": {
+    "suite_seconds": 0.195,
+    "translate_seconds": 0.0,
+    "build_seconds": 0.057,
+    "v_seconds": 7.765,
+    "h_seconds": 1.896,
+    "total_seconds": 9.918
+   }
+  },
+  {
+   "program": "PAYROLL",
+   "cobol": "eval/corpus/dev/PAYROLL/PAYROLL.cob",
+   "cobol_sha256": "7a47925066cff5e0a1e1179e234a3d416e81ba6500f47dac304993361875e34c",
+   "suite": {
+    "v_sha256": "ae912bb3eefaca725575aca8b641f2cb41edc4c8e0b8bbdc30a97ea45d6af757",
+    "h_sha256": "f336c505cc1c12df75b4390caebe58dd9ff6555d90566532aad1ea577303bbc7",
+    "streams": {
+     "samples": {
+      "cases": 4,
+      "reference_ok": 4,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "3630f543ea4c4c10a38c460614c6d46875cc55e6af6dbe3ad37e23a51753cd95",
+      "file": "eval/.cache/cases/dev/PAYROLL/samples-0-0.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 4,
+       "lines_covered": 99,
+       "lines_executable": 101,
+       "line_percent": 98.02,
+       "arcs_covered": 318,
+       "arcs_total": 347
+      }
+     },
+     "random": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "4ed1f34723dc991c064976e42ea78c200f5446915ab48a91d13c465dec4b9985",
+      "file": "eval/.cache/cases/dev/PAYROLL/random-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 96,
+       "lines_executable": 101,
+       "line_percent": 95.05,
+       "arcs_covered": 315,
+       "arcs_total": 347
+      }
+     },
+     "boundary": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "f87caf78160e0e3727606fa55f73e44c6a1d0de255236133d0203df398f59e42",
+      "file": "eval/.cache/cases/dev/PAYROLL/boundary-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 99,
+       "lines_executable": 101,
+       "line_percent": 98.02,
+       "arcs_covered": 322,
+       "arcs_total": 347
+      }
+     },
+     "coverage": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "446f495e83fde149c7df438438480968e8e67cd24b473db3bc44a1d4397fd430",
+      "file": "eval/.cache/cases/dev/PAYROLL/coverage-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 101,
+       "lines_executable": 101,
+       "line_percent": 100.0,
+       "arcs_covered": 328,
+       "arcs_total": 347
+      }
+     },
+     "hrandom": {
+      "cases": 1000,
+      "reference_ok": 991,
+      "reference_timeout": 0,
+      "reference_error": 9,
+      "sha256": "9dbb507f3b703975b63083d7a4c620b8d22513f270ce1bc850aad0440eebb730",
+      "file": "eval/.cache/cases/dev/PAYROLL/hrandom-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 97,
+       "lines_executable": 101,
+       "line_percent": 96.04,
+       "arcs_covered": 307,
+       "arcs_total": 347
+      }
+     }
+    },
+    "v_reference_comparable": 3004,
+    "h_reference_comparable": 991,
+    "v_cobol_line_coverage": {
+     "mode": "gcov",
+     "runs": 3004,
+     "lines_covered": 101,
+     "lines_executable": 101,
+     "line_percent": 100.0,
+     "missed_lines": []
+    }
+   },
+   "candidate": {
+    "path": "eval/loop/dev/PAYROLL/python/PAYROLL.py",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.0
+   },
+   "v": {
+    "total": 3004,
+    "compared": 3004,
+    "equal": 3004,
+    "different": 0,
+    "reference_error": 0,
+    "reference_timeout": 0,
+    "candidate_error": 0,
+    "candidate_timeout": 0,
+    "by_origin": {
+     "sample": {
+      "total": 4,
+      "equal": 4
+     },
+     "random": {
+      "total": 1000,
+      "equal": 1000
+     },
+     "boundary": {
+      "total": 1000,
+      "equal": 1000
+     },
+     "coverage": {
+      "total": 1000,
+      "equal": 1000
+     }
+    },
+    "channels": {},
+    "counterexamples": [],
+    "candidate_seconds": 6.576,
+    "seconds": 6.587,
+    "minimizer_reference_runs": 0
+   },
+   "h": {
+    "total": 1000,
+    "compared": 991,
+    "equal": 991,
+    "different": 0,
+    "reference_error": 9,
+    "reference_timeout": 0,
+    "candidate_error": 0,
+    "candidate_timeout": 0,
+    "by_origin": {
+     "random": {
+      "total": 1000,
+      "reference_error": 9,
+      "equal": 991
+     }
+    },
+    "channels": {},
+    "counterexamples": [],
+    "candidate_seconds": 1.699,
+    "seconds": 1.702,
+    "minimizer_reference_runs": 0
+   },
+   "status": "verified",
+   "h_status": "verified",
+   "timings": {
+    "suite_seconds": 0.109,
+    "translate_seconds": 0.0,
+    "build_seconds": 0.036,
+    "v_seconds": 6.587,
+    "h_seconds": 1.702,
+    "total_seconds": 8.445
+   }
+  },
+  {
+   "program": "PRICETBL",
+   "cobol": "eval/corpus/dev/PRICETBL/PRICETBL.cob",
+   "cobol_sha256": "d9a45d9a464bfee2b0ee9932287065e259a61d03e30494214be830d79ebc5a08",
+   "suite": {
+    "v_sha256": "64f827732b3558509d48f34fcab4a47d208384088e0d921087efde099fec49fc",
+    "h_sha256": "2c2fe34408c97bf2045341be937d4675e27b2d7a0b71a9a155b2b41951b11b1f",
+    "streams": {
+     "samples": {
+      "cases": 3,
+      "reference_ok": 3,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "a563ba697b5f2360c9075be9b5e04edb14db93620a09fd6dbc819088278633c3",
+      "file": "eval/.cache/cases/dev/PRICETBL/samples-0-0.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 3,
+       "lines_covered": 85,
+       "lines_executable": 85,
+       "line_percent": 100.0,
+       "arcs_covered": 233,
+       "arcs_total": 248
+      }
+     },
+     "random": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "922b4028af376b0a3b9132d5ae0e0401638becaabadafa6a04ed2b23a31619dd",
+      "file": "eval/.cache/cases/dev/PRICETBL/random-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 35,
+       "lines_executable": 85,
+       "line_percent": 41.18,
+       "arcs_covered": 89,
+       "arcs_total": 248
+      }
+     },
+     "boundary": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "c81672934841583541437655d8b8095e1ad198234c6bfe22a20b6cc628eb7a21",
+      "file": "eval/.cache/cases/dev/PRICETBL/boundary-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 70,
+       "lines_executable": 85,
+       "line_percent": 82.35,
+       "arcs_covered": 180,
+       "arcs_total": 248
+      }
+     },
+     "coverage": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "c275eff93113a7af2ab54628b30250da5a212c28f9ca0aa43b68a0dcf72a3604",
+      "file": "eval/.cache/cases/dev/PRICETBL/coverage-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 85,
+       "lines_executable": 85,
+       "line_percent": 100.0,
+       "arcs_covered": 233,
+       "arcs_total": 248
+      }
+     },
+     "hrandom": {
+      "cases": 1000,
+      "reference_ok": 992,
+      "reference_timeout": 0,
+      "reference_error": 8,
+      "sha256": "d7e719187915ebe362ad85d56b1becd03a19d4f6919cae9cfd3458d3c9d620fc",
+      "file": "eval/.cache/cases/dev/PRICETBL/hrandom-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 63,
+       "lines_executable": 85,
+       "line_percent": 74.12,
+       "arcs_covered": 158,
+       "arcs_total": 248
+      }
+     }
+    },
+    "v_reference_comparable": 3003,
+    "h_reference_comparable": 992,
+    "v_cobol_line_coverage": {
+     "mode": "gcov",
+     "runs": 3003,
+     "lines_covered": 85,
+     "lines_executable": 85,
+     "line_percent": 100.0,
+     "missed_lines": []
+    }
+   },
+   "candidate": {
+    "path": "eval/loop/dev/PRICETBL/python/PRICETBL.py",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.0
+   },
+   "v": {
+    "total": 3003,
+    "compared": 3003,
+    "equal": 3003,
+    "different": 0,
+    "reference_error": 0,
+    "reference_timeout": 0,
+    "candidate_error": 0,
+    "candidate_timeout": 0,
+    "by_origin": {
+     "sample": {
+      "total": 3,
+      "equal": 3
+     },
+     "random": {
+      "total": 1000,
+      "equal": 1000
+     },
+     "boundary": {
+      "total": 1000,
+      "equal": 1000
+     },
+     "coverage": {
+      "total": 1000,
+      "equal": 1000
+     }
+    },
+    "channels": {},
+    "counterexamples": [],
+    "candidate_seconds": 5.928,
+    "seconds": 5.938,
+    "minimizer_reference_runs": 0
+   },
+   "h": {
+    "total": 1000,
+    "compared": 992,
+    "equal": 992,
+    "different": 0,
+    "reference_error": 8,
+    "reference_timeout": 0,
+    "candidate_error": 0,
+    "candidate_timeout": 0,
+    "by_origin": {
+     "random": {
+      "total": 1000,
+      "equal": 992,
+      "reference_error": 8
+     }
+    },
+    "channels": {},
+    "counterexamples": [],
+    "candidate_seconds": 1.866,
+    "seconds": 1.869,
+    "minimizer_reference_runs": 0
+   },
+   "status": "verified",
+   "h_status": "verified",
+   "timings": {
+    "suite_seconds": 0.151,
+    "translate_seconds": 0.0,
+    "build_seconds": 0.03,
+    "v_seconds": 5.938,
+    "h_seconds": 1.869,
+    "total_seconds": 7.996
+   }
+  },
+  {
+   "program": "SALESRPT",
+   "cobol": "eval/corpus/dev/SALESRPT/SALESRPT.cob",
+   "cobol_sha256": "ad32ea51e4c37988db440a6281fd299e14ac90e7812f2dba1cfed41865085741",
+   "suite": {
+    "v_sha256": "c7747a42e30487907dd43d5bbc367017f84a7f0d67e2a45a28df11b1f01e732a",
+    "h_sha256": "d3e3cacaacfc2c7ef63e6683cdf351af19076bd62b22d786fa1b3f7c719cdf9e",
+    "streams": {
+     "samples": {
+      "cases": 5,
+      "reference_ok": 5,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "51455fb7806c10e1bdc2689f330744db17e4ef33fcad54a9a6cf5263cd6965ef",
+      "file": "eval/.cache/cases/dev/SALESRPT/samples-0-0.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 5,
+       "lines_covered": 94,
+       "lines_executable": 94,
+       "line_percent": 100.0,
+       "arcs_covered": 231,
+       "arcs_total": 270
+      }
+     },
+     "random": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "cb7dee91349533d5444d77aa6fbcd8f2f79eeb77bcbad09e5803cfb6290cfb6c",
+      "file": "eval/.cache/cases/dev/SALESRPT/random-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 87,
+       "lines_executable": 94,
+       "line_percent": 92.55,
+       "arcs_covered": 216,
+       "arcs_total": 270
+      }
+     },
+     "boundary": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "3b4c7b6a3f3366f4a2c916a6548bc58b69bf4af1ffc9af27fed096d0d6ce88cb",
+      "file": "eval/.cache/cases/dev/SALESRPT/boundary-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 86,
+       "lines_executable": 94,
+       "line_percent": 91.49,
+       "arcs_covered": 214,
+       "arcs_total": 270
+      }
+     },
+     "coverage": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "134fb05a27755dd0feebf275b053dea241f60cb0e79a162798a1c2b87256f4bf",
+      "file": "eval/.cache/cases/dev/SALESRPT/coverage-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 94,
+       "lines_executable": 94,
+       "line_percent": 100.0,
+       "arcs_covered": 231,
+       "arcs_total": 270
+      }
+     },
+     "hrandom": {
+      "cases": 1000,
+      "reference_ok": 1000,
+      "reference_timeout": 0,
+      "reference_error": 0,
+      "sha256": "7fcd7815cc8443f01b52ff8d84525b9f18e7f6e49722c9aafcf1470f9fd58f3e",
+      "file": "eval/.cache/cases/dev/SALESRPT/hrandom-1000-20261201.jsonl",
+      "cobol_line_coverage": {
+       "mode": "gcov",
+       "runs": 1000,
+       "lines_covered": 91,
+       "lines_executable": 94,
+       "line_percent": 96.81,
+       "arcs_covered": 225,
+       "arcs_total": 270
+      }
+     }
+    },
+    "v_reference_comparable": 3005,
+    "h_reference_comparable": 1000,
+    "v_cobol_line_coverage": {
+     "mode": "gcov",
+     "runs": 3005,
+     "lines_covered": 94,
+     "lines_executable": 94,
+     "line_percent": 100.0,
+     "missed_lines": []
+    }
+   },
+   "candidate": {
+    "path": "eval/loop/dev/SALESRPT/python/SALESRPT.py",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.0
+   },
+   "v": {
+    "total": 3005,
+    "compared": 3005,
+    "equal": 3005,
+    "different": 0,
+    "reference_error": 0,
+    "reference_timeout": 0,
+    "candidate_error": 0,
+    "candidate_timeout": 0,
+    "by_origin": {
+     "sample": {
+      "total": 5,
+      "equal": 5
+     },
+     "random": {
+      "total": 1000,
+      "equal": 1000
+     },
+     "boundary": {
+      "total": 1000,
+      "equal": 1000
+     },
+     "coverage": {
+      "total": 1000,
+      "equal": 1000
+     }
+    },
+    "channels": {},
+    "counterexamples": [],
+    "candidate_seconds": 7.065,
+    "seconds": 7.078,
+    "minimizer_reference_runs": 0
+   },
+   "h": {
+    "total": 1000,
+    "compared": 1000,
+    "equal": 1000,
+    "different": 0,
+    "reference_error": 0,
+    "reference_timeout": 0,
+    "candidate_error": 0,
+    "candidate_timeout": 0,
+    "by_origin": {
+     "random": {
+      "total": 1000,
+      "equal": 1000
+     }
+    },
+    "channels": {},
+    "counterexamples": [],
+    "candidate_seconds": 2.097,
+    "seconds": 2.101,
+    "minimizer_reference_runs": 0
+   },
+   "status": "verified",
+   "h_status": "verified",
+   "timings": {
+    "suite_seconds": 0.095,
+    "translate_seconds": 0.0,
+    "build_seconds": 0.032,
+    "v_seconds": 7.078,
+    "h_seconds": 2.101,
+    "total_seconds": 9.314
+   }
+  }
+ ]
+}

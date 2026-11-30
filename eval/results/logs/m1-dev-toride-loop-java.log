@@ -1,0 +1,13 @@
+[21:34:10] BANKBAT: verified (V 3005/3005 equal, H 999/999; 6.328s)
+[21:34:12] ADDRFMT: verified (V 3004/3004 equal, H 1000/1000; 8.79s)
+[21:34:19] CURRCONV: verified (V 3003/3003 equal, H 990/990; 8.736s)
+[21:34:19] DATECHK: different (V 2292/3003 equal, H 978/992; 6.829s)
+[21:34:26] GRADES: verified (V 3004/3004 equal, H 986/986; 7.562s)
+[21:34:27] INTEREST: verified (V 3003/3003 equal, H 986/986; 7.664s)
+[21:34:35] INVOICE: verified (V 3006/3006 equal, H 997/997; 8.588s)
+[21:34:36] INVUPD: verified (V 3004/3004 equal, H 1000/1000; 9.268s)
+[21:34:44] PAYROLL: verified (V 3004/3004 equal, H 991/991; 8.414s)
+[21:34:45] LOANAMT: verified (V 3005/3005 equal, H 988/988; 10.114s)
+[21:34:53] PRICETBL: verified (V 3003/3003 equal, H 992/992; 8.46s)
+[21:34:54] SALESRPT: verified (V 3005/3005 equal, H 1000/1000; 9.559s)
+dev provided:dev java: verified 11/12 {'verified': 11, 'different': 1, 'build-failed': 0, 'unsupported': 0, 'not-compared': 0}  -> eval/results/m1-dev-toride-loop-java.json

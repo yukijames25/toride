@@ -149,6 +149,16 @@ public class Main {
             }
         }
         String d = num(absVal, nd);
+        // A zero value is never shown as negative (e.g. an input of -0000000).
+        boolean allZero = true;
+        for (int i = 0; i < d.length(); i++) {
+            if (d.charAt(i) != '0') {
+                allZero = false;
+            }
+        }
+        if (allZero) {
+            neg = false;
+        }
         char[] o = new char[pic.length()];
         boolean started = false;
         first = true;
