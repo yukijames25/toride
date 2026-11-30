@@ -24,7 +24,7 @@ RULES: dict[str, Rule] = {r.id: r for r in [
     Rule("COB-CMD-002", "CWE-78", "low",
          "CALL \"SYSTEM\" などで固定のコマンドを実行している"),
     Rule("COB-PATH-001", "CWE-22", "medium",
-         "ACCEPT した入力から作った名前でファイルを開いている（ASSIGN が動的）"),
+         "外からの入力（ACCEPT / READ）で作った名前のファイルを開いている（ASSIGN が動的）"),
     Rule("COB-SQL-001", "CWE-89", "high",
          "EXEC SQL の EXECUTE IMMEDIATE / PREPARE に、実行時に組み立てた文を渡している"),
     Rule("COB-SQL-002", "CWE-89", "high",
@@ -34,7 +34,7 @@ RULES: dict[str, Rule] = {r.id: r for r in [
     Rule("COB-ARITH-001", "CWE-190", "info",
          "金額らしい項目の計算に ON SIZE ERROR がない（桁あふれが黙って切り捨てられる）"),
     Rule("COB-IDX-001", "CWE-129", "info",
-         "ACCEPT した値を、範囲を確かめずに添字に使っている"),
+         "外からの入力（ACCEPT / READ）の値を、範囲を確かめずに添字に使っている"),
 ]}
 
 COBOL_EXTENSIONS = (".cob", ".cbl", ".cobol", ".cpy")
@@ -187,6 +187,7 @@ class DataItem:
     line: int
     value: str | None = None          # VALUE literal (None when absent or figurative / numeric)
     occurs: bool = False
+    fd: str = ""                      # file whose record area this 01 item is ('' otherwise)
     parent: "DataItem | None" = None
     children: list["DataItem"] = field(default_factory=list)
 
@@ -261,8 +262,15 @@ def parse(source: str) -> Program:
     items: dict[str, DataItem] = {}
     selects: list[tuple[str, Tok | None, int]] = []
     stack: list[DataItem] = []
+    current_fd = ""
     for sent in _sentences(data_toks):
         head = sent[0]
+        if head.kind == "word" and head.text in ("FD", "SD") and len(sent) > 1:
+            current_fd = sent[1].text
+            continue
+        if head.kind == "word" and len(sent) > 1 and sent[1].text in ("SECTION", "DIVISION"):
+            current_fd = ""
+            continue
         if head.kind == "word" and head.text == "SELECT":
             # one sentence may hold only this SELECT; clauses are in any order
             words = [t for t in sent[1:] if not (t.kind == "word" and t.text == "OPTIONAL")]
@@ -298,6 +306,7 @@ def parse(source: str) -> Program:
                 elif t.kind == "word" and t.text == "OCCURS":
                     item.occurs = True
             if level in (1, 77, 78):
+                item.fd = current_fd if level == 1 else ""
                 stack = [item]
             elif level in (66, 88):
                 item.parent = stack[-1] if stack else None
@@ -315,7 +324,7 @@ def parse(source: str) -> Program:
 
 
 # --------------------------------------------------------------------------------------------
-# taint: which data items hold ACCEPTed input (flow-insensitive, to a fixpoint)
+# taint: which data items hold outside input - ACCEPT, READ (flow-insensitive, to a fixpoint)
 # --------------------------------------------------------------------------------------------
 class _Taint:
     def __init__(self, prog: Program) -> None:
@@ -379,6 +388,14 @@ def compute_taint(prog: Program) -> _Taint:
             if after_from and after_from[0] in _NOT_INPUT_SOURCES:
                 continue
             taint.add(st[1].text)
+        elif st[0].text == "READ" and len(st) > 1:
+            # a record read from a file is outside input as well
+            for item in prog.items.values():
+                if item.fd and item.fd == st[1].text:
+                    taint.add(item.name)
+            _, into = _split_at(st[1:], "INTO")
+            for name in _data_words(prog, into[:1]):
+                taint.add(name)
     changed = True
     while changed:
         changed = False

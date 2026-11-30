@@ -148,6 +148,8 @@ class _Handler(BaseHTTPRequestHandler):
                 self._admin()
             elif route == "/files":
                 self._dirlist()
+            elif route == "/redirect":
+                self._redirect(q)
             elif route == "/login":
                 self._login_form()
             else:
@@ -179,6 +181,7 @@ class _Handler(BaseHTTPRequestHandler):
             "<li><a href='/note?id=1'>note</a></li>"
             "<li><a href='/admin'>admin</a></li>"
             "<li><a href='/files'>files</a></li>"
+            "<li><a href='/redirect?to=http://evil.example/'>redir</a></li>"
             "<li><a href='/login'>login</a></li>"
             "</ul>"
             "<form action='/login' method='post'>"
@@ -264,6 +267,17 @@ class _Handler(BaseHTTPRequestHandler):
         items = "".join(f"<li>{html.escape(k)}</li>" for k in sorted(_VFS))
         self._write(f"<html><body><h2>Index of /files</h2>"
                     f"<ul>{items}</ul></body></html>")
+
+    def _redirect(self, q):
+        to = (q.get("to") or ["/"])[0]
+        if self.app.fixed:
+            # Only same-origin relative redirects allowed.
+            if "://" in to or to.startswith("//"):
+                self._write("<h1>400</h1><p>外部リダイレクト禁止</p>", status=400)
+                return
+        # Vulnerable: open redirect to any URL.
+        self._headers(302, extra=[("Location", to)])
+        self.wfile.write(b"redirecting")
 
     def _login_form(self):
         self._write("<html><body><form action='/login' method='post'>"

@@ -1,0 +1,256 @@
+# toride — local semgrep rules for migrated Java.
+# Written for this project (not copied from the semgrep registry). Run offline only:
+#   semgrep scan --config <this file> --metrics=off --disable-version-check ...
+# metadata.cwe is normalised to a category by toride.migrate.sast.model;
+# metadata.toride-severity (info | low | medium | high) overrides semgrep's 3-level scale.
+rules:
+  - id: toride-java-command-injection
+    languages: [java]
+    severity: ERROR
+    message: Runtime.exec / ProcessBuilder に、連結した・リテラルでない文字列を渡している
+    metadata: {cwe: "CWE-78", toride-severity: high}
+    patterns:
+      - pattern-either:
+          - pattern: Runtime.getRuntime().exec($CMD, ...)
+          - pattern: (Runtime $R).exec($CMD, ...)
+          - pattern: new ProcessBuilder($CMD, ...)
+          - pattern: new ProcessBuilder(..., $CMD)
+          - pattern: (ProcessBuilder $PB).command($CMD, ...)
+          - pattern: (ProcessBuilder $PB).command(..., $CMD)
+      - pattern-not: Runtime.getRuntime().exec("...", ...)
+      - pattern-not: (Runtime $R).exec("...", ...)
+      - pattern-not: new ProcessBuilder("...")
+      - pattern-not: new ProcessBuilder("...", "...")
+      - pattern-not: new ProcessBuilder("...", "...", "...")
+      - pattern-not: new ProcessBuilder("...", "...", "...", "...")
+      - pattern-not: (ProcessBuilder $PB).command("...")
+      - pattern-not: (ProcessBuilder $PB).command("...", "...")
+      - pattern-not: (ProcessBuilder $PB).command("...", "...", "...")
+
+  - id: toride-java-fixed-command
+    languages: [java]
+    severity: INFO
+    message: Runtime.exec / ProcessBuilder で固定のコマンドを実行している
+    metadata: {cwe: "CWE-78", toride-severity: low}
+    pattern-either:
+      - pattern: Runtime.getRuntime().exec("...", ...)
+      - pattern: new ProcessBuilder("...")
+      - pattern: new ProcessBuilder("...", "...")
+      - pattern: new ProcessBuilder("...", "...", "...")
+      - pattern: new ProcessBuilder("...", "...", "...", "...")
+
+  - id: toride-java-script-eval
+    languages: [java]
+    severity: ERROR
+    message: ScriptEngine などで、リテラルでない文字列をコードとして実行している
+    metadata: {cwe: "CWE-95", toride-severity: high}
+    patterns:
+      - pattern-either:
+          - pattern: (javax.script.ScriptEngine $E).eval($X, ...)
+          - pattern: (ScriptEngine $E).eval($X, ...)
+          - pattern: new ScriptEngineManager().getEngineByName(...).eval($X, ...)
+          - pattern: (GroovyShell $G).evaluate($X, ...)
+      - pattern-not: $O.eval("...", ...)
+      - pattern-not: $O.evaluate("...", ...)
+
+  - id: toride-java-sql-string-building
+    languages: [java]
+    severity: ERROR
+    message: SQL 文を文字列の連結・書式化で組み立てている
+    metadata: {cwe: "CWE-89", toride-severity: high}
+    patterns:
+      - pattern-either:
+          - pattern: |
+              "$SQL" + $X
+          - pattern: String.format("$SQL", $X, ...)
+          - pattern: |
+              "$SQL".formatted($X, ...)
+          - pattern: $SB.append("$SQL").append($X)
+      - pattern-not: |
+          "$SQL" + "..."
+      - metavariable-regex:
+          metavariable: $SQL
+          regex: (?is)^\s*(select\b.+\bfrom\b|insert\s+into\b|update\b.+\bset\b|delete\s+from\b).*
+
+  - id: toride-java-path-from-input
+    languages: [java]
+    severity: WARNING
+    message: 入力から作ったパスを、正規化・確認なしでファイル操作に渡している
+    metadata: {cwe: "CWE-22", toride-severity: medium}
+    mode: taint
+    pattern-sources:
+      - pattern: $R.readLine(...)
+      - pattern: $S.nextLine(...)
+      - pattern: $S.next()
+      - pattern: System.getenv(...)
+      - pattern: System.getProperty(...)
+      - pattern: $REQ.getParameter(...)
+      - patterns:
+          - pattern-inside: |
+              $RET main(String[] $ARGS) { ... }
+          - pattern: $ARGS[$I]
+    pattern-sanitizers:
+      - pattern: $P.getFileName()
+      - pattern: $P.normalize()
+      - pattern: $P.toRealPath(...)
+      - pattern: $F.getCanonicalPath()
+      - pattern: $F.getCanonicalFile()
+      - pattern: Integer.parseInt(...)
+      - pattern: Long.parseLong(...)
+      - pattern: new BigDecimal(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: new File(..., $PATH)
+              - pattern: new File($PATH)
+              - pattern: new FileInputStream($PATH, ...)
+              - pattern: new FileOutputStream($PATH, ...)
+              - pattern: new FileReader($PATH, ...)
+              - pattern: new FileWriter($PATH, ...)
+              - pattern: new RandomAccessFile($PATH, ...)
+              - pattern: Paths.get(..., $PATH, ...)
+              - pattern: Path.of(..., $PATH, ...)
+              - pattern: $BASE.resolve($PATH)
+              - pattern: $BASE.resolveSibling($PATH)
+          - focus-metavariable: $PATH
+
+  - id: toride-java-object-deserialization
+    languages: [java]
+    severity: WARNING
+    message: ObjectInputStream / XMLDecoder でオブジェクトを復元している
+    metadata: {cwe: "CWE-502", toride-severity: medium}
+    pattern-either:
+      - pattern: new ObjectInputStream(...)
+      - pattern: new XMLDecoder(...)
+      - pattern: new java.beans.XMLDecoder(...)
+
+  - id: toride-java-weak-hash-or-cipher
+    languages: [java]
+    severity: WARNING
+    message: 弱いハッシュ・暗号（MD5 / SHA-1 / DES / ECB）を使っている
+    metadata: {cwe: "CWE-327", toride-severity: medium}
+    patterns:
+      - pattern-either:
+          - pattern: MessageDigest.getInstance("$ALG", ...)
+          - pattern: Cipher.getInstance("$ALG", ...)
+          - pattern: KeyGenerator.getInstance("$ALG", ...)
+          - pattern: Mac.getInstance("$ALG", ...)
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: (?i)^(MD2|MD4|MD5|SHA-?1|DES(/.*)?|DESede(/.*)?|RC2|RC4|ARCFOUR|.*/ECB/.*|HmacMD5)$
+
+  - id: toride-java-weak-random-secret
+    languages: [java]
+    severity: WARNING
+    message: 秘密らしい値を java.util.Random / Math.random で作っている
+    metadata: {cwe: "CWE-330", toride-severity: medium}
+    patterns:
+      - pattern-either:
+          - pattern: $T $NAME = <... new Random(...) ...>;
+          - pattern: $T $NAME = <... Math.random() ...>;
+          - pattern: $T $NAME = <... (java.util.Random $R).$M(...) ...>;
+          - pattern: $NAME = <... new Random(...) ...>;
+          - pattern: $NAME = <... Math.random() ...>;
+          - pattern: $NAME = <... (java.util.Random $R).$M(...) ...>;
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: (?i).*(passw(or)?d|pwd|passphrase|secret|token|credential|api_?key|secret_?key|private_?key|auth_?key).*
+
+  - id: toride-java-hardcoded-credential
+    languages: [java]
+    severity: WARNING
+    message: パスワード・鍵らしい名前に、リテラルの値が書かれている
+    metadata: {cwe: "CWE-798", toride-severity: medium}
+    patterns:
+      - pattern-either:
+          - pattern: $T $NAME = "$VALUE";
+          - pattern: $NAME = "$VALUE";
+          - pattern: $NAME.equals("$VALUE")
+          - pattern: |
+              "$VALUE".equals($NAME)
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: (?i)^(?!.*["'])(.*_)?(.*passw(or)?d|pwd|.*passphrase|.*secret|.*token|.*credentials?|.*api_?key|.*secret_?key|.*private_?key|.*auth_?key|.*access_?key)(_.*)?$
+      - metavariable-regex:
+          metavariable: $VALUE
+          regex: (?s)^(?!\s*$)(?!([*\-_xX0 .])\1*$).+
+
+  - id: toride-java-xml-external-entities
+    languages: [java]
+    severity: WARNING
+    message: 外部実体・DTD を止めていない XML パーサを使っている
+    metadata: {cwe: "CWE-611", toride-severity: medium}
+    patterns:
+      - pattern-either:
+          - pattern: DocumentBuilderFactory.newInstance(...)
+          - pattern: SAXParserFactory.newInstance(...)
+          - pattern: XMLInputFactory.newInstance(...)
+          - pattern: TransformerFactory.newInstance(...)
+          - pattern: new SAXReader(...)
+          - pattern: new SAXBuilder(...)
+      - pattern-not-inside: |
+          $RET $METHOD(...) {
+            ...
+            $F.setFeature(...);
+            ...
+          }
+      - pattern-not-inside: |
+          $RET $METHOD(...) {
+            ...
+            $F.setProperty(...);
+            ...
+          }
+      - pattern-not-inside: |
+          $RET $METHOD(...) {
+            ...
+            $F.setAttribute(...);
+            ...
+          }
+
+  - id: toride-java-temp-file
+    languages: [java]
+    severity: INFO
+    message: File.createTempFile や /tmp の固定パスを使っている
+    metadata: {cwe: "CWE-377", toride-severity: low}
+    pattern-either:
+      - pattern: File.createTempFile(...)
+      - pattern: new File("=~/^(\/var)?\/tmp\/.*/", ...)
+      - pattern: new FileOutputStream("=~/^(\/var)?\/tmp\/.*/", ...)
+      - pattern: new FileWriter("=~/^(\/var)?\/tmp\/.*/", ...)
+      - pattern: Paths.get("=~/^(\/var)?\/tmp\/.*/", ...)
+
+  - id: toride-java-sensitive-logging
+    languages: [java]
+    severity: WARNING
+    message: パスワード・鍵らしい名前の値を表示・ログ出力している
+    metadata: {cwe: "CWE-532", toride-severity: medium}
+    patterns:
+      - pattern-either:
+          - pattern: System.out.$PRINT(..., <... $NAME ...>, ...)
+          - pattern: System.err.$PRINT(..., <... $NAME ...>, ...)
+          - pattern: stdout.$PRINT(..., <... $NAME ...>, ...)
+          - pattern: (java.io.PrintStream $OUT).$PRINT(..., <... $NAME ...>, ...)
+          - pattern: (java.util.logging.Logger $LOG).$PRINT(..., <... $NAME ...>, ...)
+          - pattern: logger.$PRINT(..., <... $NAME ...>, ...)
+          - pattern: log.$PRINT(..., <... $NAME ...>, ...)
+          - pattern: LOGGER.$PRINT(..., <... $NAME ...>, ...)
+          - pattern: LOG.$PRINT(..., <... $NAME ...>, ...)
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: (?i)^(?!.*["'])(.*_)?(.*passw(or)?d|pwd|.*passphrase|.*secret|.*token|.*credentials?|.*api_?key|.*secret_?key|.*private_?key|.*auth_?key|.*access_?key)(_.*)?$
+
+  - id: toride-java-float-money
+    languages: [java]
+    severity: INFO
+    message: 金額らしい値を double / float で扱っている（COBOL の固定小数点と結果が変わりうる）
+    metadata: {cwe: "CWE-1339", toride-severity: info}
+    patterns:
+      - pattern-either:
+          - pattern: double $NAME = ...;
+          - pattern: float $NAME = ...;
+          - pattern: double $NAME;
+          - pattern: float $NAME;
+          - pattern: Double $NAME = ...;
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: (?i)^(.*_)?(.*amount|.*amt|.*balance|.*bal|.*price|.*total|.*tax|.*fee|.*salary|.*wages?|.*cost|.*interest|.*payment|.*pay|.*principal|.*charge|.*deposit|.*kingaku|.*zandaka|.*gokei)(_.*)?$

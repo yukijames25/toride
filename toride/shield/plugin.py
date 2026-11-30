@@ -1,6 +1,6 @@
 """A: 個人のセキュリティ点検（質問票）。完全オフライン。
 
-- ネットワークは一切使わない（tests/shield/test_no_network.py が確かめる）。
+- ネットワークは一切使わない（tests/shield/test_shield_no_network.py が確かめる）。
 - 実際のパスワード・メールアドレスなどは尋ねない。習慣と設定を、選択肢で答えるだけ。
 - 結果はこの端末のファイルにだけ書く。回答・行動計画は 0600（本人だけが読める）で書く。
 
@@ -221,7 +221,7 @@ def build_result(a: S.Assessment, target: str = "質問票", quit_early: bool = 
 
     return PluginResult(
         plugin=NAME, title="個人のセキュリティ点検（shield）", target=target,
-        ok=not a.emergency and by_sev["high"] == 0 and a.unanswered == 0,
+        ok=not a.emergency and by_sev["high"] == 0,
         summary=" ".join(parts), metrics=metrics, findings=findings, tables=tables)
 
 

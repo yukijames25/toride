@@ -56,6 +56,10 @@ def run(client, base_url, endpoints, ctx):
             base = send(client, ep, param, "hello.txt", cookie=cookie)
             base_txt = base.text()
             base_ok = base.status == 200 and not _looks_like_404(base_txt)
+            # If the benign value is reflected verbatim, the param is a
+            # reflection sink, not a file-read sink: skip the generic signal
+            # (canary content, which is never the input, can still fire).
+            reflected = "hello.txt" in base_txt
 
             hit = None
             for target in targets:
@@ -66,10 +70,12 @@ def run(client, base_url, endpoints, ctx):
                     if resp.status == 200 and any(m in txt for m in CANARY_MARKERS):
                         hit = ("canary", payload, "外部のカナリアファイルを取得")
                         break
-                    # Generic escape: 200, distinct from base, not a 404 page.
-                    if (base_ok and resp.status == 200 and txt != base_txt
-                            and not _looks_like_404(txt) and ".." in payload
-                            and target not in ("hello.txt",)):
+                    # Generic escape: 200, distinct non-404 content, and the
+                    # payload itself is NOT echoed back (so it is file content,
+                    # not reflection).
+                    if (base_ok and not reflected and resp.status == 200
+                            and txt != base_txt and not _looks_like_404(txt)
+                            and ".." in payload and payload not in txt):
                         hit = ("generic", payload, "基準ディレクトリ外の内容を取得")
                         break
                 if hit:

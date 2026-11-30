@@ -26,7 +26,7 @@ import java.nio.file.Paths;
  * stopped safely inside the JVM, so the driver reports the timeout and halts;
  * the Python side starts a new JVM.
  *
- * Usage: java -cp DRIVER_DIR TorideBatchDriver CLASSES_DIR MAIN_CLASS
+ * Usage: java -cp DRIVER_DIR TorideBatchDriver CLASSPATH MAIN_CLASS
  * Protocol (binary, on the JVM's stdin/stdout):
  *   request : int stdinLen, bytes stdin, int dirLen, bytes workDir(UTF-8),
  *             long timeoutMillis, int maxOutput        (stdinLen == -1: quit)
@@ -59,7 +59,9 @@ public final class TorideBatchDriver {
     }
 
     public static void main(String[] args) throws Exception {
-        final URL[] urls = { Paths.get(args[0]).toUri().toURL() };
+        String[] entries = args[0].split(java.io.File.pathSeparator);
+        final URL[] urls = new URL[entries.length];
+        for (int i = 0; i < entries.length; i++) urls[i] = Paths.get(entries[i]).toUri().toURL();
         final String mainClass = args[1];
         DataInputStream in = new DataInputStream(new java.io.BufferedInputStream(System.in, 1 << 16));
         DataOutputStream out = new DataOutputStream(new java.io.BufferedOutputStream(System.out, 1 << 16));
