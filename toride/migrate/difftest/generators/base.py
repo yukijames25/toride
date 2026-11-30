@@ -114,6 +114,10 @@ def nominal_value(f: FieldSpec, layout: RecordLayout, avoid: Sequence[str] = ())
     return b"A"
 
 
+def set_table_nominals(spec: InputSpec) -> None:
+    """No-op hook kept for symmetry; table keys are used as boundary values."""
+
+
 def build_record(layout: RecordLayout, values: dict[str, bytes] | None = None, *,
                  avoid: Sequence[str] = (), strip: bool = False) -> bytes:
     """One line (no newline) laid out per ``layout``; unspecified fields are nominal.

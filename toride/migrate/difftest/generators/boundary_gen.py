@@ -59,6 +59,10 @@ def text_boundaries(f: FieldSpec, spec: InputSpec, in_group: bool) -> list[bytes
             vals.append(b + b"X")               # literal plus one more character
         if len(b) > 1:
             vals.append(b[:-1])                 # literal cut short
+    for key in spec.table_keys:                 # keys of lookup tables in WORKING-STORAGE
+        k = key.rstrip().encode("latin-1", "replace")
+        if 0 < len(k) <= n and len(k) * 4 >= n:
+            vals.append(k)
     vals += [b"", b"A", fill[:n], fill[:max(0, n - 1)], fill[:n + 1]]   # empty .. one over
     vals += [b"~" * n, b"0" * n, b"a" * n, b" " + fill[:max(0, n - 1)]]
     for lit in spec.string_literals[:12]:       # literals compared with other items

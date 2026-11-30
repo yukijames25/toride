@@ -73,7 +73,7 @@ def random_field(rnd: random.Random, f: FieldSpec, layout: RecordLayout, spec: I
             return str(abs(units)).encode()             # plain digits between separators
         return base.render_number_text(f, units, pad=rnd.random() < 0.5)
     if literal_rate and rnd.random() < literal_rate:
-        pool = [l for l in (f.literals or spec.string_literals) if l.strip()]
+        pool = [l for l in (f.literals or (spec.string_literals + spec.table_keys)) if l.strip()]
         if pool:
             return rnd.choice(pool).encode("latin-1", "replace")[:max(f.length, 1)]
     return random_text(rnd, f.length, sjis_rate=sjis_rate, alphabetic=f.category == "alphabetic")

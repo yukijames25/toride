@@ -112,6 +112,7 @@ class InputSpec:
     files: list[FileSpec] = field(default_factory=list)
     numeric_literals: list[str] = field(default_factory=list)
     string_literals: list[str] = field(default_factory=list)
+    table_keys: list[str] = field(default_factory=list)   # keys of VALUE-initialised lookup tables
     terminators: list[Terminator] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
 
@@ -473,6 +474,35 @@ class _DataDivision:
             node.size = 0
         return node.size
 
+    def table_keys(self, cap: int = 64) -> list[str]:
+        """Keys of lookup tables built the classic way: a group of FILLERs with
+        VALUE clauses, redefined by a group with an OCCURS element.  The key is
+        taken to be the first elementary item of the element."""
+        keys: list[str] = []
+        for r in self.roots:
+            base = self.by_name.get(r.redefines) if r.redefines else None
+            if base is None or not base.children or not r.children:
+                continue
+            blob = ""
+            for c in base.children:
+                if c.children or c.redefines:
+                    continue
+                v = c.values[0] if c.values else ""
+                blob += v[:c.size].ljust(c.size)
+            elem = next((c for c in r.children if c.occurs > 1), None)
+            if elem is None or elem.size <= 0 or not blob.strip():
+                continue
+            first = elem
+            while first.children:
+                first = first.children[0]
+            if first.size <= 0 or first.size > 30:
+                continue
+            for k in range(0, min(len(blob), elem.size * elem.occurs), elem.size):
+                key = blob[k:k + first.size]
+                if key.strip() and key not in keys and len(keys) < cap:
+                    keys.append(key)
+        return keys
+
     # -- layouts ------------------------------------------------------------
     def _leaf(self, node: _Node, name: str, offset: int) -> FieldSpec:
         info = analyze_pic(node.pic) if node.pic else {
@@ -600,6 +630,7 @@ class _Procedure:
         self.accepts: list[tuple[str, int, str, bool]] = []   # target, line, paragraph, inline loop
         self.unstrings: list[tuple[str, str, list[str]]] = []  # source, delimiter, INTO targets
         self.read_into: dict[str, str] = {}                    # READ file INTO item
+        self.numeric_tested: set[str] = set()                  # items tested with IS [NOT] NUMERIC
 
     # -- helpers ------------------------------------------------------------
     def _is_name(self, i: int) -> bool:
@@ -819,6 +850,13 @@ class _Procedure:
                         self.read_into[t[i + 1].text] = t[j + 1].text
                 elif w == "UNSTRING" and self._is_name(i + 1):
                     self._unstring(i)
+                elif w == "NUMERIC":
+                    li = i - 1
+                    while li >= 0 and t[li].kind == "word" and t[li].text in ("IS", "NOT"):
+                        li -= 1
+                    ident, _lit = self._operand_left(li)
+                    if ident:
+                        self.numeric_tested.add(ident)
                 elif w == "EVALUATE":
                     subjects: list[str | None] = []
                     j = i + 1
@@ -1028,6 +1066,16 @@ def extract_input_spec_from_text(text: str) -> InputSpec:
         for lay in all_layouts():
             if lay.name == src and lay.delimiter is None and len(lay.fields) == 1:
                 _make_delimited(lay, delim, targets, data)
+
+    # PIC X items the program validates with IS NUMERIC are numbers in disguise
+    for layout in all_layouts():
+        for f in layout.fields:
+            if f.category == "alphanumeric" and not f.filler and 0 < f.length <= 18 \
+                    and f.name.split("(")[0] in proc.numeric_tested:
+                f.category = "numeric"
+                f.digits = f.length
+                f.also_text = True
+    spec.table_keys = data.table_keys()
 
     # attach harvested literals to the fields of every layout
 
