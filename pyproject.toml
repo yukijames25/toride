@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "toride"
+version = "0.1.0"
+description = "toride (砦): local AI lab for verified legacy migration, self-attack testing and personal security checkups"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = []          # core is stdlib-only on purpose (free, offline)
+
+[project.optional-dependencies]
+sast = ["bandit", "semgrep"]
+dev = ["pytest"]
+
+[project.scripts]
+toride = "toride.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["toride*"]
+
+[tool.setuptools.package-data]
+toride = ["**/*.java", "**/*.yml", "**/*.yaml", "**/*.json", "**/*.html", "**/*.css", "**/*.cob", "**/*.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

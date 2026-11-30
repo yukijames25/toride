@@ -6,3 +6,10 @@ node_modules/
 *.o
 build/
 out/
+.toride/
+*.egg-info/
+.pytest_cache/
+*.class
+*.gcda
+*.gcno
+.coverage
