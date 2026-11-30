@@ -1,0 +1,13 @@
+[21:22:22] BANKBAT: verified (V 3005/3005 equal, H 999/999; 9.27s)
+[21:22:22] DATECHK: different (V 2292/3003 equal, H 978/992; 9.329s)
+[21:22:23] ADDRFMT: verified (V 3004/3004 equal, H 1000/1000; 10.166s)
+[21:22:23] CURRCONV: verified (V 3003/3003 equal, H 990/990; 10.901s)
+[21:22:32] GRADES: verified (V 3004/3004 equal, H 986/986; 10.033s)
+[21:22:32] INTEREST: verified (V 3003/3003 equal, H 986/986; 10.209s)
+[21:22:32] INVOICE: verified (V 3006/3006 equal, H 997/997; 9.66s)
+[21:22:35] INVUPD: different (V 2747/3004 equal, H 999/1000; 11.909s)
+[21:22:42] PAYROLL: verified (V 3004/3004 equal, H 991/991; 9.871s)
+[21:22:43] PRICETBL: verified (V 3003/3003 equal, H 992/992; 11.244s)
+[21:22:44] LOANAMT: different (V 1815/3005 equal, H 975/988; 11.936s)
+[21:22:47] SALESRPT: verified (V 3005/3005 equal, H 1000/1000; 11.667s)
+dev baseline java: verified 9/12 {'verified': 9, 'different': 3, 'build-failed': 0, 'unsupported': 0, 'not-compared': 0}  -> eval/results/m1-dev-baseline-java.json

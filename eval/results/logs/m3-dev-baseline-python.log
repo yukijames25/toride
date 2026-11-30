@@ -1,0 +1,13 @@
+[21:26:15] DATECHK: introduced 0 (generated); carried over 0
+[21:26:15] BANKBAT: introduced 0 (generated); carried over 0
+[21:26:15] ADDRFMT: introduced 0 (generated); carried over 0
+[21:26:15] CURRCONV: introduced 0 (generated); carried over 0
+[21:26:18] GRADES: introduced 0 (generated); carried over 0
+[21:26:18] INTEREST: introduced 0 (generated); carried over 0
+[21:26:18] INVOICE: introduced 0 (generated); carried over 0
+[21:26:18] INVUPD: introduced 0 (generated); carried over 0
+[21:26:20] LOANAMT: introduced 0 (generated); carried over 0
+[21:26:20] SALESRPT: introduced 0 (generated); carried over 0
+[21:26:20] PAYROLL: introduced 0 (generated); carried over 0
+[21:26:20] PRICETBL: introduced 0 (generated); carried over 0
+dev baseline python: scanned 12/12, introduced 0 (generated code), 0 (runtime library), tools {'bandit': {'ran': 12}, 'semgrep': {'ran': 12}, 'toride-python': {'ran': 12}}  -> eval/results/m3-dev-baseline-python.json

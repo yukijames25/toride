@@ -1,0 +1,13 @@
+[21:20:53] BANKBAT: verified (V 3005/3005 equal, H 999/999; 18.268s)
+[21:20:56] DATECHK: verified (V 3003/3003 equal, H 992/992; 21.198s)
+[21:20:58] CURRCONV: verified (V 3003/3003 equal, H 990/990; 23.449s)
+[21:20:59] ADDRFMT: verified (V 3004/3004 equal, H 1000/1000; 24.617s)
+[21:21:13] GRADES: verified (V 3004/3004 equal, H 986/986; 20.419s)
+[21:21:18] INTEREST: verified (V 3003/3003 equal, H 986/986; 21.676s)
+[21:21:20] INVOICE: verified (V 3006/3006 equal, H 997/997; 21.879s)
+[21:21:24] INVUPD: verified (V 3004/3004 equal, H 1000/1000; 25.052s)
+[21:21:33] LOANAMT: verified (V 3005/3005 equal, H 988/988; 19.578s)
+[21:21:37] PAYROLL: verified (V 3004/3004 equal, H 991/991; 19.122s)
+[21:21:39] PRICETBL: verified (V 3003/3003 equal, H 992/992; 18.925s)
+[21:21:44] SALESRPT: verified (V 3005/3005 equal, H 1000/1000; 19.337s)
+dev toride-rule java: verified 12/12 {'verified': 12, 'different': 0, 'build-failed': 0, 'unsupported': 0, 'not-compared': 0}  -> eval/results/m1-dev-toride-rule-java.json

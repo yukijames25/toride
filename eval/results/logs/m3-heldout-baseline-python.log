@@ -1,0 +1,13 @@
+[21:13:28] LOYALTY: introduced 0 (generated); carried over 0
+[21:13:28] COMMCALC: introduced 0 (generated); carried over 0
+[21:13:28] CHKDIGIT: introduced 0 (generated); carried over 0
+[21:13:28] INSPREM: introduced 0 (generated); carried over 0
+[21:13:30] REFORMAT: introduced 0 (generated); carried over 0
+[21:13:30] SALESAGG: introduced 0 (generated); carried over 0
+[21:13:30] SHIPFEE: introduced 0 (generated); carried over 0
+[21:13:30] PENSION: introduced 0 (generated); carried over 0
+[21:13:32] TAXWHLD: introduced 0 (generated); carried over 0
+[21:13:33] TIMECARD: introduced 0 (generated); carried over 0
+[21:13:33] UTILBILL: introduced 0 (generated); carried over 0
+[21:13:33] STOCKVAL: introduced 0 (generated); carried over 0
+heldout baseline python: scanned 12/12, introduced 0 (generated code), 0 (runtime library), tools {'bandit': {'ran': 12}, 'semgrep': {'ran': 12}, 'toride-python': {'ran': 12}}  -> eval/results/m3-heldout-baseline-python.json

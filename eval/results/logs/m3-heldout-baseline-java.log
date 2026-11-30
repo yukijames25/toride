@@ -1,0 +1,13 @@
+[21:14:36] CHKDIGIT: introduced 0 (generated); carried over 0
+[21:14:36] INSPREM: introduced 0 (generated); carried over 0
+[21:14:36] LOYALTY: introduced 0 (generated); carried over 0
+[21:14:36] COMMCALC: introduced 0 (generated); carried over 0
+[21:14:38] PENSION: introduced 0 (generated); carried over 0
+[21:14:38] REFORMAT: introduced 0 (generated); carried over 0
+[21:14:39] SALESAGG: introduced 0 (generated); carried over 0
+[21:14:39] SHIPFEE: introduced 0 (generated); carried over 0
+[21:14:40] TAXWHLD: introduced 0 (generated); carried over 0
+[21:14:41] STOCKVAL: introduced 0 (generated); carried over 0
+[21:14:41] TIMECARD: introduced 0 (generated); carried over 0
+[21:14:41] UTILBILL: introduced 0 (generated); carried over 0
+heldout baseline java: scanned 12/12, introduced 0 (generated code), 0 (runtime library), tools {'semgrep': {'ran': 12}, 'toride-java': {'ran': 12}}  -> eval/results/m3-heldout-baseline-java.json
