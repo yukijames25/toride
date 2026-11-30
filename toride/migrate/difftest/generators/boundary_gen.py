@@ -90,10 +90,12 @@ def field_values(f: FieldSpec, layout: RecordLayout, spec: InputSpec) -> list[by
         return [b" " * f.length, FILL[:f.length]]
     if base.is_numeric_field(f):
         nums = numeric_boundaries(f, spec)
-        if layout.is_group:
+        if layout.fixed:
             out = [base.render_number(f, u) for u in nums]
             if f.usage == "DISPLAY":
                 out += [b" " * f.length, (b" " * f.length + b"5")[-f.length:]]   # blank, space-padded
+            if f.also_text:
+                out += [(b"A" * f.length), (b"-" + b"1" * f.length)[:f.length], b"1"]
         else:
             out = [base.render_number_text(f, u) for u in nums]
             out += [base.render_number_text(f, u, pad=True) for u in nums[:4]]
@@ -103,7 +105,18 @@ def field_values(f: FieldSpec, layout: RecordLayout, spec: InputSpec) -> list[by
             if v not in res:
                 res.append(v)
         return res
-    return text_boundaries(f, spec, layout.is_group)
+    return text_boundaries(f, spec, layout.fixed)
+
+
+def _delimiter_variants(layout: RecordLayout, nominal: bytes) -> list[bytes]:
+    """Too few / too many / empty fields for a separator-delimited record."""
+    if layout.delimiter is None:
+        return []
+    d = layout.delimiter.encode("latin-1", "replace")
+    parts = nominal.split(d)
+    return [d.join(parts[:-1]), d.join(parts + [b"EXTRA"]), nominal + d, d + nominal,
+            d * (len(parts) - 1), d.join(parts[:1]), nominal.replace(d, d + d, 1),
+            nominal.replace(d, b" " + d + b" ")]
 
 
 @dataclass(frozen=True)
@@ -221,10 +234,11 @@ def generate(spec: InputSpec, budget: int, seed: int = 0, *, samples: Sequence[T
         # whole-line boundaries for each ACCEPT: empty, blank, one short, exact, one over, long
         for pos, ai in enumerate(base.stdin_plan(spec, 1)):
             lay = spec.accepts[ai].layout
-            nominal = base_lines[pos].ljust(lay.length) if lay.is_group else base_lines[pos]
+            nominal = base_lines[pos].ljust(lay.length) if lay.fixed else base_lines[pos]
             variants = [b"", b" " * lay.length, nominal[:-1], nominal[:lay.length],
                         nominal + b"X", nominal + b"X" * 60, nominal + b"\r"]
             variants += [l.encode("latin-1", "replace") for l in lay.literals]
+            variants += _delimiter_variants(lay, nominal)
             for v in variants:
                 lines = list(base_lines)
                 lines[pos] = v
@@ -235,9 +249,12 @@ def generate(spec: InputSpec, budget: int, seed: int = 0, *, samples: Sequence[T
         for fi, fs in enumerate(spec.files):
             rec = base.build_record(fs.layouts[0], avoid=b.avoid)
             stdin = b.case()[0]
-            for content in (b"", rec + b"\n", rec, b"\n", b.nominal_file(fi, 2), b.nominal_file(fi, MANY),
-                            rec[:-1] + b"\n", rec + b"X\n", rec + b"X" * 60 + b"\n",
-                            rec.rstrip(b" ") + b"\n", rec + b"\r\n", rec + b"\n\n" + rec + b"\n"):
+            contents = [b"", rec + b"\n", rec, b"\n", b.nominal_file(fi, 2), b.nominal_file(fi, MANY),
+                        rec[:-1] + b"\n", rec + b"X\n", rec + b"X" * 60 + b"\n",
+                        rec.rstrip(b" ") + b"\n", rec + b"\r\n", rec + b"\n\n" + rec + b"\n"]
+            contents += [v + b"\n" for v in _delimiter_variants(fs.layouts[0], rec)]
+            contents += [l.encode("latin-1", "replace") + b"\n" for l in fs.layouts[0].literals]
+            for content in contents:
                 yield stdin, {**b.case()[1], fs.file_name: content}
             missing = dict(b.case()[1])
             missing.pop(fs.file_name, None)

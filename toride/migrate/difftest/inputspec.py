@@ -48,6 +48,8 @@ class FieldSpec:
     usage: str = "DISPLAY"           # DISPLAY | COMP | COMP-3 | COMP-5
     filler: bool = False
     literals: list[str] = field(default_factory=list)   # values compared with this field
+    aliases: list[str] = field(default_factory=list)    # other names of the same bytes (REDEFINES)
+    also_text: bool = False          # declared PIC X and redefined as a number (validated input)
 
 
 @dataclass
@@ -60,6 +62,13 @@ class RecordLayout:
     is_group: bool = False
     literals: list[str] = field(default_factory=list)   # whole-record values (group 88s, ...)
     known: bool = True               # False: the target was not found, PIC X(80) assumed
+    delimiter: str | None = None     # set when the record is split by UNSTRING ... DELIMITED BY
+    aliases: list[str] = field(default_factory=list)
+
+    @property
+    def fixed(self) -> bool:
+        """True for a fixed-column record (fields live at byte offsets)."""
+        return self.is_group and self.delimiter is None
 
     def field(self, name: str) -> FieldSpec | None:
         for f in self.fields:
@@ -478,11 +487,41 @@ class _DataDivision:
             sign_leading=bool(node.sign_leading), sign_separate=node.sign_separate and info["signed"],
             usage=usage, filler=node.name == "FILLER", literals=list(node.cond_values))
 
+    def _redefiners(self, node: _Node) -> list[_Node]:
+        if node.name == "FILLER":
+            return []
+        siblings = node.parent.children if node.parent is not None else self.roots
+        return [r for r in siblings if r.redefines == node.name]
+
     def _flatten(self, node: _Node, offset: int, suffix: str, out: list[FieldSpec]) -> int:
         """Append the leaves of one occurrence of ``node``; returns its size."""
         if not node.children:
-            if node.size > 0 and len(out) < MAX_LEAVES:
-                out.append(self._leaf(node, node.name + suffix, offset))
+            if node.size <= 0 or len(out) >= MAX_LEAVES:
+                return node.size
+            # "PIC X(n)" redefined by a structure or by a number is the usual way to
+            # validate raw input: generate for the more detailed view.
+            is_text = not node.pic or analyze_pic(node.pic)["category"] in ("alphanumeric", "alphabetic")
+            if is_text:
+                for r in self._redefiners(node):
+                    if r.children and 0 < r.size <= node.size:
+                        before = len(out)
+                        self._flatten(r, offset, suffix, out)
+                        if len(out) > before:
+                            if r.size < node.size:
+                                out.append(FieldSpec("FILLER", offset + r.size, node.size - r.size,
+                                                     filler=True, pic=f"X({node.size - r.size})"))
+                            return node.size
+                for r in self._redefiners(node):
+                    if not r.children and r.pic and r.size == node.size \
+                            and analyze_pic(r.pic)["category"] == "numeric":
+                        leaf = self._leaf(r, node.name + suffix, offset)
+                        leaf.aliases = [r.name]
+                        leaf.also_text = True
+                        leaf.literals = list(node.cond_values) + [v for v in leaf.literals
+                                                                  if v not in node.cond_values]
+                        out.append(leaf)
+                        return node.size
+            out.append(self._leaf(node, node.name + suffix, offset))
             return node.size
         pos = offset
         for c in node.children:
@@ -512,7 +551,10 @@ class _DataDivision:
             fields.append(FieldSpec("FILLER", covered, node.size - covered, filler=True,
                                     pic=f"X({node.size - covered})"))
         lits = list(node.cond_values) if node.children else []
-        return RecordLayout(node.name, node.size, fields, is_group=bool(node.children), literals=lits)
+        is_group = bool(node.children) or len(fields) > 1 or fields[0].also_text
+        aliases = [r.name for r in self._redefiners(node)]
+        return RecordLayout(node.name, node.size, fields, is_group=is_group, literals=lits,
+                            aliases=aliases)
 
 
 def unknown_layout(name: str, length: int = DEFAULT_LINE) -> RecordLayout:
@@ -556,6 +598,8 @@ class _Procedure:
         self.opened_input: set[str] = set()
         self.read_files: set[str] = set()
         self.accepts: list[tuple[str, int, str, bool]] = []   # target, line, paragraph, inline loop
+        self.unstrings: list[tuple[str, str, list[str]]] = []  # source, delimiter, INTO targets
+        self.read_into: dict[str, str] = {}                    # READ file INTO item
 
     # -- helpers ------------------------------------------------------------
     def _is_name(self, i: int) -> bool:
@@ -621,6 +665,39 @@ class _Procedure:
             _add(self.spec.numeric_literals, lit)
         elif not is_num and lit.strip():
             _add(self.spec.string_literals, lit)
+
+    def _unstring(self, i: int) -> None:
+        t = self.t
+        n = len(t)
+        src = t[i + 1].text
+        delim = None
+        targets: list[str] = []
+        j = i + 2
+        state = ""
+        while j < n and t[j].kind != "dot":
+            tok = t[j]
+            w = tok.text if tok.kind == "word" else ""
+            if w in ("END-UNSTRING", "ON", "NOT", "WITH", "TALLYING", "OVERFLOW") or (w in _VERBS):
+                break
+            if w == "DELIMITED":
+                state = "delim"
+            elif w == "INTO":
+                state = "into"
+            elif w in ("DELIMITER", "COUNT"):       # DELIMITER IN x / COUNT IN x
+                j += 2 if (j + 1 < n and t[j + 1].text == "IN") else 1
+            elif state == "delim" and delim is None:
+                lit = _literal_text(tok)
+                if lit is not None:
+                    delim = lit
+                elif w and w not in ("BY", "ALL", "OR") and w in self.data.by_name:
+                    node = self.data.by_name[w]
+                    if node.values:
+                        delim = node.values[0]
+            elif state == "into" and w and w in self.data.by_name:
+                targets.append(w)
+            j += 1
+        if delim and targets:
+            self.unstrings.append((src, delim, targets))
 
     # -- main scan ----------------------------------------------------------
     def scan(self) -> None:
@@ -735,6 +812,13 @@ class _Procedure:
                         j += 1
                 elif w == "READ" and self._is_name(i + 1):
                     self.read_files.add(t[i + 1].text)
+                    j = i + 2
+                    while j < n and t[j].kind == "word" and t[j].text in ("NEXT", "RECORD"):
+                        j += 1
+                    if j + 1 < n and t[j].text == "INTO" and t[j + 1].kind == "word":
+                        self.read_into[t[i + 1].text] = t[j + 1].text
+                elif w == "UNSTRING" and self._is_name(i + 1):
+                    self._unstring(i)
                 elif w == "EVALUATE":
                     subjects: list[str | None] = []
                     j = i + 1
@@ -928,23 +1012,36 @@ def extract_input_spec_from_text(text: str) -> InputSpec:
         spec.files.append(FileSpec(sel, fname, literal, layouts, max(l.length for l in layouts),
                                    sel in proc.opened_input))
 
-    # attach harvested literals to the fields of every layout
     def all_layouts():
         for a in spec.accepts:
             yield a.layout
         for f in spec.files:
             yield from f.layouts
 
+    # records taken apart by UNSTRING ... DELIMITED BY: fields are separated, not positional
+    into_of = {item: fname for fname, item in proc.read_into.items()}
+    for src, delim, targets in getattr(proc, "unstrings", []):
+        for fs in spec.files:
+            if into_of.get(src) == fs.select_name:
+                for lay in fs.layouts:
+                    _make_delimited(lay, delim, targets, data)
+        for lay in all_layouts():
+            if lay.name == src and lay.delimiter is None and len(lay.fields) == 1:
+                _make_delimited(lay, delim, targets, data)
+
+    # attach harvested literals to the fields of every layout
+
     for layout in all_layouts():
-        for lit in proc.field_literals.get(layout.name, []):
-            if layout.is_group:
+        for lit in [l for nm in [layout.name] + layout.aliases
+                    for l in proc.field_literals.get(nm, [])]:
+            if layout.is_group or layout.delimiter is not None:
                 _add(layout.literals, lit)
             elif layout.fields:
                 _add(layout.fields[0].literals, lit)
         for f in layout.fields:
-            base = f.name.split("(")[0]
-            for lit in proc.field_literals.get(base, []):
-                _add(f.literals, lit)
+            for base in [f.name.split("(")[0]] + f.aliases:
+                for lit in proc.field_literals.get(base, []):
+                    _add(f.literals, lit)
     for layout in all_layouts():
         for f in layout.fields:
             for lit in f.literals:
@@ -959,10 +1056,14 @@ def extract_input_spec_from_text(text: str) -> InputSpec:
         for ident, lit in pairs:
             for idx, a in enumerate(spec.accepts):
                 fname = None
-                if a.layout.name == ident:
-                    fname = a.layout.fields[0].name if not a.layout.is_group else ""
-                elif a.layout.field(ident) is not None:
-                    fname = ident
+                if ident == a.layout.name or ident in a.layout.aliases:
+                    whole = a.layout.is_group or a.layout.delimiter is not None
+                    fname = "" if whole else a.layout.fields[0].name
+                else:
+                    for f in a.layout.fields:
+                        if ident == f.name.split("(")[0] or ident in f.aliases:
+                            fname = f.name
+                            break
                 if fname is None:
                     continue
                 if not strong and (not lit.strip() or re.fullmatch(r"[+-]?\d+(\.\d+)?", lit)):
@@ -972,6 +1073,21 @@ def extract_input_spec_from_text(text: str) -> InputSpec:
                     seen.add(key)
                     spec.terminators.append(Terminator(idx, fname, lit, strong))
     return spec
+
+
+def _make_delimited(layout: RecordLayout, delim: str, targets: list[str], data: _DataDivision) -> None:
+    fields: list[FieldSpec] = []
+    for name in targets:
+        node = data.by_name.get(name)
+        if node is None or node.children or node.size <= 0:
+            fields.append(FieldSpec(name, -1, 20, pic="X(20)"))
+            continue
+        leaf = data._leaf(node, name, -1)
+        fields.append(leaf)
+    if fields:
+        layout.fields = fields
+        layout.delimiter = delim
+        layout.is_group = False
 
 
 def _opened_other(toks: list[Tok], sel: str) -> bool:

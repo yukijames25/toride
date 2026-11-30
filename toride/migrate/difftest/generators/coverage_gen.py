@@ -154,7 +154,14 @@ class CoverageGuidedGenerator:
             i = rnd.randrange(hi)
             lay = layouts[min(i, len(layouts) - 1)] if rnd.random() < 0.6 else rnd.choice(layouts)
             f, v = self._field_value(lay)
-            if lay.is_group:
+            if lay.delimiter is not None:
+                d = lay.delimiter.encode("latin-1", "replace")
+                parts = lines[i].split(d)
+                k = lay.fields.index(f)
+                parts += [b""] * (k + 1 - len(parts))
+                parts[k] = v.replace(d, b"_")
+                lines[i] = d.join(parts)
+            elif lay.is_group:
                 b = bytearray(lines[i].ljust(f.offset + len(v)))
                 b[f.offset:f.offset + max(len(v), f.length)] = v.ljust(f.length)
                 lines[i] = bytes(b)

@@ -107,7 +107,7 @@ def nominal_value(f: FieldSpec, layout: RecordLayout, avoid: Sequence[str] = ())
     if is_numeric_field(f):
         one = 10 ** f.scale
         units = one if one <= field_range(f)[1] else 1
-        return render_number(f, units) if layout.is_group else render_number_text(f, units)
+        return render_number(f, units) if layout.fixed else render_number_text(f, units)
     for lit in f.literals:
         if lit.strip() and lit not in avoid and not NUM_RE.match(lit) and len(lit) <= f.length:
             return lit.encode("latin-1", "replace")
@@ -123,6 +123,15 @@ def build_record(layout: RecordLayout, values: dict[str, bytes] | None = None, *
     multi-byte character is made to straddle a field boundary.
     """
     values = values or {}
+    if layout.delimiter is not None:
+        d = layout.delimiter.encode("latin-1", "replace")
+        parts = []
+        for f in layout.fields:
+            v = values.get(f.name)
+            if v is None:
+                v = nominal_value(f, layout, avoid)
+            parts.append(v.replace(d, b"_") if d else v)   # a value never adds a separator
+        return d.join(parts)
     if not layout.is_group:
         f = layout.fields[0]
         v = values.get(f.name)
@@ -163,7 +172,7 @@ def terminator_line(spec: InputSpec, term: Terminator) -> bytes:
     if f is not None and is_numeric_field(f):
         units = literal_units(f, term.value)
         if units:
-            value = render_number(f, units[0]) if acc.layout.is_group else render_number_text(f, units[0])
+            value = render_number(f, units[0]) if acc.layout.fixed else render_number_text(f, units[0])
     return build_record(acc.layout, {term.field: value}, strip=True)
 
 

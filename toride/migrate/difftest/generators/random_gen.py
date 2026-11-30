@@ -59,7 +59,7 @@ def random_field(rnd: random.Random, f: FieldSpec, layout: RecordLayout, spec: I
                  literal_rate: float = 0.0, sjis_rate: float = 0.15) -> bytes:
     if f.filler and rnd.random() < 0.9:
         return b" " * f.length
-    if base.is_numeric_field(f):
+    if base.is_numeric_field(f) and not (f.also_text and rnd.random() < 0.08):
         units = None
         if literal_rate and rnd.random() < literal_rate:
             pool = [u for lit in (f.literals + spec.numeric_literals) for u in base.literal_units(f, lit)]
@@ -67,8 +67,10 @@ def random_field(rnd: random.Random, f: FieldSpec, layout: RecordLayout, spec: I
                 units = base.clamp(f, rnd.choice(pool) + rnd.choice((0, 0, -1, 1)))
         if units is None:
             units = random_units(rnd, f)
-        if layout.is_group:
+        if layout.fixed:
             return base.render_number(f, units)
+        if layout.delimiter is not None and f.scale == 0 and rnd.random() < 0.7:
+            return str(abs(units)).encode()             # plain digits between separators
         return base.render_number_text(f, units, pad=rnd.random() < 0.5)
     if literal_rate and rnd.random() < literal_rate:
         pool = [l for l in (f.literals or spec.string_literals) if l.strip()]
@@ -113,7 +115,7 @@ def corrupt_line(rnd: random.Random, line: bytes, layout: RecordLayout | None) -
         return b""
     if kind == 4 and layout is not None:    # non-numeric data in a numeric field
         nums = [f for f in layout.fields if base.is_numeric_field(f)]
-        if nums and layout.is_group:
+        if nums and layout.fixed:
             f = rnd.choice(nums)
             b = bytearray(line.ljust(layout.length))
             pos = f.offset + rnd.randrange(max(1, f.length))
