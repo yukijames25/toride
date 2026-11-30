@@ -114,6 +114,7 @@ class SastFinding:
     message: str
     snippet: str = ""
     also_reported_by: list[str] = field(default_factory=list)   # "tool:rule_id" of merged duplicates
+    end_line: int = 0    # last line of the flagged expression (0 = same as ``line``)
 
     def __post_init__(self) -> None:
         if self.severity not in SEVERITIES:
@@ -122,6 +123,7 @@ class SastFinding:
         if not self.category:
             self.category = category_for(self.cwe)
         self.line = int(self.line)
+        self.end_line = max(int(self.end_line or 0), self.line)
         if self.category == "hardcoded-credentials":
             self.snippet = redact_literals(self.snippet)
         self.snippet = self.snippet.strip()[:200]
@@ -129,9 +131,6 @@ class SastFinding:
     @property
     def engines(self) -> list[str]:
         return sorted({self.tool, *(e.split(":", 1)[0] for e in self.also_reported_by)})
-
-    def dedup_key(self) -> tuple[str, int, str]:
-        return (self.file, self.line, self.category)
 
     def to_dict(self) -> dict[str, Any]:
         return dataclasses.asdict(self)
@@ -150,6 +149,7 @@ class ToolStatus:
     command: list[str] = field(default_factory=list)   # argv actually used (audit trail)
     warnings: list[str] = field(default_factory=list)  # e.g. files the tool could not parse
     findings: int = 0            # raw findings before de-duplication
+    language: str = ""           # which language's scan this status belongs to
 
     def __post_init__(self) -> None:
         if self.status not in STATUSES:
@@ -159,7 +159,7 @@ class ToolStatus:
 
     def describe(self) -> str:
         label = {RAN: "実行", SKIPPED: "スキップ", FAILED: "失敗"}[self.status]
-        text = f"{self.tool}: {label}"
+        text = f"{self.tool}[{self.language}]: {label}" if self.language else f"{self.tool}: {label}"
         if self.version:
             text += f" ({self.version})"
         if self.reason:
@@ -237,21 +237,39 @@ class SastReport:
         return out
 
 
+_MAX_SPAN = 15      # a finding's line range is capped so one huge match cannot swallow others
+
+
 def dedupe(findings: Iterable[SastFinding]) -> list[SastFinding]:
-    """Merge findings that point at the same file + line + category (i.e. same weakness seen by
-    several engines). The most severe one is kept; the others are listed in ``also_reported_by``."""
-    merged: dict[tuple[str, int, str], SastFinding] = {}
+    """Merge findings that point at the same place and category, i.e. the same weakness seen by
+    several engines. "Same place" = same file and same line, or overlapping line ranges (engines
+    disagree on which line of a multi-line call to report). The most severe finding is kept; the
+    others are listed in ``also_reported_by``."""
+    groups: dict[tuple[str, str], list[SastFinding]] = {}
     for f in findings:
-        key = f.dedup_key()
-        cur = merged.get(key)
-        if cur is None:
-            merged[key] = dataclasses.replace(f, also_reported_by=list(f.also_reported_by))
-            continue
-        keep, drop = (f, cur) if severity_rank(f.severity) > severity_rank(cur.severity) else (cur, f)
-        others = set(keep.also_reported_by) | set(drop.also_reported_by) | {f"{drop.tool}:{drop.rule_id}"}
-        others.discard(f"{keep.tool}:{keep.rule_id}")
-        merged[key] = dataclasses.replace(keep, also_reported_by=sorted(others))
-    return sorted(merged.values(), key=lambda f: (f.file, f.line, f.category, f.rule_id))
+        groups.setdefault((f.file, f.category), []).append(f)
+    out: list[SastFinding] = []
+    for group in groups.values():
+        group.sort(key=lambda f: (f.line, f.end_line))
+        cur: SastFinding | None = None
+        cur_end = 0
+        for f in group:
+            f_end = min(f.end_line, f.line + _MAX_SPAN)
+            if cur is None or f.line > cur_end:
+                if cur is not None:
+                    out.append(cur)
+                cur = dataclasses.replace(f, also_reported_by=list(f.also_reported_by))
+                cur_end = f_end
+                continue
+            keep, drop = (f, cur) if severity_rank(f.severity) > severity_rank(cur.severity) else (cur, f)
+            others = set(keep.also_reported_by) | set(drop.also_reported_by) | {f"{drop.tool}:{drop.rule_id}"}
+            others.discard(f"{keep.tool}:{keep.rule_id}")
+            cur = dataclasses.replace(keep, also_reported_by=sorted(others),
+                                      line=min(keep.line, drop.line), end_line=max(cur_end, f_end))
+            cur_end = max(cur_end, f_end)
+        if cur is not None:
+            out.append(cur)
+    return sorted(out, key=lambda f: (f.file, f.line, f.category, f.rule_id))
 
 
 @dataclass(frozen=True)
@@ -267,8 +285,8 @@ class Rule:
         return category_for(self.cwe)
 
     def finding(self, tool: str, file: str, line: int, snippet: str = "", detail: str = "",
-                severity: str | None = None) -> SastFinding:
+                severity: str | None = None, end_line: int = 0) -> SastFinding:
         message = self.rationale if not detail else f"{self.rationale} [{detail}]"
         return SastFinding(tool=tool, rule_id=self.id, cwe=self.cwe, category=self.category,
                            severity=severity or self.severity, file=file, line=line,
-                           message=message, snippet=snippet)
+                           message=message, snippet=snippet, end_line=end_line)

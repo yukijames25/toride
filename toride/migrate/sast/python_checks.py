@@ -118,7 +118,8 @@ class _Scanner(ast.NodeVisitor):
             return
         self.seen.add((rule_id, line))
         snippet = self.lines[line - 1] if 1 <= line <= len(self.lines) else ""
-        self.out.append(RULES[rule_id].finding(TOOL, self.filename, line, snippet, detail, severity))
+        self.out.append(RULES[rule_id].finding(TOOL, self.filename, line, snippet, detail, severity,
+                                               end_line=getattr(node, "end_lineno", 0) or 0))
 
     def qualname(self, node: ast.AST) -> str:
         """Dotted name of a call target with import aliases resolved ('' if not a plain name)."""
