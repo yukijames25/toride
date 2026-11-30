@@ -1,7 +1,27 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+//
 // toride Java runtime: COBOL data semantics on a byte-array storage model.
 // Ported function by function from GnuCOBOL 3.1.2 libcob (move.c, numeric.c,
 // common.c, strings.c, termio.c, fileio.c) so that invalid data behaves the
 // same way as in the cobc-built original. Java standard library only.
+//
+// Because it is derived from libcob, THIS FILE ONLY is licensed under the GNU Lesser
+// General Public License, version 3 or (at your option) any later version. The rest of
+// toride is MIT. This file is copied next to every Java program toride generates, so this
+// notice travels with it. License texts: LICENSES/LGPL-3.0-or-later.txt and
+// LICENSES/GPL-3.0-or-later.txt (https://www.gnu.org/licenses/).
+//
+// Portions derived from GnuCOBOL libcob:
+//   Copyright (C) Free Software Foundation, Inc. and the GnuCOBOL contributors.
+// Modifications (translation to Java): Copyright (C) 2026 yukijames25.
+//
+// This library is distributed in the hope that it will be useful, but WITHOUT ANY
+// WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+// PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
+//
+// Plan (owner's decision, docs/DECISIONS.md): replace this file with a clean-room
+// rewrite written from the COBOL standard and cobc's observed behaviour only, then
+// return it to MIT once the differential tests pass.
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;

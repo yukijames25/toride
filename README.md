@@ -63,4 +63,4 @@ python -m pytest
 [設計の契約](docs/DESIGN.md) / [オーナーが選ぶ設計の選択肢](docs/DESIGN_OPTIONS.md) / [論文の骨子](docs/PAPER_OUTLINE.md) / [作業ログ](docs/LOG.md) / [ライセンスの注意](NOTICE.md)
 
 ## ライセンス
-MIT（[LICENSE](LICENSE)）。ただし Java の実行時ライブラリには未解決の点がある（[NOTICE.md](NOTICE.md)）。
+MIT（[LICENSE](LICENSE)）。ただし Java の実行時ライブラリ `TorideRt.java` だけは libcob から移植したため LGPL-3.0-or-later（[NOTICE.md](NOTICE.md)）。書き直して MIT に戻す予定（[オーナーの決定](docs/DECISIONS.md)）。

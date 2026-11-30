@@ -7,7 +7,7 @@ name = "toride"
 version = "0.1.0"
 description = "toride (砦): local AI lab for verified legacy migration, self-attack testing and personal security checkups"
 readme = "README.md"
-license = { text = "MIT" }
+license = { text = "MIT AND LGPL-3.0-or-later" }   # LGPL は toride/migrate/runtime/java/TorideRt.java だけ（NOTICE.md）
 requires-python = ">=3.10"
 dependencies = []          # core is stdlib-only on purpose (free, offline)
 

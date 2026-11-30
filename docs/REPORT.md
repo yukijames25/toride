@@ -53,7 +53,7 @@
 
 ## オーナーに決めてほしいこと
 
-1. **ライセンス**: `toride/migrate/runtime/java/TorideRt.java` は libcob（LGPL）のソースを読んで移植した。MIT のままでよいか、このファイルだけ LGPL にするか、書き直すか（[NOTICE.md](../NOTICE.md)）。**公開する前に必ず決める**。
+1. ~~**ライセンス**~~ → **決定済み（2026-12-01、オーナー）**: 当面 `TorideRt.java` だけ LGPL-3.0-or-later、仕様と観測から書き直して MIT に戻す（[DECISIONS.md](DECISIONS.md)、[NOTICE.md](../NOTICE.md)）。
 2. 既定の変換器（規則ベース / AI ＋ 検証ループ）、既定の入力の作り方、既定の言語（[DESIGN_OPTIONS.md](DESIGN_OPTIONS.md)）。
 3. D でプライベートアドレス（自分のコンテナ）を許す機能を残すか。
 4. NIST スイートを手元で取得して足すか。

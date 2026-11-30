@@ -1,9 +1,16 @@
-# ライセンスに関する注意（オーナーの判断が要る）
+# ライセンスについて
 
-toride 本体は MIT。ただし次の点は未解決で、公開前にオーナーが決める必要がある。
+toride は **MIT**（[LICENSE](LICENSE)）。ただし次の 1 ファイルだけは例外で、**LGPL-3.0-or-later**。
 
-- `toride/migrate/runtime/java/TorideRt.java` は、GnuCOBOL 3.1.2 の実行時ライブラリ libcob（LGPL-3.0-or-later）の処理を
-  読んで関数単位で移植したもの（不正なデータでも元と同じ動作にするため）。派生物にあたる可能性が高く、
-  このファイルを MIT として配るのは適切でないかもしれない。案: (a) このファイルだけ LGPL-3.0-or-later として配る、
-  (b) 仕様と観測（cobc の動作）だけから書き直す、(c) 法務の確認を取る。
+| ファイル | ライセンス | 理由 |
+|---|---|---|
+| `toride/migrate/runtime/java/TorideRt.java` | LGPL-3.0-or-later（[LICENSES/LGPL-3.0-or-later.txt](LICENSES/LGPL-3.0-or-later.txt)、[LICENSES/GPL-3.0-or-later.txt](LICENSES/GPL-3.0-or-later.txt)） | GnuCOBOL 3.1.2 の実行時ライブラリ libcob（LGPL-3.0-or-later）の処理を読んで、関数単位で Java に移植したため（派生物にあたる） |
+
+- このファイルは、toride が作る Java のプログラムの隣にコピーされる。ファイルの先頭にライセンスと元の著作権の表示があるので、
+  変換した結果を配るときも、その表示を消さずに一緒に配ること。
+- Python の実行時ライブラリ（`toride_rt.py`）は cobc の動作の観測から作ったもので、MIT のまま。
 - `eval/public/` が取得する GnuCOBOL のテスト（GPL）はリポジトリに含めていない（取得スクリプトとハッシュの一覧だけ）。
+
+## 今後
+オーナーの決定（[docs/DECISIONS.md](docs/DECISIONS.md)）により、`TorideRt.java` は libcob のソースを見ずに、COBOL の規格と
+cobc の観測だけから書き直す（クリーンルーム）。差分テストで元と同じ動作を確かめられたら、このファイルも MIT に戻す。
