@@ -128,6 +128,13 @@ def _num(v, digits):
     return str(abs(v) % (10 ** digits)).zfill(digits).encode("ascii")
 
 
+def _numv(v, idig, ddig):
+    """Unsigned numeric field with implied decimal point as DISPLAYed
+    (GnuCOBOL prints the decimal point)."""
+    s = str(abs(v) % (10 ** (idig + ddig))).zfill(idig + ddig)
+    return (s[:idig] + "." + s[idig:]).encode("ascii")
+
+
 def _wrap_signed(v, digits):
     """Store into a signed field without SIZE ERROR (high-order
     truncation, sign kept)."""
@@ -201,7 +208,7 @@ def run(stdin, stdout, workdir):
         write_report(tl)
         if st["region_total"] < 0:
             display(b"REGION ", st["prev_region"], b" NET NEGATIVE ",
-                    b"-", _num(st["region_total"], 8))
+                    b"-", _numv(st["region_total"], 6, 2))
         st["region_total"] = 0
         st["region_count"] = 0
 

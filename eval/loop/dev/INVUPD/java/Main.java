@@ -116,6 +116,32 @@ public class Main {
 
     /** MOVE numeric TO numeric-edited (pic fully expanded). */
     static String edit(String pic, BigDecimal value, int srcDigits, int srcScale) {
+        // A single leading sign is a fixed (non-floating) insertion: it stays in the
+        // first position and does not stand for a digit position.
+        if (pic.length() > 1 && (pic.charAt(0) == '+' || pic.charAt(0) == '-')
+                && pic.indexOf('+', 1) < 0 && pic.indexOf('-', 1) < 0) {
+            String rest = edit(pic.substring(1), value.abs(), srcDigits, srcScale);
+            boolean nonZero = false;
+            boolean allBlank = true;
+            for (int i = 0; i < rest.length(); i++) {
+                char ch = rest.charAt(i);
+                if (ch >= '1' && ch <= '9') {
+                    nonZero = true;
+                }
+                if (ch != ' ') {
+                    allBlank = false;
+                }
+            }
+            char sg;
+            if (allBlank) {
+                sg = ' ';
+            } else if (value.signum() < 0 && nonZero) {
+                sg = '-';
+            } else {
+                sg = pic.charAt(0) == '+' ? '+' : ' ';
+            }
+            return sg + rest;
+        }
         boolean neg = value.signum() < 0;
         String src = digits(value, srcDigits, srcScale);
         int n = pic.length();

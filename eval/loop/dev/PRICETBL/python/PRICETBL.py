@@ -136,6 +136,13 @@ def _num(v, digits):
     return str(abs(v) % (10 ** digits)).zfill(digits).encode("ascii")
 
 
+def _numv(v, idig, ddig):
+    """Unsigned numeric field with implied decimal point as DISPLAYed
+    (GnuCOBOL prints the decimal point)."""
+    s = str(abs(v) % (10 ** (idig + ddig))).zfill(idig + ddig)
+    return (s[:idig] + "." + s[idig:]).encode("ascii")
+
+
 _ITEM_VALUES = [
     b"A100000100125000500011000200000975",
     b"B200000100999900100095000100008800",
@@ -255,7 +262,7 @@ def run(stdin, stdout, workdir):
                 b" =", _edit("$$,$$$,$$9.99", ext, 2),
                 b" -", _edit("Z9.9", pct, 1), b"% NET ",
                 _edit("*,***,**9.99", net, 2))
-        display(b"   UNIT NET ", _num(unit_net, 8), b" ",
+        display(b"   UNIT NET ", _numv(unit_net, 4, 4), b" ",
                 note.ljust(16, b" "))
         return False, net
 

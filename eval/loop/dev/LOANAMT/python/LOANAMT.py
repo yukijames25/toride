@@ -198,6 +198,13 @@ def _num(v, digits):
     return str(abs(v) % (10 ** digits)).zfill(digits).encode("ascii")
 
 
+def _numv(v, idig, ddig):
+    """Unsigned numeric field with implied decimal point as DISPLAYed
+    (GnuCOBOL prints the decimal point)."""
+    s = str(abs(v) % (10 ** (idig + ddig))).zfill(idig + ddig)
+    return (s[:idig] + "." + s[idig:]).encode("ascii")
+
+
 # ---------------------------------------------------------------------------
 # LOANAMT
 # ---------------------------------------------------------------------------
@@ -293,8 +300,8 @@ def run(stdin, stdout, workdir):
                 fixed_part = prin // months
                 prin_rem = (prin - fixed_part * months) % 100000
                 display(b"LOAN ", no, b" EQUAL PRINCIPAL ",
-                        _num(fixed_part, 9), b" REMAINDER ",
-                        _num(prin_rem, 5))
+                        _numv(fixed_part, 7, 2), b" REMAINDER ",
+                        _numv(prin_rem, 3, 2))
 
         if loan_ok:
             display(b" MO      PAYMENT     INTEREST     PRINCIPAL"
@@ -338,7 +345,7 @@ def run(stdin, stdout, workdir):
             display(b"TOTAL INTEREST  ",
                     _edit("ZZ,ZZZ,ZZ9.99", tot_int, 2))
             int_diff = _store((tot_int - tot_alt, 2), 10, 2, True)
-            display(b"VS TRUNCATED MONTHLY RATE ", _num(mrate, 6), b": ",
+            display(b"VS TRUNCATED MONTHLY RATE ", _numv(mrate, 0, 6), b": ",
                     _edit("+ZZ,ZZ9.99", int_diff, 2))
         else:
             errors = (errors + 1) % 10

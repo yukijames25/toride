@@ -158,6 +158,32 @@ public class Main {
 
     /** Port of GnuCOBOL 3.1 cob_move_display_to_edited. */
     private static String edit(String pic, String src, int scale, boolean neg) {
+        // A single leading sign is a fixed (non-floating) insertion: it stays in the
+        // first position and does not stand for a digit position.
+        if (pic.length() > 1 && (pic.charAt(0) == '+' || pic.charAt(0) == '-')
+                && pic.indexOf('+', 1) < 0 && pic.indexOf('-', 1) < 0) {
+            String rest = edit(pic.substring(1), src, scale, false);
+            boolean nonZero = false;
+            boolean allBlank = true;
+            for (int i = 0; i < rest.length(); i++) {
+                char ch = rest.charAt(i);
+                if (ch >= '1' && ch <= '9') {
+                    nonZero = true;
+                }
+                if (ch != ' ') {
+                    allBlank = false;
+                }
+            }
+            char sg;
+            if (allBlank) {
+                sg = ' ';
+            } else if (neg && nonZero) {
+                sg = '-';
+            } else {
+                sg = pic.charAt(0) == '+' ? '+' : ' ';
+            }
+            return sg + rest;
+        }
         int n = pic.length();
         char[] sym = new char[n];
         int ns = 0;
