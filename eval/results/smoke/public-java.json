@@ -1,0 +1,634 @@
+{
+ "kind": "metric1_public",
+ "date": "2026-11-30T16:20:47+00:00",
+ "argv": [
+  "eval/scripts/metric1_public.py",
+  "--lang",
+  "java",
+  "--limit",
+  "30",
+  "--jobs",
+  "3",
+  "--out",
+  "eval/results/smoke/public-java.json"
+ ],
+ "git": {
+  "commit": "1d555f29873615893d1d58d0c7fb04571cdf97e7",
+  "tracked_files_modified": 4,
+  "describe": "1d555f2-dirty"
+ },
+ "tools": {
+  "python": "3.13.18",
+  "cobc": "cobc (GnuCOBOL) 3.1.2.0",
+  "gcov": "gcov (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "javac": "javac 21.0.13.1",
+  "java": "Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock",
+  "toride": "0.1.0"
+ },
+ "corpus": "GnuCOBOL 3.1.2 testsuite (tests/testsuite.src)",
+ "manifest_selected": 253,
+ "arm": "toride-rule",
+ "lang": "java",
+ "workdir": "eval/.cache/work/public/java",
+ "comparison": "stdout bytes + exit code, one run with empty stdin, against the binary built by cobc -x from the same source",
+ "protocol_conformant": false,
+ "deviations": [
+  "only a subset of the programs (--programs / --limit)"
+ ],
+ "wall_seconds": 4.236,
+ "summary": {
+  "all": {
+   "programs": 30,
+   "by_class": {
+    "ran": 6,
+    "unsupported": 19,
+    "parse-error": 4,
+    "build-failed": 1
+   },
+   "translated_and_built": {
+    "n": 6,
+    "d": 30,
+    "rate": 0.2
+   },
+   "output_matches_cobc": {
+    "n": 6,
+    "d": 30,
+    "rate": 0.2
+   },
+   "output_matches_cobc_incl_files": {
+    "n": 6,
+    "d": 30,
+    "rate": 0.2
+   },
+   "output_matches_expected": {
+    "n": 6,
+    "d": 30,
+    "rate": 0.2
+   },
+   "ran_but_output_differs": 0,
+   "ran_candidate_error_or_timeout": 0,
+   "reference_not_usable": 0
+  },
+  "in_subset_guess": {
+   "programs": 8,
+   "by_class": {
+    "ran": 6,
+    "unsupported": 1,
+    "parse-error": 1,
+    "build-failed": 0
+   },
+   "translated_and_built": {
+    "n": 6,
+    "d": 8,
+    "rate": 0.75
+   },
+   "output_matches_cobc": {
+    "n": 6,
+    "d": 8,
+    "rate": 0.75
+   },
+   "output_matches_cobc_incl_files": {
+    "n": 6,
+    "d": 8,
+    "rate": 0.75
+   },
+   "output_matches_expected": {
+    "n": 6,
+    "d": 8,
+    "rate": 0.75
+   },
+   "ran_but_output_differs": 0,
+   "ran_candidate_error_or_timeout": 0,
+   "reference_not_usable": 0
+  },
+  "unsupported_feature_histogram": [
+   {
+    "feature": "USAGE COMP-6",
+    "programs": 4
+   },
+   {
+    "feature": "level 78 constant",
+    "programs": 3
+   },
+   {
+    "feature": "ORGANIZATION SEQUENTIAL (only LINE SEQUENTIAL) (Java back end)",
+    "programs": 2
+   },
+   {
+    "feature": "USAGE POINTER",
+    "programs": 2
+   },
+   {
+    "feature": "compiler directive",
+    "programs": 2
+   },
+   {
+    "feature": "EXHIBIT statement",
+    "programs": 1
+   },
+   {
+    "feature": "OPEN I-O",
+    "programs": 1
+   },
+   {
+    "feature": "USAGE BINARY-CHAR",
+    "programs": 1
+   },
+   {
+    "feature": "USAGE BINARY-DOUBLE",
+    "programs": 1
+   },
+   {
+    "feature": "USAGE COMP-5",
+    "programs": 1
+   },
+   {
+    "feature": "Z\"...\" literal",
+    "programs": 1
+   }
+  ],
+  "unsupported_distinct_features": 11
+ },
+ "programs": [
+  {
+   "suite": "data_binary",
+   "id": "008-binary-64bit-unsigned-compare",
+   "format": "fixed",
+   "lines": 13,
+   "in_subset_guess": false,
+   "class": "unsupported",
+   "stage": "translate",
+   "error": "line 6: unsupported COBOL feature: USAGE BINARY-DOUBLE",
+   "unsupported_feature": "USAGE BINARY-DOUBLE",
+   "line": 6,
+   "seconds": 0.025
+  },
+  {
+   "suite": "data_binary",
+   "id": "011-comp-4-truncate",
+   "format": "fixed",
+   "lines": 46,
+   "in_subset_guess": true,
+   "class": "ran",
+   "stage": null,
+   "error": null,
+   "unsupported_feature": null,
+   "line": null,
+   "candidate": {
+    "exit_code": 0,
+    "stdout_bytes": 38,
+    "timed_out": false,
+    "error": null,
+    "stderr_tail": ""
+   },
+   "reference": {
+    "ok": true,
+    "error": null,
+    "matches_expected": true
+   },
+   "match_reference": true,
+   "match_reference_with_files": true,
+   "match_expected": true,
+   "seconds": 1.892
+  },
+  {
+   "suite": "data_display",
+   "id": "004-display-unsigned",
+   "format": "fixed",
+   "lines": 28,
+   "in_subset_guess": false,
+   "class": "unsupported",
+   "stage": "translate",
+   "error": "line 6: unsupported COBOL feature: USAGE BINARY-CHAR",
+   "unsupported_feature": "USAGE BINARY-CHAR",
+   "line": 6,
+   "seconds": 0.026
+  },
+  {
+   "suite": "data_packed",
+   "id": "002-packed-decimal-used-with-display",
+   "format": "fixed",
+   "lines": 35,
+   "in_subset_guess": true,
+   "class": "ran",
+   "stage": null,
+   "error": null,
+   "unsupported_feature": null,
+   "line": null,
+   "candidate": {
+    "exit_code": 0,
+    "stdout_bytes": 32,
+    "timed_out": false,
+    "error": null,
+    "stderr_tail": ""
+   },
+   "reference": {
+    "ok": true,
+    "error": null,
+    "matches_expected": true
+   },
+   "match_reference": true,
+   "match_reference_with_files": true,
+   "match_expected": true,
+   "seconds": 2.046
+  },
+  {
+   "suite": "data_packed",
+   "id": "003-packed-decimal-used-with-move",
+   "format": "fixed",
+   "lines": 37,
+   "in_subset_guess": true,
+   "class": "ran",
+   "stage": null,
+   "error": null,
+   "unsupported_feature": null,
+   "line": null,
+   "candidate": {
+    "exit_code": 0,
+    "stdout_bytes": 32,
+    "timed_out": false,
+    "error": null,
+    "stderr_tail": ""
+   },
+   "reference": {
+    "ok": true,
+    "error": null,
+    "matches_expected": true
+   },
+   "match_reference": true,
+   "match_reference_with_files": true,
+   "match_expected": true,
+   "seconds": 1.916
+  },
+  {
+   "suite": "data_packed",
+   "id": "004-packed-decimal-used-with-initialize",
+   "format": "fixed",
+   "lines": 23,
+   "in_subset_guess": true,
+   "class": "ran",
+   "stage": null,
+   "error": null,
+   "unsupported_feature": null,
+   "line": null,
+   "candidate": {
+    "exit_code": 0,
+    "stdout_bytes": 16,
+    "timed_out": false,
+    "error": null,
+    "stderr_tail": ""
+   },
+   "reference": {
+    "ok": true,
+    "error": null,
+    "matches_expected": true
+   },
+   "match_reference": true,
+   "match_reference_with_files": true,
+   "match_expected": true,
+   "seconds": 1.763
+  },
+  {
+   "suite": "data_packed",
+   "id": "005-packed-decimal-arithmetic",
+   "format": "fixed",
+   "lines": 21,
+   "in_subset_guess": true,
+   "class": "ran",
+   "stage": null,
+   "error": null,
+   "unsupported_feature": null,
+   "line": null,
+   "candidate": {
+    "exit_code": 0,
+    "stdout_bytes": 9,
+    "timed_out": false,
+    "error": null,
+    "stderr_tail": ""
+   },
+   "reference": {
+    "ok": true,
+    "error": null,
+    "matches_expected": true
+   },
+   "match_reference": true,
+   "match_reference_with_files": true,
+   "match_expected": true,
+   "seconds": 1.618
+  },
+  {
+   "suite": "data_packed",
+   "id": "006-packed-decimal-numeric-test-1",
+   "format": "fixed",
+   "lines": 116,
+   "in_subset_guess": false,
+   "class": "build-failed",
+   "stage": "build",
+   "error": "TargetSetupError: javac failed (exit 1):\nPicked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=39915 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=\nPicked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock\n/home/user/toride/eval/.cache/work/public/java/data_packed/006-packed-decimal-numeric-test-1/Main.java:42: error: unclosed string literal\n        S4 = TorideRt.lit(\"\\u0000\\u000d\");\n                          ^\n/home/user/toride/eval/.cache/work/public/java/data_packed/006-packed-decimal-numeric-test-1/Main.java:42: error: unclosed string literal\n        S4 = TorideRt.lit(\"\\u0000\\u000d\");\n                                       ^\n2 errors\n",
+   "unsupported_feature": null,
+   "line": null,
+   "seconds": 0.791
+  },
+  {
+   "suite": "data_packed",
+   "id": "008-comp-6-used-with-display",
+   "format": "fixed",
+   "lines": 21,
+   "in_subset_guess": false,
+   "class": "unsupported",
+   "stage": "translate",
+   "error": "line 6: unsupported COBOL feature: USAGE COMP-6",
+   "unsupported_feature": "USAGE COMP-6",
+   "line": 6,
+   "seconds": 0.0
+  },
+  {
+   "suite": "data_packed",
+   "id": "009-comp-6-used-with-move",
+   "format": "fixed",
+   "lines": 30,
+   "in_subset_guess": false,
+   "class": "unsupported",
+   "stage": "translate",
+   "error": "line 6: unsupported COBOL feature: USAGE COMP-6",
+   "unsupported_feature": "USAGE COMP-6",
+   "line": 6,
+   "seconds": 0.0
+  },
+  {
+   "suite": "data_packed",
+   "id": "010-comp-6-arithmetic",
+   "format": "fixed",
+   "lines": 19,
+   "in_subset_guess": false,
+   "class": "unsupported",
+   "stage": "translate",
+   "error": "line 6: unsupported COBOL feature: USAGE COMP-6",
+   "unsupported_feature": "USAGE COMP-6",
+   "line": 6,
+   "seconds": 0.0
+  },
+  {
+   "suite": "data_packed",
+   "id": "011-comp-6-numeric-test",
+   "format": "fixed",
+   "lines": 71,
+   "in_subset_guess": false,
+   "class": "unsupported",
+   "stage": "translate",
+   "error": "line 8: unsupported COBOL feature: USAGE COMP-6",
+   "unsupported_feature": "USAGE COMP-6",
+   "line": 8,
+   "seconds": 0.0
+  },
+  {
+   "suite": "run_extensions",
+   "id": "002-numeric-boolean-literals",
+   "format": "fixed",
+   "lines": 15,
+   "in_subset_guess": false,
+   "class": "parse-error",
+   "stage": "parse",
+   "error": "line 6: expected a literal, found 'B'",
+   "unsupported_feature": null,
+   "line": 6,
+   "seconds": 0.0
+  },
+  {
+   "suite": "run_extensions",
+   "id": "005-hexadecimal-numeric-literals",
+   "format": "fixed",
+   "lines": 13,
+   "in_subset_guess": false,
+   "class": "parse-error",
+   "stage": "parse",
+   "error": "line 6: expected a literal, found 'H'",
+   "unsupported_feature": null,
+   "line": 6,
+   "seconds": 0.0
+  },
+  {
+   "suite": "run_extensions",
+   "id": "006-semi-parenthesized-condition",
+   "format": "fixed",
+   "lines": 9,
+   "in_subset_guess": true,
+   "class": "parse-error",
+   "stage": "parse",
+   "error": "line 5: expected ')', found 'OR'",
+   "unsupported_feature": null,
+   "line": 5,
+   "seconds": 0.0
+  },
+  {
+   "suite": "run_extensions",
+   "id": "007-address-of",
+   "format": "fixed",
+   "lines": 39,
+   "in_subset_guess": false,
+   "class": "unsupported",
+   "stage": "translate",
+   "error": "line 9: unsupported COBOL feature: USAGE POINTER",
+   "unsupported_feature": "USAGE POINTER",
+   "line": 9,
+   "seconds": 0.0
+  },
+  {
+   "suite": "run_extensions",
+   "id": "008-length-of",
+   "format": "fixed",
+   "lines": 153,
+   "in_subset_guess": false,
+   "class": "unsupported",
+   "stage": "translate",
+   "error": "line 29: unsupported COBOL feature: Z\"...\" literal",
+   "unsupported_feature": "Z\"...\" literal",
+   "line": 29,
+   "seconds": 0.0
+  },
+  {
+   "suite": "run_extensions",
+   "id": "009-set-to-size-of",
+   "format": "fixed",
+   "lines": 26,
+   "in_subset_guess": false,
+   "class": "parse-error",
+   "stage": "parse",
+   "error": "line 16: expected an identifier or literal, found 'SIZE'",
+   "unsupported_feature": null,
+   "line": 16,
+   "seconds": 0.0
+  },
+  {
+   "suite": "run_extensions",
+   "id": "019-initialize-occurs-unbounded",
+   "format": "fixed",
+   "lines": 62,
+   "in_subset_guess": false,
+   "class": "unsupported",
+   "stage": "translate",
+   "error": "line 6: unsupported COBOL feature: USAGE POINTER",
+   "unsupported_feature": "USAGE POINTER",
+   "line": 6,
+   "seconds": 0.0
+  },
+  {
+   "suite": "run_extensions",
+   "id": "023-initialize-level-01",
+   "format": "fixed",
+   "lines": 41,
+   "in_subset_guess": false,
+   "class": "unsupported",
+   "stage": "translate",
+   "error": "line 7: unsupported COBOL feature: USAGE COMP-5",
+   "unsupported_feature": "USAGE COMP-5",
+   "line": 7,
+   "seconds": 0.0
+  },
+  {
+   "suite": "run_extensions",
+   "id": "046-78-level-1",
+   "format": "fixed",
+   "lines": 10,
+   "in_subset_guess": false,
+   "class": "unsupported",
+   "stage": "translate",
+   "error": "line 6: unsupported COBOL feature: level 78 constant",
+   "unsupported_feature": "level 78 constant",
+   "line": 6,
+   "seconds": 0.0
+  },
+  {
+   "suite": "run_extensions",
+   "id": "047-78-level-2",
+   "format": "fixed",
+   "lines": 13,
+   "in_subset_guess": false,
+   "class": "unsupported",
+   "stage": "translate",
+   "error": "line 7: unsupported COBOL feature: level 78 constant",
+   "unsupported_feature": "level 78 constant",
+   "line": 7,
+   "seconds": 0.0
+  },
+  {
+   "suite": "run_extensions",
+   "id": "048-78-level-3",
+   "format": "fixed",
+   "lines": 11,
+   "in_subset_guess": false,
+   "class": "unsupported",
+   "stage": "translate",
+   "error": "line 6: unsupported COBOL feature: level 78 constant",
+   "unsupported_feature": "level 78 constant",
+   "line": 6,
+   "seconds": 0.0
+  },
+  {
+   "suite": "run_extensions",
+   "id": "051-redefines-non-referenced-ambiguous-item",
+   "format": "fixed",
+   "lines": 12,
+   "in_subset_guess": true,
+   "class": "ran",
+   "stage": null,
+   "error": null,
+   "unsupported_feature": null,
+   "line": null,
+   "candidate": {
+    "exit_code": 0,
+    "stdout_bytes": 0,
+    "timed_out": false,
+    "error": null,
+    "stderr_tail": ""
+   },
+   "reference": {
+    "ok": true,
+    "error": null,
+    "matches_expected": true
+   },
+   "match_reference": true,
+   "match_reference_with_files": true,
+   "match_expected": true,
+   "seconds": 1.245
+  },
+  {
+   "suite": "run_extensions",
+   "id": "079-conditional-define-directives-1",
+   "format": "fixed",
+   "lines": 14,
+   "in_subset_guess": false,
+   "class": "unsupported",
+   "stage": "translate",
+   "error": "line 7: unsupported COBOL feature: compiler directive",
+   "unsupported_feature": "compiler directive",
+   "line": 7,
+   "seconds": 0.0
+  },
+  {
+   "suite": "run_extensions",
+   "id": "083-variable-format",
+   "format": "fixed",
+   "lines": 9,
+   "in_subset_guess": false,
+   "class": "unsupported",
+   "stage": "translate",
+   "error": "line 2: unsupported COBOL feature: compiler directive",
+   "unsupported_feature": "compiler directive",
+   "line": 2,
+   "seconds": 0.0
+  },
+  {
+   "suite": "run_extensions",
+   "id": "086-exhibit-statement",
+   "format": "fixed",
+   "lines": 15,
+   "in_subset_guess": false,
+   "class": "unsupported",
+   "stage": "translate",
+   "error": "line 9: unsupported COBOL feature: EXHIBIT statement",
+   "unsupported_feature": "EXHIBIT statement",
+   "line": 9,
+   "seconds": 0.0
+  },
+  {
+   "suite": "run_file",
+   "id": "001-open-extend-and-close-sequential",
+   "format": "fixed",
+   "lines": 55,
+   "in_subset_guess": false,
+   "class": "unsupported",
+   "stage": "translate",
+   "error": "line 8: unsupported COBOL feature: ORGANIZATION SEQUENTIAL (only LINE SEQUENTIAL) (Java back end)",
+   "unsupported_feature": "ORGANIZATION SEQUENTIAL (only LINE SEQUENTIAL) (Java back end)",
+   "line": 8,
+   "seconds": 0.001
+  },
+  {
+   "suite": "run_file",
+   "id": "002-delete-file-sequential",
+   "format": "fixed",
+   "lines": 59,
+   "in_subset_guess": false,
+   "class": "unsupported",
+   "stage": "translate",
+   "error": "line 29: unsupported COBOL feature: OPEN I-O",
+   "unsupported_feature": "OPEN I-O",
+   "line": 29,
+   "seconds": 0.0
+  },
+  {
+   "suite": "run_file",
+   "id": "007-read-into-data-item-at-end-sequence",
+   "format": "fixed",
+   "lines": 26,
+   "in_subset_guess": true,
+   "class": "unsupported",
+   "stage": "translate",
+   "error": "line 7: unsupported COBOL feature: ORGANIZATION SEQUENTIAL (only LINE SEQUENTIAL) (Java back end)",
+   "unsupported_feature": "ORGANIZATION SEQUENTIAL (only LINE SEQUENTIAL) (Java back end)",
+   "line": 7,
+   "seconds": 0.0
+  }
+ ]
+}

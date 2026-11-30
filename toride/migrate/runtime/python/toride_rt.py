@@ -251,6 +251,23 @@ class Field(object):
         return get_dec(self)
 
     def int(self):
+        """Integer value as cob_get_int / cob_get_llint read it.
+
+        For DISPLAY items these do not go through the decimal decoding: every
+        byte counts as (byte - '0') and nothing is skipped, which matters only
+        for items holding non-digits.
+        """
+        if self.usage == "D" and self.cat == "N":
+            sign, d = _disp(self)
+            if self.scale:
+                d = d[:len(d) - self.scale]
+            if d.isdigit():
+                v = int(d)
+            else:
+                v = 0
+                for b in d:
+                    v = v * 10 + (b - 48)
+            return -v if sign < 0 else v
         return get_dec(self).int()
 
     def set(self, data):
@@ -471,6 +488,7 @@ def get_dec(f):
             v = 0
             for b in d[i:]:
                 v = v * 10 + (b - 48)
+            v &= 0xFFFFFFFFFFFFFFFF      # libcob accumulates in an unsigned 64-bit integer
         return Dec(-v if sign < 0 else v, f.scale)
     if u == "B":
         return Dec(int.from_bytes(f.buf[f.off:f.off + f.len], "big", signed=f.signed), f.scale)
@@ -626,14 +644,34 @@ def _store_digits(f, sign, data, scale):
         except OverflowError:
             f.buf[f.off:f.off + f.len] = (val & ((1 << (8 * f.len)) - 1)).to_bytes(f.len, "big")
         return
-    out = _aligned(data, scale, f.digits, f.scale)
-    if out.isdigit():
-        a = int(out)
+    if data.isdigit():
+        _encode_num(f, sign, int(_aligned(data, scale, f.digits, f.scale)))
+        return
+    # cob_move_display_to_packed with invalid digit bytes: (byte - '0') is
+    # shifted / or-ed into the nibbles without masking; a space counts as 0
+    digits1 = len(data)
+    digits2 = f.digits
+    out = bytearray(f.len)
+    offset = 1 - (digits2 % 2)
+    p = (digits1 - scale) - (digits2 - f.scale)
+    for i in range(offset, digits2 + offset):
+        if 0 <= p < digits1 and data[p] != 0x20:
+            n = data[p] - 48
+        else:
+            n = 0
+        if i % 2 == 0:
+            out[i // 2] = (n << 4) & 0xFF
+        else:
+            out[i // 2] |= n & 0xFF
+        p += 1
+    last = f.len - 1
+    if not f.signed:
+        out[last] = (out[last] & 0xF0) | 0x0F
+    elif sign < 0:
+        out[last] = (out[last] & 0xF0) | 0x0D
     else:
-        a = 0
-        for b in out:
-            a = a * 10 + (b & 0x0F) % 10
-    _encode_num(f, sign, a)
+        out[last] = (out[last] & 0xF0) | 0x0C
+    f.buf[f.off:f.off + f.len] = out
 
 
 def _is_space(c):
@@ -690,8 +728,9 @@ def _move_alnum_to_display(s, f):
             break
         i += 1
     if err:
-        # observed: the receiving item ends up all zeros
+        # observed: the receiving item ends up as (positive) zero
         out = bytearray(b"0" * size2)
+        sign = 1
     f.buf[o2:o2 + size2] = out
     _put_sign(f, sign)
 
@@ -876,7 +915,7 @@ def _edit(f, sign, digs, scale):
         if dp >= 0:
             k = end - 1
             while k > dp:
-                if out[k] == 0x20:
+                if out[k] == 0x20 or out[k] == pad:
                     out[k] = 0x30
                 k -= 1
         if sign_symbol or curr_symbol:
@@ -982,9 +1021,6 @@ def move(src, dst):
             sign, d = _num_as_display(src)
             _store_digits(dst, sign, d, src.scale)
         elif c2 == "E":
-            if src.usage == "B":
-                store(dst, get_dec(src))
-                return
             sign, d = _num_as_display(src)
             _edit(dst, sign, d, src.scale)
         elif c2 == "Z":
@@ -1154,6 +1190,13 @@ def ncmp(a, b):
     return dcmp(a, b)
 
 
+def cmp_raw(a, b):
+    """Byte comparison of two equally long items (memcmp)."""
+    x = a.buf[a.off:a.off + a.len]
+    y = b.buf[b.off:b.off + b.len]
+    return (x > y) - (x < y)
+
+
 def cmp_numdisp(f, n):
     """cob_cmp_numdisp: integer DISPLAY item against an integer.
 
@@ -1161,6 +1204,8 @@ def cmp_numdisp(f, n):
     bytes differently from arithmetic (no skipping of leading spaces).
     """
     d = f.buf[f.off:f.off + f.len]
+    if not f.signed and n < 0:
+        return 1
     if d.isdigit():
         v = int(d)
     elif not f.signed:
@@ -1288,6 +1333,8 @@ def display_bytes(x):
     e.lim = x.lim
     sign, d = _num_as_display(x)
     _edit(e, sign, d, x.scale)
+    if 0 in e.buf:
+        return bytes(e.buf).replace(b"\x00", b"")   # NUL bytes are not written
     return bytes(e.buf)
 
 
@@ -1607,10 +1654,8 @@ def fn_abs(d):
 def fn_mod(a, b):
     if a.s is None or b.s is None or b.v == 0:
         return NAN
-    x, y = a.int(), b.int()
-    if y == 0:
-        return NAN
-    return Dec(x - y * (x // y), 0)
+    # cob_intr_mod: a - b * FUNCTION INTEGER (a / b), also for non-integer arguments
+    return a - b * fn_integer(a / b)
 
 
 def fn_rem(a, b):

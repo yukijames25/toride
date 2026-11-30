@@ -141,7 +141,7 @@ class _Gen(object):
         return "%s%d" % (prefix, self.ntmp)
 
     def w(self, ind, text):
-        self.out.append("    " * ind + text)
+        self.out.append(("    " * ind + text) if text else "")
 
     def comment(self, ind, node):
         line = getattr(node, "line", 0)
@@ -391,9 +391,15 @@ class _Gen(object):
             rz = False
             rn = True
         if ln and rn:
+            if isinstance(left, ir.Ref) and isinstance(right, ir.Ref) and self._same_udisp(left, right):
+                # two unsigned DISPLAY items of the same picture: cobc compares the bytes
+                return "rt.cmp_raw(%s, %s) %s 0" % (self.ref(left), self.ref(right), pyop)
             if (isinstance(left, ir.Ref) and self._numdisp_ok(left)
                     and self._fits_ll(right)):
                 return "rt.cmp_numdisp(%s, %s) %s 0" % (self.ref(left), self.int_expr(right), pyop)
+            if self._fits_ll(right) and isinstance(right, ir.Ref):
+                # cobc reads an integer item on the right with cob_get_llint
+                return "rt.dcmp(%s, rt.dint(%s)) %s 0" % (self.num(left), self.int_expr(right), pyop)
             return "rt.dcmp(%s, %s) %s 0" % (self.num(left), self.num(right), pyop)
         for x in (left, right):
             if isinstance(x, (ir.BinOp, ir.UnaryOp, ir.IndexRef)) or (
@@ -405,6 +411,14 @@ class _Gen(object):
                     self.unsupported("comparison of a non-integer numeric item with a "
                                      "non-numeric operand", line)
         return "rt.acmp(%s, %s) %s 0" % (self.operand(left, line), self.operand(right, line), pyop)
+
+    def _same_udisp(self, a, b):
+        x, y = self.item(a), self.item(b)
+        for it, r in ((x, a), (y, b)):
+            if not (it.category == "numeric" and it.usage == "DISPLAY" and not it.signed
+                    and r.refmod_start is None and not it.blank_when_zero):
+                return False
+        return x.digits == y.digits and x.scale == y.scale
 
     def _numdisp_ok(self, r):
         it = self.item(r)
@@ -442,8 +456,11 @@ class _Gen(object):
             s = "rt.%s(%s)" % (fn, self.operand(c.operand))
             return "(not %s)" % s if c.negated else s
         if isinstance(c, ir.SignCond):
-            op = {"POSITIVE": ">", "NEGATIVE": "<", "ZERO": "=="}[c.sign]
-            s = "%s.sign() %s 0" % (self.num(c.operand), op)
+            # cobc compiles sign conditions as comparisons with 0
+            op = {"POSITIVE": ">", "NEGATIVE": "<", "ZERO": "="}[c.sign]
+            if not self.is_num(c.operand):
+                self.unsupported("sign condition on a non-numeric operand")
+            s = self.relation(op, c.operand, ir.NumLit("0", 1, 0, False))
             return "(not %s)" % s if c.negated else "(%s)" % s
         if isinstance(c, ir.CondNameRef):
             return self.condname(c)
@@ -985,6 +1002,10 @@ class _Gen(object):
     def _bound(self, b, line):
         if b is None:
             return "None, None"
+        if b.before is not None and b.after is not None:
+            # cobc applies the two phrases in source order (the second one searches
+            # inside the region left by the first); the IR does not keep that order
+            self.unsupported("INSPECT with both BEFORE and AFTER on one phrase", line)
         return "%s, %s" % (
             "None" if b.before is None else self._raw_operand(b.before, line, "INSPECT"),
             "None" if b.after is None else self._raw_operand(b.after, line, "INSPECT"))
@@ -1284,6 +1305,11 @@ class _Gen(object):
         w(1, "except RecursionError:")
         w(2, "# unbounded PERFORM recursion: the original overflows its stack (SIGSEGV)")
         w(2, "return 139")
+        w(1, "except Exception:  # a defect of the translation, never COBOL behaviour")
+        w(2, "import traceback")
+        w(2, 'sys.stderr.write("toride: internal error in translated program\\n")')
+        w(2, "traceback.print_exc()")
+        w(2, "return 70")
         w(1, "finally:")
         w(2, "prog.rt.finish()")
         w(0, "")
@@ -1291,7 +1317,7 @@ class _Gen(object):
         w(0, 'if __name__ == "__main__":')
         w(1, "sys.exit(run(sys.stdin.buffer, sys.stdout.buffer, os.getcwd()))")
         tail = self.out
-        consts = ["", "# literals and figurative constants"] + self.const_lines if self.const_lines else []
+        consts = ["", "# literals and figurative constants"] + self.const_lines + [""] if self.const_lines else []
         return "\n".join(head + consts + cls + body + tail) + "\n"
 
 

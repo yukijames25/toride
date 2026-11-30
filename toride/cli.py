@@ -20,6 +20,7 @@ from toride.core.result import PluginResult
 
 PLUGIN_MODULES = [
     "toride.migrate.plugin",   # C: legacy migration + differential verification
+    "toride.migrate.verify_plugin",  # C: verify one existing COBOL / translation pair
     "toride.attack.plugin",    # D: attack tests against your own local app
     "toride.shield.plugin",    # A: personal security checkup (offline questionnaire)
 ]

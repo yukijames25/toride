@@ -1,4 +1,5 @@
 """Shared helpers for the Python back-end tests (uniquely named: tests dirs are not packages)."""
+import atexit
 import glob
 import importlib.util
 import io
@@ -31,6 +32,7 @@ def need_cobc():
 def scratch():
     if not _TMP:
         _TMP.append(tempfile.mkdtemp(prefix="toride_bp_"))
+        atexit.register(shutil.rmtree, _TMP[0], ignore_errors=True)
     return _TMP[0]
 
 
