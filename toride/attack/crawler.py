@@ -7,7 +7,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
-from urllib.parse import parse_qsl, urljoin, urlsplit
+from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit
 
 from toride.attack.guard import GateError, LoopbackClient, validate
 
@@ -126,7 +126,7 @@ def crawl(client: LoopbackClient, base_url: str, *, max_depth: int = 2,
 
 def login(client: LoopbackClient, login_url: str, fields: dict[str, str]) -> str | None:
     """POST credentials to login_url; return the Set-Cookie value if any."""
-    body = "&".join(f"{k}={v}" for k, v in fields.items())
+    body = urlencode(fields)
     resp = client.post(login_url, body=body)
     cookie = resp.header("Set-Cookie")
     if cookie:

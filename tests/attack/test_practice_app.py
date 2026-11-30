@@ -18,3 +18,8 @@ def test_binds_loopback_only():
         assert httpd.server_address[1] > 0
     finally:
         httpd.server_close()
+
+
+def test_refuses_name_localhost():
+    with pytest.raises(ValueError):
+        make_server(fixed=False, port=0, host="localhost")

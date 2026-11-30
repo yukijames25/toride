@@ -41,10 +41,34 @@ def test_run_rejects_non_loopback_target():
         plugin.run(_args(target="http://8.8.8.8/"))
 
 
-def test_allow_private_requires_proof_token():
-    # Without a proof token, toride must refuse and print instructions (SystemExit).
-    with pytest.raises(SystemExit):
+@pytest.fixture
+def store(tmp_path, monkeypatch):
+    from toride.attack import guard
+    monkeypatch.setattr(guard, "_proof_store_dir", lambda: str(tmp_path / "proofs"))
+    return tmp_path / "proofs"
+
+
+def test_allow_private_requires_proof_token(store):
+    # Without a proof token, toride must refuse and print instructions (SystemExit),
+    # after issuing and storing a token bound to ip:port.
+    with pytest.raises(SystemExit) as ei:
         plugin.run(_args(target="http://10.0.0.5:8000/", allow_private="10.0.0.5"))
+    issued = (store / "10.0.0.5_8000.token").read_text()
+    assert issued in str(ei.value)
+
+
+def test_allow_private_rejects_user_chosen_token(store):
+    from toride.attack.guard import GateError
+    for tok in ("ok", "toride-" + "0" * 32):
+        with pytest.raises(GateError):
+            plugin.run(_args(target="http://10.0.0.5:8000/", allow_private="10.0.0.5",
+                             proof_token=tok))
+
+
+def test_allow_private_ip_must_match_target(store):
+    with pytest.raises(SystemExit):
+        plugin.run(_args(target="http://10.0.0.6:8000/", allow_private="10.0.0.5"))
+    assert not store.exists()
 
 
 def test_contract_attributes():

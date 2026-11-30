@@ -40,4 +40,20 @@ def _no_external_connect(monkeypatch):
         return real_connect(self, address)
 
     monkeypatch.setattr(socket.socket, "connect", guarded_connect)
+
+    # No DNS either: the resolver may only be handed literal loopback IPs
+    # (numeric, so no query leaves the machine).
+    real_gai = socket.getaddrinfo
+
+    def guarded_gai(host, *args, **kwargs):
+        try:
+            ipaddress.ip_address(str(host))
+            literal = True
+        except ValueError:
+            literal = False
+        assert literal and _is_loopback(host), \
+            f"BLOCKED name resolution of {host!r}"
+        return real_gai(host, *args, **kwargs)
+
+    monkeypatch.setattr(socket, "getaddrinfo", guarded_gai)
     yield

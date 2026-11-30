@@ -57,27 +57,49 @@ def test_rejects_non_loopback(url):
         guard.validate(url)
 
 
-def test_rejects_mixed_resolution(monkeypatch):
-    """A hostname resolving to loopback AND a public IP must be rejected."""
-    monkeypatch.setattr(guard, "_resolve", lambda h: [
-        (socket.AF_INET, "127.0.0.1"), (socket.AF_INET, "8.8.8.8")])
+HOSTNAMES = [
+    "http://sneaky.test/",
+    "http://rebind.test:8000/",
+    "http://localhost.evil.example/",
+    "http://127.0.0.1.nip.io/",
+    "http://localtest.me/",
+    "http://xn--n3h.example/",
+    "http://LOCALHOST.example/",
+    "http://ip6-localhost/",
+    "http://[::1%25lo]/",            # zone id
+    "http://127.1/",                 # short numeric form
+    "http://0/",
+]
+
+
+@pytest.mark.parametrize("url", HOSTNAMES + REJECT)
+def test_rejected_without_any_resolution(url, monkeypatch):
+    """Every non-literal host is refused before the resolver is consulted."""
+    def boom(*a, **k):
+        raise AssertionError(f"resolver called: {a!r}")
+    for name in ("getaddrinfo", "gethostbyname", "gethostbyname_ex", "gethostbyaddr"):
+        monkeypatch.setattr(socket, name, boom)
     with pytest.raises(GateError):
-        guard.validate("http://sneaky.test/")
+        guard.validate(url)
 
 
-def test_rejects_rebind_to_public(monkeypatch):
-    monkeypatch.setattr(guard, "_resolve", lambda h: [(socket.AF_INET, "8.8.8.8")])
-    with pytest.raises(GateError):
-        guard.validate("http://rebind.test/")
+@pytest.mark.parametrize("url", ACCEPT)
+def test_accept_needs_no_resolution(url, monkeypatch):
+    def boom(*a, **k):
+        raise AssertionError(f"resolver called: {a!r}")
+    monkeypatch.setattr(socket, "getaddrinfo", boom)
+    guard.validate(url)
 
 
-def test_pins_resolved_ip(monkeypatch):
-    """The connection must target the validated IP, not re-resolve the name."""
-    monkeypatch.setattr(guard, "_resolve", lambda h: [(socket.AF_INET, "127.0.0.9")])
-    res = guard.validate("http://pin.test:1234/")
-    assert res.pinned_ip == "127.0.0.9"
-    assert res.host == "pin.test"            # original host kept for Host header
+def test_localhost_mapped_in_process():
+    res = guard.validate("http://localhost:1234/")
+    assert res.pinned_ip == "127.0.0.1"
+    assert res.host == "localhost"
     assert res.port == 1234
+
+
+def test_no_resolver_hook_left():
+    assert not hasattr(guard, "_resolve")
 
 
 def test_redirect_to_external_flagged_not_followed():

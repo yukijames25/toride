@@ -7,8 +7,9 @@ from dataclasses import dataclass, field
 from toride.attack import crawler
 from toride.attack.checks import ALL_CHECKS
 from toride.attack.guard import (DEFAULT_MAX_REQUESTS, DEFAULT_RATE, DEFAULT_TIMEOUT,
-                                 GateError, LoopbackClient, PrivateAllow, Response,
-                                 redirect_leaves_loopback)
+                                 GateError, LoopbackClient, PrivateAllow,
+                                 RequestCapError, Response,
+                                 redirect_leaves_loopback, validate)
 from toride.core.result import Finding
 
 
@@ -41,7 +42,8 @@ def scan(base_url: str, *, profile: dict | None = None,
          password: str | None = None, max_requests: int = DEFAULT_MAX_REQUESTS,
          rate: float = DEFAULT_RATE, timeout: float = DEFAULT_TIMEOUT,
          allow_private: PrivateAllow | None = None,
-         max_depth: int = 2, max_pages: int = 40) -> ScanResult:
+         max_depth: int = 2, max_pages: int = 40,
+         sqli_post_boolean: bool = False) -> ScanResult:
     profile = profile or {}
     client = RecordingClient(max_requests=max_requests, rate=rate, timeout=timeout,
                              allow_private=allow_private)
@@ -70,7 +72,17 @@ def scan(base_url: str, *, profile: dict | None = None,
     base_resp = client.get(base_url)
     endpoints = crawler.crawl(client, base_url, max_depth=max_depth, max_pages=max_pages)
     # Seed endpoints from the profile.
+    skipped: list[Finding] = []
     for ep in profile.get("endpoints", []):
+        try:   # same gate (and same proven ip:port) as everything else
+            validate(ep["url"], allow_private=allow_private)
+        except GateError as exc:
+            skipped.append(Finding(
+                id="ATTACK-SKIP-PROFILE", severity="info",
+                title=f"プロファイルのエンドポイントを拒否: {ep.get('url')!r}",
+                detail=str(exc), fix="loopback（または証明済みの ip:port）の URL だけを書く。",
+                location=str(ep.get("url"))))
+            continue
         endpoints.append(crawler.Endpoint(
             url=ep["url"], method=ep.get("method", "GET"),
             params=set(ep.get("params", [])), form=ep.get("form", False)))
@@ -83,14 +95,20 @@ def scan(base_url: str, *, profile: dict | None = None,
         "base_response": base_resp,
         "admin_paths": profile.get("admin_paths", []),
         "traversal_canary": profile.get("traversal_canary"),
+        "sqli_post_boolean": bool(sqli_post_boolean),
     }
 
-    findings: list[Finding] = []
+    findings: list[Finding] = list(skipped)
     for check in ALL_CHECKS:
         try:
             findings.extend(check.run(client, base_url, endpoints, ctx))
-        except GateError:
-            raise
+        except RequestCapError as exc:
+            findings.append(Finding(
+                id="ATTACK-CAP", severity="info",
+                title="リクエスト上限に達したためスキャンを打ち切り",
+                detail=f"{exc}（{check.NAME} の途中。以降のチェックは未実施）",
+                fix="--max-requests を増やして再実行する。", location=base_url))
+            break
         except Exception as exc:  # a broken check must not abort the scan
             findings.append(Finding(
                 id=f"ATTACK-ERR-{check.CLASS}", severity="info",

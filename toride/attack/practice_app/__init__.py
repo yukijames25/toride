@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import html
 import os
+import socket
 import sqlite3
 import threading
 import traceback
@@ -298,14 +299,18 @@ class _Handler(BaseHTTPRequestHandler):
         self._write("<html><body><p>logged in</p></body></html>", set_cookie=sid)
 
 
+class _V6Server(ThreadingHTTPServer):
+    address_family = socket.AF_INET6
+
+
 def make_server(fixed: bool = False, port: int = 0, host: str = "127.0.0.1"):
     """Create a ThreadingHTTPServer bound to loopback. Refuses any other host."""
-    if host not in ("127.0.0.1", "::1", "localhost"):
+    if host not in ("127.0.0.1", "::1"):     # literal loopback only, no names
         raise ValueError(f"practice app はループバックのみにバインド可: {host!r}")
     app = _App(fixed=fixed)
     handler = type("_BoundHandler", (_Handler,), {"app": app})
-    httpd = ThreadingHTTPServer((host, port), handler)
-    return httpd
+    server_cls = _V6Server if host == "::1" else ThreadingHTTPServer
+    return server_cls((host, port), handler)
 
 
 def serve(fixed: bool = False, port: int = 8000, host: str = "127.0.0.1") -> None:

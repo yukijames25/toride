@@ -1,7 +1,9 @@
 """SQL injection detection: error-based + boolean-based differential.
 
-Non-destructive: only SELECT-shaped probes, no stacked queries, no UNION data
-extraction, no time-based payloads. Evidence is either a database error surfaced
+Non-destructive: no stacked queries, no UNION data extraction, no time-based
+payloads. POST endpoints get only the single-quote error probe by default (a
+boolean always-true probe could reach an UPDATE/DELETE); boolean probes are
+sent to GET endpoints only unless explicitly opted in. Evidence is either a database error surfaced
 by a broken-syntax probe, or a true/false differential that a literal value does
 not produce.
 """
@@ -47,13 +49,18 @@ def _probe(client, ep, param, ctx):
     broken_txt = broken.text()
     error_hit = _ERR.search(broken_txt) and not _ERR.search(base_txt)
 
-    # 2) Boolean-based differential.
-    t = send(client, ep, param, "toridez' OR '1'='1", cookie=cookie).text()
-    f = send(client, ep, param, "toridez' OR '1'='2", cookie=cookie).text()
-    # Injectable if TRUE differs from FALSE, and FALSE stays close to the literal
-    # baseline (i.e. the OR really changed the result set).
-    bool_hit = (t != f) and (len(t) > len(f)) and (abs(len(f) - len(base_txt)) <
-                                                   max(1, len(base_txt)))
+    # 2) Boolean-based differential — GET only by default. A POST form may
+    #    feed an UPDATE/DELETE, where an always-true condition could change
+    #    data; POST boolean probing needs the explicit opt-in
+    #    ctx["sqli_post_boolean"] (--sqli-post-boolean).
+    bool_hit = False
+    if ep.method == "GET" or ctx.get("sqli_post_boolean"):
+        t = send(client, ep, param, "toridez' OR '1'='1", cookie=cookie).text()
+        f = send(client, ep, param, "toridez' OR '1'='2", cookie=cookie).text()
+        # Injectable if TRUE differs from FALSE, and FALSE stays close to the
+        # literal baseline (i.e. the OR really changed the result set).
+        bool_hit = (t != f) and (len(t) > len(f)) and (abs(len(f) - len(base_txt)) <
+                                                       max(1, len(base_txt)))
 
     if not (error_hit or bool_hit):
         return None

@@ -40,6 +40,9 @@ def add_arguments(parser) -> None:
     parser.add_argument("--allow-private", metavar="IP",
                         help="RFC1918 の自分のコンテナを対象に加える（所有証明が必要）")
     parser.add_argument("--proof-token", help="--allow-private の所有証明トークン")
+    parser.add_argument("--sqli-post-boolean", action="store_true",
+                        help="POST フォームにも SQLi の真偽プローブ（' OR '1'='1）を送る。"
+                             "UPDATE/DELETE に届くとデータが変わる恐れがあるため既定はオフ")
     parser.add_argument("--demo", action="store_true",
                         help="練習用アプリ（脆弱版/修正版）を起動して両方を自動スキャン")
 
@@ -125,12 +128,15 @@ def _proof_flow(args) -> guard.PrivateAllow | None:
     sp = urlsplit(args.target or "")
     port = sp.port or (443 if sp.scheme == "https" else 80)
     scheme = sp.scheme or "http"
+    if sp.hostname != ip:
+        raise SystemExit(f"--allow-private の IP は対象 URL のホストと同じにしてください: {ip}")
     if not args.proof_token:
-        token = guard.challenge_token()
+        token = guard.issue_proof_token(ip, port)
         raise SystemExit(
             "所有証明が必要です。次のトークンを対象に配置してから再実行してください:\n"
             f"  トークン: {token}\n"
-            f"  配置先 : {scheme}://{ip}:{port}{guard.PROOF_PATH}\n"
+            f"  配置先 : {scheme}://{ip}:{port}{guard.PROOF_PATH}"
+            "（本文はトークンだけ。許可されるのはこの ip:port のみ）\n"
             f"  再実行 : toride attack {args.target} --allow-private {ip} "
             f"--proof-token {token}")
     allow = guard.verify_proof_of_control(ip, port, args.proof_token, scheme=scheme)
@@ -157,4 +163,5 @@ def run(args) -> PluginResult | list[PluginResult]:
         profile=profile, login_url=args.login_url, user=args.user,
         password=args.password, max_requests=args.max_requests, rate=args.rate,
         max_depth=args.max_depth, max_pages=args.max_pages,
-        allow_private=allow_private)
+        allow_private=allow_private,
+        sqli_post_boolean=getattr(args, "sqli_post_boolean", False))
