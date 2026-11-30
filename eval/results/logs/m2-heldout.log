@@ -1,2 +1,13 @@
 [21:37:13] CHKDIGIT: 146 mutants, 30 selected, 0 stillborn, 14/30 detected by some strategy (526.054s)
 [21:40:38] COMMCALC: 134 mutants, 30 selected, 0 stillborn, 24/30 detected by some strategy (204.252s)
+[21:47:23] INSPREM: 208 mutants, 30 selected, 0 stillborn, 16/30 detected by some strategy (405.299s)
+[21:53:07] LOYALTY: 152 mutants, 30 selected, 0 stillborn, 20/30 detected by some strategy (344.3s)
+[21:58:37] PENSION: 195 mutants, 30 selected, 0 stillborn, 17/30 detected by some strategy (329.407s)
+[22:04:21] REFORMAT: 144 mutants, 30 selected, 0 stillborn, 18/30 detected by some strategy (343.828s)
+[22:08:56] SALESAGG: 150 mutants, 30 selected, 0 stillborn, 20/30 detected by some strategy (275.852s)
+[22:14:35] SHIPFEE: 173 mutants, 30 selected, 0 stillborn, 15/30 detected by some strategy (338.39s)
+[22:19:41] STOCKVAL: 121 mutants, 30 selected, 0 stillborn, 21/30 detected by some strategy (306.021s)
+[22:25:12] TAXWHLD: 185 mutants, 30 selected, 0 stillborn, 17/30 detected by some strategy (330.86s)
+[22:30:47] TIMECARD: 211 mutants, 30 selected, 0 stillborn, 19/30 detected by some strategy (335.374s)
+[22:35:54] UTILBILL: 178 mutants, 30 selected, 0 stillborn, 15/30 detected by some strategy (307.287s)
+heldout: 12 programs, 360 mutants (0 stillborn excluded); detected at budget 1000: samples 198/360, random 132/360, boundary 121/360, coverage 215/360, combined 210/360  -> eval/results/m2-heldout.json
