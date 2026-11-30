@@ -136,9 +136,8 @@ class _Builder:
     def __init__(self, spec: InputSpec, samples: Sequence[TestCase]) -> None:
         self.spec = spec
         self.avoid = base.terminator_values(spec)
-        tails, self.tail_needed = base.tail_candidates(spec, samples)
-        self.tails = tails
-        self.tail = tails[:1]
+        self.tails, _ = base.tail_candidates(spec, samples)
+        self.tail, self.tail_needed = base.default_tail(spec, samples)
         self.loop_idx = base.loop_accepts(spec)
 
     def layout(self, v: _Var) -> RecordLayout:
@@ -229,8 +228,9 @@ def generate(spec: InputSpec, budget: int, seed: int = 0, *, samples: Sequence[T
         # record counts: none, one, two, many -- with and without the end marker
         for reps in (1, 0, 2, MANY):
             yield b.case(repeats=reps)
-        yield b.case(repeats=1, tail=False)
-        yield b.case(repeats=0, tail=False)                       # completely empty input
+        if not b.tail_needed:       # (would only make the reference loop until the timeout)
+            yield b.case(repeats=1, tail=False)
+            yield b.case(repeats=0, tail=False)                   # completely empty input
         yield b.case(repeats=1, strip=True)
         for tail in b.tails[1:]:
             yield b.case(stdin_lines=[b.nominal_line(i) for i in base.stdin_plan(spec, 1)] + [tail])

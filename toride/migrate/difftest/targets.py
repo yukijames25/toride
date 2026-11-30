@@ -714,8 +714,7 @@ class JavaTarget(Target):
         duration = time.perf_counter() - t0
         if status == 2:   # the driver halted itself; start a fresh JVM lazily
             _kill(self._proc)
-            self._proc = None
-            self.restarts += 1
+            self._proc = None        # the next case calls _restart()
             return Observation(timed_out=True, duration=duration)
         error = None
         if status == 1:

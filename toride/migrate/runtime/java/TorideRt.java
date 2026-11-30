@@ -101,6 +101,7 @@ public final class TorideRt {
 
     // ------------------------------------------------------------------ run state
     public static final class Stop extends RuntimeException {
+        private static final long serialVersionUID = 1L;
         public final int rc;
         Stop(int rc) { super(null, null, false, false); this.rc = rc; }
     }
@@ -574,6 +575,33 @@ public final class TorideRt {
         } else if (plain) { fill(d, fig); return; }
         cobMove(new Field(new byte[] {(byte) fig}, 0, 1, T_ALL, 0, 0, false, false, false, false, false, null, null), d);
     }
+    /**
+     * MOVE literal TO an unsigned/trailing-sign DISPLAY item of the same scale, as cobc
+     * folds it at compile time (cb_build_move_literal): the literal's characters are
+     * copied right-aligned, whatever they are.
+     */
+    public void moveLitDisplay(Field lit, int sign, Field d) {
+        int diff = d.size - lit.size;
+        boolean nonZero = false;
+        for (int i = 0; i < d.size; i++) {
+            int k = i - diff;
+            byte c = k >= 0 ? lit.b[lit.off + k] : (byte) '0';
+            if (c != '0') nonZero = true;
+            d.b[d.off + i] = c;
+        }
+        if (d.sign && nonZero && sign < 0) d.b[d.off + d.size - 1] += 0x40;
+    }
+    /** MOVE ALL "lit" TO field (cb_build_move_literal, the ALL branch). */
+    public void moveAllLit(Field s, Field d) {
+        if (d.isNumeric() || d.type == T_NUMED) { cobMove(s, d); return; }
+        boolean same = true;
+        for (int i = 1; i < s.size; i++) if (s.b[s.off + i] != s.b[s.off]) { same = false; break; }
+        if (same || d.size <= 128) {
+            for (int i = 0; i < d.size; i++) d.b[d.off + i] = s.b[s.off + i % s.size];
+            return;
+        }
+        cobMove(s, d);
+    }
     static void fill(Field d, int c) { Arrays.fill(d.b, d.off, d.off + d.size, (byte) c); }
 
     // ------------------------------------------------------------------ numeric values (numeric.c)
@@ -737,7 +765,9 @@ public final class TorideRt {
         if (e.signum() < 0) { r = div(BigDecimal.ONE, r); if (r != null) r = trim(r); }
         return r;
     }
-    public static int ncmp(BigDecimal a, BigDecimal b) { return a.compareTo(b); }
+    public static int ncmp(BigDecimal a, BigDecimal b) {
+        return (a == null ? BigDecimal.ZERO : a).compareTo(b == null ? BigDecimal.ZERO : b);
+    }
     public static BigDecimal dec(long v) { return BigDecimal.valueOf(v); }
     /** cob_get_int. */
     public int toInt(Field f) {
@@ -852,15 +882,6 @@ public final class TorideRt {
                 int c = f.b[p] & 0xFF;
                 if (f.sep) { if (c != '+' && c != '-') return false; }
                 else if (!(isDigit(c) || (c >= 'p' && c <= 'y'))) return false;
-                if (!f.sep) { size++; if (f.lead) data = f.off + 1; }
-                if (!f.sep) {
-                    // overpunched sign byte already checked; check the other digits
-                    for (int i = 0; i < f.size; ++i) {
-                        if (f.off + i == p) continue;
-                        if (!isDigit(f.b[f.off + i] & 0xFF)) return false;
-                    }
-                    return true;
-                }
             }
             for (int i = 0; i < size; ++i) if (!isDigit(f.b[data + i] & 0xFF)) return false;
             return true;
@@ -1226,26 +1247,26 @@ public final class TorideRt {
             }
             st(0, false);
         }
-        /** READ; returns true on success. atEndHandled = the statement has AT END. */
-        public boolean read(boolean atEndHandled) {
-            if (mode != 1) { st(47, false); return false; }
-            if (eof) { st(46, false); return false; }
+        /** READ; 0 = success, 1 = at end, 2 = other error. atEndHandled = the statement has AT END. */
+        public int read(boolean atEndHandled) {
+            if (mode != 1) { st(47, false); return 2; }
+            if (eof) { st(46, false); return 2; }
             int i = 0;
             try {
                 for (;;) {
                     int n = is.read();
                     if (n < 0) {
-                        if (i == 0) { eof = true; st(10, atEndHandled); return false; }
+                        if (i == 0) { eof = true; st(10, atEndHandled); return 1; }
                         break;
                     }
                     if (n == '\r') continue;
                     if (n == '\n') break;
                     if (i < recMax) record.b[record.off + i++] = (byte) n;
                 }
-            } catch (java.io.IOException e) { st(30, false); return false; }
+            } catch (java.io.IOException e) { st(30, false); return 2; }
             if (i < recMax) Arrays.fill(record.b, record.off + i, record.off + recMax, (byte) ' ');
             st(0, false);
-            return true;
+            return 0;
         }
         public void write(Field rec) {
             if (mode != 2) { st(48, false); return; }

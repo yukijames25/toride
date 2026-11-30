@@ -139,11 +139,15 @@ def generate(spec: InputSpec, budget: int, seed: int = 0, *, malformed_rate: flo
              id_prefix: str = "rand") -> Iterator[TestCase]:
     """Yield ``budget`` random cases; the same ``seed`` gives the same cases."""
     rnd = random.Random(f"toride-random-{seed}")
-    tails, tail_needed = base.tail_candidates(spec, samples)
+    tails, _ = base.tail_candidates(spec, samples)
+    tail, tail_needed = base.default_tail(spec, samples)
+    if tail_needed:
+        terminate_rate = 1.0        # without the end marker the reference would only time out
     for n in range(budget):
         malformed = rnd.random() < malformed_rate
         lines: list[bytes] = []
         layouts: list[RecordLayout | None] = []
+        n_body = 0
         if spec.accepts:
             r = rnd.random()
             k = random_count(rnd, max_lines)
@@ -158,9 +162,11 @@ def generate(spec: InputSpec, budget: int, seed: int = 0, *, malformed_rate: flo
                 lay = spec.accepts[idx].layout
                 lines.append(random_record(rnd, lay, spec, literal_rate=literal_rate, sjis_rate=sjis_rate))
                 layouts.append(lay)
-            if tails and rnd.random() < (terminate_rate if tail_needed else 0.5):
-                lines.append(rnd.choice(tails))
-                layouts.append(None)
+            n_body = len(lines)
+            if tail and rnd.random() < (terminate_rate if tail_needed else 0.6):
+                chosen = [rnd.choice(tails)] if (len(tail) == 1 and tail_needed) else tail
+                lines += chosen
+                layouts += [None] * len(chosen)
         files: dict[str, bytes] = {}
         for fs in spec.files:
             recs = []
@@ -175,8 +181,9 @@ def generate(spec: InputSpec, budget: int, seed: int = 0, *, malformed_rate: flo
                 files[fs.file_name] = base.join_lines(recs, final_newline=not (malformed and rnd.random() < 0.2))
         final_newline = True
         if malformed and lines:
-            for _ in range(rnd.randint(1, 3)):
-                i = rnd.randrange(len(lines))
+            span = n_body if tail_needed else len(lines)    # keep a needed end marker intact
+            for _ in range(rnd.randint(1, 3) if span else 0):
+                i = rnd.randrange(span)
                 lines[i] = corrupt_line(rnd, lines[i], layouts[i])
             final_newline = rnd.random() >= 0.2
         yield TestCase(id=base.case_id(id_prefix, n), origin="random",

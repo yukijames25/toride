@@ -40,8 +40,10 @@ def edit(value, scale, width):
 
 
 def read_records(path, size):
+    """LINE SEQUENTIAL READ as GnuCOBOL 3.1.2 does it: every CR byte is dropped,
+    records are space padded / truncated to the record length."""
     with open(path, "rb") as fh:
-        data = fh.read()
+        data = fh.read().replace(b"\r", b"")
     lines = data.split(b"\n")
     if lines and lines[-1] == b"":
         lines.pop()

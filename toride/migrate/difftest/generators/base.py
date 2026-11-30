@@ -207,6 +207,21 @@ def tail_candidates(spec: InputSpec, samples: Sequence[TestCase] = ()) -> tuple[
     return lines[:6], False
 
 
+def default_tail(spec: InputSpec, samples: Sequence[TestCase] = ()) -> tuple[list[bytes], bool]:
+    """The line(s) to append so that the program's input loop ends.
+
+    With a terminator taken from an UNTIL condition that is one line.  Without
+    one, every plausible candidate is appended (the first that works ends the
+    run, the rest is never read).  ``needed`` is True when the program is
+    expected to loop forever without the terminator -- such inputs only cost
+    a timeout on the reference and are avoided.
+    """
+    lines, needed = tail_candidates(spec, samples)
+    if any(t.strong and t.value.strip() for t in spec.terminators):
+        return lines[:1], needed
+    return lines[:4], False
+
+
 def stdin_plan(spec: InputSpec, repeats: int) -> list[int]:
     """Order of ACCEPT layouts for the stdin lines: ACCEPTs outside loops once,
     each run of consecutive in-loop ACCEPTs ``repeats`` times."""

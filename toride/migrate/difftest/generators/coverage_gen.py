@@ -48,6 +48,7 @@ class CoverageGuidedGenerator:
         self._gain: list[int] = []
         self._values_cache: dict[int, list[bytes]] = {}
         self._tails, _ = base.tail_candidates(spec, self.samples)
+        self._tail, self._tail_needed = base.default_tail(spec, self.samples)
         self._line_layouts: list[RecordLayout] = [a.layout for a in spec.accepts]
 
     # -- the search loop ------------------------------------------------------
@@ -79,7 +80,8 @@ class CoverageGuidedGenerator:
 
         # 1. seeds: samples, the empty input, a few boundary and random cases
         seeds: list[tuple[bytes, dict[str, bytes]]] = [(s.stdin, dict(s.files)) for s in self.samples]
-        seeds.append((b"", {}))
+        if not self._tail_needed:
+            seeds.append((b"", {}))
         k = max(4, min(40, int(self.budget * self.seed_fraction)))
         sub = self.rnd.randrange(1 << 30)
         for c in boundary_gen.generate(self.spec, k, seed=sub, samples=self.samples):
@@ -254,7 +256,13 @@ class CoverageGuidedGenerator:
         if rnd.choice(targets) == "stdin":
             layouts = self._line_layouts or [RecordLayout("?", 80, [])]
             layouts = [l for l in layouts if l.fields]
-            return self._mutate_lines(stdin, layouts, protect_tail=True), files
+            out = self._mutate_lines(stdin, layouts, protect_tail=True)
+            if self._tail_needed and self._tail:
+                # an input without its end marker only makes the reference time out
+                body = out if out.endswith(b"\n") or not out else out + b"\n"
+                if not any(body.endswith(t + b"\n") for t in self._tails):
+                    out = body + self._tail[0] + b"\n"
+            return out, files
         fs = rnd.choice(spec.files)
         r = rnd.random()
         if fs.file_name not in files or r < 0.03:
