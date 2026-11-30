@@ -56,7 +56,7 @@
            05  ED-GROSS         PIC ZZ,ZZ9.99.
            05  ED-TAX           PIC ZZ,ZZ9.99.
            05  ED-PENSION       PIC Z,ZZ9.99.
-           05  ED-NET           PIC --,--9.99.
+           05  ED-NET           PIC ---,--9.99.
            05  ED-TOT-GROSS     PIC $$$$,$$9.99.
            05  ED-TOT-NET       PIC Z,ZZZ,ZZ9.99-.
        PROCEDURE DIVISION.

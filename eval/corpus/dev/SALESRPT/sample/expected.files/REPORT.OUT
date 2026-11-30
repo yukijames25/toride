@@ -1,0 +1,16 @@
+RG  REP          AMOUNT  COMMISSION  TYPE
+E1  SATO        999.99       20.00  SALE
+E1  SATO      1,000.00       35.00  SALE
+E1  ABE       9,999.99      350.00  SALE
+E1  ABE      10,000.00      500.00  SALE
+REGION E1    $21,999.98      4 ITEMS
+N2  MORI        250.50        5.01  SALE
+N2  MORI        300.00-       0.00  RETURN
+N2  UEDA         45.50-       0.00  SALE
+REGION N2        $95.00CR    3 ITEMS
+S3  KUDO        120.00        2.40  SALE
+S3  KUDO        880.75-       0.00  RETURN
+REGION S3       $760.75CR    2 ITEMS
+W4  ISHII   123,456.78    6,172.84  SALE
+REGION W4   $123,456.78      1 ITEMS
+GRAND TOTAL **144,601.01     +144,601.01      7,085.25
