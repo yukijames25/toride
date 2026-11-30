@@ -73,7 +73,7 @@ def arith_program(seed, nstmt=28):
     data = ["01 IN-A PIC S9(6)V9(4) SIGN LEADING SEPARATE.",
             "01 IN-B PIC S9(6)V9(4) SIGN LEADING SEPARATE.",
             "01 IN-C PIC S9(6)V9(4) SIGN LEADING SEPARATE.",
-            "01 WS-CNT PIC 9(4).", "01 GOP."]
+            "01 WS-CNT PIC 9(4).", "01 KX PIC S9.", "01 GOP."]
     nops = 7
     for i in range(nops):
         pic, usage = rng.choice(NUM_PICS)
@@ -88,6 +88,7 @@ def arith_program(seed, nstmt=28):
     proc = ["ACCEPT WS-CNT", "PERFORM WS-CNT TIMES", "ACCEPT IN-A ACCEPT IN-B ACCEPT IN-C"]
     for i in range(nops):
         proc.append("MOVE %s TO O%d" % (rng.choice(["IN-A", "IN-B", "IN-C"]), i))
+    proc.append("MOVE IN-B TO KX")
     proc.append('DISPLAY "O[" GOP "]"')
 
     def opnd():
@@ -103,7 +104,7 @@ def arith_program(seed, nstmt=28):
             return opnd()
         r = rng.random()
         if r < 0.08:
-            return "(%s ** %s)" % (expr(depth - 1), rng.choice(["2", "3", "0", "-1", "-2", "1"]))
+            return "(%s ** %s)" % (expr(depth - 1), rng.choice(["2", "3", "0", "KX", "KX", "1"]))
         if r < 0.12:
             return "(- %s)" % expr(depth - 1)
         op = rng.choice(["+", "-", "*", "/", "*", "+"])
@@ -157,3 +158,181 @@ def arith_stdin(seed, n):
     for _ in range(n * 3):
         lines.append(rand_value(rng))
     return ("\n".join(lines) + "\n").encode("ascii")
+
+
+# ---------------------------------------------------------------- MOVE matrix
+
+MOVE_DATA = """
+01 L PIC X(12).
+01 LG REDEFINES L.
+  05 SG1 PIC 9(4).
+  05 SG2 PIC S9(4).
+  05 SG3 PIC S9(3) SIGN LEADING SEPARATE.
+01 SX3 PIC X(3).
+01 SD1 PIC 9(5).
+01 SD2 PIC S9(4)V99.
+01 SD3 PIC S9(3) SIGN LEADING SEPARATE.
+01 SC1 PIC S9(4) COMP.
+01 SC2 PIC 9(6)V99 COMP.
+01 SP1 PIC S9(5)V99 COMP-3.
+01 SP2 PIC 9(3) COMP-3.
+01 SE1 PIC -(4)9.99.
+01 SE2 PIC ZZ,ZZ9.
+01 SE3 PIC $$$9.99CR.
+01 SZ1 PIC XXBXX.
+01 SGRP.
+  05 SGX PIC X(3).
+  05 SGN PIC S9(2).
+01 GD.
+  05 DX5 PIC X(5).
+  05 DX15 PIC X(15).
+  05 DJ PIC X(6) JUSTIFIED RIGHT.
+  05 DA PIC A(4).
+  05 DD1 PIC 9(3).
+  05 DD2 PIC S9(6)V9(3).
+  05 DD3 PIC S9(2)V9 SIGN TRAILING SEPARATE.
+  05 DD4 PIC S9(5) SIGN LEADING.
+  05 DC1 PIC S9(3) COMP.
+  05 DC2 PIC 9(8) COMP.
+  05 DC3 PIC S9(4)V99 COMP.
+  05 DP1 PIC S9(3)V9 COMP-3.
+  05 DP2 PIC 9(6) COMP-3.
+  05 DE1 PIC ZZZ,ZZ9.99-.
+  05 DE2 PIC $$$9.9.
+  05 DE3 PIC +9(3).
+  05 DE4 PIC 99/99.
+  05 DE5 PIC ZZ9 BLANK WHEN ZERO.
+  05 DZ1 PIC XXBXX/X.
+  05 DG.
+    10 DGX PIC XX.
+    10 DGN PIC 99.
+"""
+_ALNUM_D = ["DX5", "DX15", "DJ", "DZ1"]
+_NUM_D = ["DD1", "DD2", "DD3", "DD4", "DC1", "DC2", "DC3", "DP1", "DP2"]
+_EDIT_D = ["DE1", "DE2", "DE3", "DE4", "DE5"]
+_ALL_D = _ALNUM_D + ["DA"] + _NUM_D + _EDIT_D + ["DG"]
+# source -> destinations cobc accepts (and the back end supports)
+MOVE_SOURCES = [
+    ("L", _ALL_D), ("SX3", _ALL_D), ("SGRP", _ALL_D),
+    ("SD1", _ALNUM_D + _NUM_D + _EDIT_D + ["DG"]),
+    ("SD2", _NUM_D + _EDIT_D + ["DG"]),
+    ("SD3", _ALNUM_D + _NUM_D + _EDIT_D + ["DG"]),
+    ("SC1", _ALNUM_D + _NUM_D + _EDIT_D + ["DG"]),
+    ("SC2", _NUM_D + _EDIT_D + ["DG"]),
+    ("SP1", _NUM_D + _EDIT_D + ["DG"]),
+    ("SP2", _ALNUM_D + _NUM_D + _EDIT_D + ["DG"]),
+    ("SE1", _ALNUM_D + _NUM_D + _EDIT_D + ["DG"]),
+    ("SE2", _ALNUM_D + _NUM_D + _EDIT_D + ["DG"]),
+    ("SE3", _ALNUM_D + _NUM_D + _EDIT_D + ["DG"]),
+    ("SZ1", _ALNUM_D + ["DA", "DG"]),
+    ("SG1", _ALNUM_D + _NUM_D + _EDIT_D + ["DG"]),
+    ("SG2", _ALNUM_D + _NUM_D + _EDIT_D + ["DG"]),
+    ("SG3", _ALNUM_D + _NUM_D + _EDIT_D + ["DG"]),
+    ("L(2:4)", _ALL_D), ("SD1(2:3)", _ALL_D),
+    ('"AB"', _ALNUM_D + ["DA", "DG"]), ('"12345678"', _ALL_D), ('"-12.345"', _ALNUM_D + ["DG"]), ("123", _ALNUM_D + _NUM_D + _EDIT_D + ["DG"]),
+    ("-4.56", _NUM_D + _EDIT_D), ("0", _ALNUM_D + _NUM_D + _EDIT_D + ["DG"]),
+    ("1234567.891", _NUM_D + _EDIT_D),
+    ("ZERO", _ALNUM_D + _NUM_D + _EDIT_D + ["DG"]), ("SPACE", _ALNUM_D + ["DA", "DG"]),
+    ("HIGH-VALUE", _ALNUM_D + ["DA", "DG", "DD1", "DD2", "DD4"]),
+    ("LOW-VALUE", _ALNUM_D + ["DA", "DG", "DD1", "DD2", "DD4"]),
+    ("QUOTE", _ALNUM_D + ["DA", "DG", "DD1"]),
+    ('ALL "AB"', _ALNUM_D + ["DA", "DG"]),
+    ('ALL "7"', _ALNUM_D + ["DG", "DD1", "DD2", "DD3", "DE1", "DE3"]),
+]
+
+
+def move_program():
+    proc = ["PERFORM 500 TIMES", "ACCEPT L", 'IF L = "END" STOP RUN END-IF',
+            "MOVE L TO SX3 SGRP SD1 SD2 SD3 SC1 SC2 SP1 SP2 SZ1",
+            "MOVE SD2 TO SE1 SE3 MOVE SD1 TO SE2"]
+    for i, (src, dests) in enumerate(MOVE_SOURCES):
+        proc.append("MOVE ALL \"#\" TO GD")
+        proc.append("MOVE %s TO %s" % (src, " ".join(dests)))
+        proc.append('DISPLAY "%d[" GD "]"' % i)
+        if not src[0].isdigit() and src[0] not in '"-' and " " not in src and "(" not in src and \
+                src not in ("ZERO", "SPACE", "HIGH-VALUE", "LOW-VALUE", "QUOTE"):
+            proc.append('DISPLAY "%d<" %s ">"' % (i, src))
+    proc += ["DISPLAY DD1 \"|\" DD2 \"|\" DD3 \"|\" DD4 \"|\" DC1 \"|\" DC2 \"|\" DC3 \"|\" DP1 \"|\" DP2",
+             "INITIALIZE GD", 'DISPLAY "I[" GD "]"',
+             "END-PERFORM", "STOP RUN."]
+    return program(MOVE_DATA, "\n".join(proc))
+
+
+_MOVE_LINES = ["123", "12345", "-12.5", "+7", "  42  ", "ABC", "12AB", "A1B2", "0", "000000000000",
+               "999999999999", "1,234.56", "1.2.3", "-", "+", ".5", "5.", " -0.004", "12 34", "1234p",
+               "123u", "\x00\x00\x00\x00", "12345678.123", "-99999.999", "00012", "7", "  ", "",
+               "12}4567A", "{}pqrstuvwxy", "+123-456", "9999y999", "1 2 3 4 5 6", "-1", "0.005", "999.995"]
+
+
+def move_stdin(seed, n):
+    rng = random.Random(seed)
+    lines = list(_MOVE_LINES)
+    pool = "0123456789" * 3 + " .-+,ABCpqy}" + "\x00\xff\x81"
+    for _ in range(n):
+        k = rng.randrange(0, 13)
+        if rng.random() < 0.5:
+            s = "".join(rng.choice("0123456789") for _ in range(k))
+            if rng.random() < 0.4 and s:
+                i = rng.randrange(len(s) + 1)
+                s = s[:i] + "." + s[i:]
+            if rng.random() < 0.4:
+                s = rng.choice("+-") + s
+            if rng.random() < 0.3:
+                s = " " * rng.randrange(3) + s
+        else:
+            s = "".join(rng.choice(pool) for _ in range(k))
+        if s[:3] == "END":
+            s = "X" + s
+        lines.append(s[:12])
+    return ("\n".join(lines) + "\nEND\n").encode("latin-1")
+
+
+# ---------------------------------------------------------------- edited pictures
+
+EDIT_PICS = [
+    "ZZZ,ZZ9.99", "Z(7).ZZ", "ZZZZ", "9(5).99", "999", "-(6)9.99", "+(6)9.99", "-9(5).9", "+9(5)",
+    "9(5)-", "9(5)+", "ZZ,ZZ9.99-", "ZZ,ZZ9.99+", "ZZ,ZZ9.99CR", "ZZ,ZZ9.99DB", "$$$,$$9.99", "$ZZ,ZZ9.99",
+    "$**,**9.99", "**,***.**", "***,**9.99-", "$$$,$$9.99CR", "$(6).99", "-,---,--9", "+,+++.++", "--.--",
+    "Z,ZZZ.ZZ", "99/99/99", "9B9B9", "ZZBZZ9", "Z0Z09", "999.999", "9(3)V99", "ZZ9V9", "+Z,ZZ9", "-ZZ9.9",
+    "$--,--9.99", "$B$$9", "-B--9", "ZZZ.99", "Z(4).9(3)", "9", "Z", "-", "+9", "$9", "*9.9", "9.9", ".99",
+    "-(3).99", "$$.99", "$(3)", "+(3)", "*(3)", "**.**", "ZZ.ZZ",
+    "99B99", "9(4)0", "Z/Z", "-9,999", "+Z(3),Z(3).99", "$Z(3),Z(3).99-", "9,999,999.9999",
+]
+EDIT_PICS_BWZ = ["ZZ9", "9(3).99", "-(3)9", "$$9.99", "**9", "+9(3)"]
+
+
+def edit_program():
+    data = ["01 IN-A PIC S9(7)V9(4) SIGN LEADING SEPARATE.", "01 S1 PIC S9(7)V9(3).", "01 S2 PIC 9(5)V99.",
+            "01 S3 PIC S9(4) COMP.", "01 S4 PIC S9(3)V9(4) COMP-3.", "01 S5 PIC S9(9).", "01 S6 PIC SV9(3).",
+            "01 R1 PIC S9(7)V9(4).", "01 R2 PIC 9(4)V9.", "01 R3 PIC S9(5)V99 COMP-3.", "01 WS-CNT PIC 9(4).", "01 GE."]
+    n = 0
+    for p in EDIT_PICS:
+        data.append("  05 E%d PIC %s." % (n, p))
+        n += 1
+    for p in EDIT_PICS_BWZ:
+        data.append("  05 E%d PIC %s BLANK WHEN ZERO." % (n, p))
+        n += 1
+    proc = ["ACCEPT WS-CNT", "PERFORM WS-CNT TIMES", "ACCEPT IN-A", "MOVE IN-A TO S1 S2 S3 S4 S5 S6"]
+    for src in ["S1", "S2", "S3", "S4", "S5", "S6"]:
+        proc.append("MOVE %s TO %s" % (src, " ".join("E%d" % i for i in range(n))))
+        proc.append('DISPLAY "%s[" GE "]"' % src)
+    for i in range(n):
+        proc.append("MOVE S1 TO E%d MOVE E%d TO R1 R2 R3" % (i, i))
+        proc.append('DISPLAY "%d " R1 " " R2 " " R3' % i)
+    proc.append("MOVE E0 TO E5 E12 E15 E26 E30")
+    proc.append('DISPLAY "X[" GE "]"')
+    proc += ["END-PERFORM", "STOP RUN."]
+    return program("\n".join(data), "\n".join(proc))
+
+
+def edit_stdin(seed, n):
+    rng = random.Random(seed)
+    vals = ["+0.0000", "-0.0000", "+1.0000", "-1.0000", "+0.0010", "-0.0010", "+0.0050", "-0.9990",
+            "+9999999.9999", "-9999999.9999", "+1234567.8910", "-1234567.8910", "+100.0000", "-100.0000",
+            "+10.0000", "+1000.0000", "-1000.0000", "+0.5000", "-0.0100", "+99.9900", "+12.3400", "-5.0000",
+            "+105.0000", "+0.0500", "+1000000.0000", "-10000.0000", "+100000.0000"]
+    for _ in range(n):
+        mag = rng.choice([1, 10, 100, 1000, 10000, 100000, 1000000, 9999999])
+        v = rng.uniform(-mag, mag)
+        vals.append(("-" if v < 0 else "+") + "%.4f" % abs(round(v, rng.choice([0, 1, 2, 3, 4]))))
+    return (("%04d\n" % len(vals)) + "\n".join(vals) + "\n").encode("ascii")

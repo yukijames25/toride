@@ -75,6 +75,7 @@ class _Gen(object):
         self.names = {}
         self.files = {f.name: f for f in program.files}
         self.cur_section_last = None
+        self.has_pow = False
         self._name_items()
         self._collect_paragraphs()
 
@@ -281,11 +282,37 @@ class _Gen(object):
             if node.op == "**":
                 if not self.is_int(node.right):
                     self.unsupported("exponentiation with a non-integer exponent")
+                if self._const_negative(node.right):
+                    # cob_decimal_pow overwrites its exponent operand; for a negative
+                    # literal that is cobc's shared literal constant, so every later use
+                    # of that literal in the program computes with a corrupted value
+                    self.unsupported("exponentiation with a negative literal exponent "
+                                     "(cobc 3.1.2 corrupts its literal pool; not reproducible)")
+                self.has_pow = True
                 return "(%s ** %s)" % (self.num(node.left), self.num(node.right))
             return "(%s %s %s)" % (self.num(node.left), node.op, self.num(node.right))
         if isinstance(node, ir.FuncCall):
             return self.num_func(node)
         self.unsupported("%s in arithmetic expression" % node.kind, getattr(node, "line", 0))
+
+    def _const_negative(self, node):
+        """True if the expression is built from literals only and is negative."""
+        for n in [node] + list(ir.walk(node)):
+            if isinstance(n, (ir.Ref, ir.IndexRef, ir.FuncCall)):
+                return False
+        try:
+            return eval(self._const_py(node)) < 0
+        except Exception:
+            return True
+
+    def _const_py(self, node):
+        if isinstance(node, ir.NumLit):
+            return "(%d)" % int(node.value)
+        if isinstance(node, ir.UnaryOp):
+            return "(-%s)" % self._const_py(node.operand)
+        if isinstance(node, ir.BinOp) and node.op in "+-*":
+            return "(%s %s %s)" % (self._const_py(node.left), node.op, self._const_py(node.right))
+        raise ValueError(node.kind)
 
     def num_func(self, f):
         n = f.name
@@ -460,10 +487,13 @@ class _Gen(object):
             return self.ref(t)
         self.unsupported("arithmetic target %s is not numeric" % it.name, line)
 
-    def _stores(self, s, ind, targets, value_of):
+    def _stores(self, s, ind, targets, value_of, pre=None):
         """Emit the stores of an arithmetic statement + SIZE ERROR handling."""
         keep = s.on_size_error is not None or s.not_on_size_error is not None
         first = True
+        if pre is not None:
+            self.w(ind, "_se = %s" % pre)
+            first = False
         for t in targets:
             giving = getattr(s, "giving", True) or isinstance(s, ir.Compute)
             f = self.target_field(t.ref, s.line, giving)
@@ -553,8 +583,17 @@ class _Gen(object):
             self._stores(s, ind, s.targets, lambda f: "%s.dec() / %s" % (f, d))
 
     def s_Compute(self, s, ind):
-        self.w(ind, "_v = %s" % self.num(s.expr))
-        self._stores(s, ind, s.targets, lambda f: "_v")
+        self.has_pow = False
+        v = self.num(s.expr)
+        keep = s.on_size_error is not None or s.not_on_size_error is not None
+        if self.has_pow and keep:
+            # 0 ** 0 yields 1 *and* raises the size error condition
+            self.w(ind, "rt.EXC[0] = False")
+            self.w(ind, "_v = %s" % v)
+            self._stores(s, ind, s.targets, lambda f: "_v", pre="rt.EXC[0]")
+        else:
+            self.w(ind, "_v = %s" % v)
+            self._stores(s, ind, s.targets, lambda f: "_v")
 
     # ---- MOVE family
     def _check_move(self, src, t, line):
@@ -571,6 +610,10 @@ class _Gen(object):
                     and cat in ("alphanumeric", "alphabetic", "alphanumeric-edited")):
                 self.unsupported("MOVE of a non-integer numeric item to an alphanumeric item "
                                  "(rejected by cobc)", line)
+        if (isinstance(src, ir.StrLit) and cat in ("numeric", "numeric-edited")
+                and not (src.value.isdigit() and src.value.isascii())):
+            # cobc compiles this MOVE at compile time with rules of its own
+            self.unsupported("MOVE of a non-digit alphanumeric literal to a numeric item", line)
         if isinstance(src, ir.NumLit) and src.scale > 0 and cat in (
                 "alphanumeric", "alphabetic", "alphanumeric-edited", "group"):
             self.unsupported("MOVE of a non-integer literal to an alphanumeric item", line)

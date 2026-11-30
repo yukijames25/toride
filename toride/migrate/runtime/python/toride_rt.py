@@ -113,6 +113,8 @@ class Dec(object):
         if self.s is None or o.s is None:
             return NAN
         if o.v == 0:
+            if self.v == 0:
+                EXC[0] = True    # 0 ** 0: result 1 and the size error condition
             return Dec(1, 0)
         if self.v == 0:
             return Dec(0, 0)
@@ -144,6 +146,9 @@ class Dec(object):
         return (self.v > 0) - (self.v < 0)
 
 
+# transient flag of the statement being executed (reset by the generated code
+# right before use; never carries information between statements or runs)
+EXC = [False]
 NAN = Dec(0, None)
 D0 = Dec(0, 0)
 D1 = Dec(1, 0)
@@ -379,9 +384,16 @@ def _disp(f):
     if not f.signed:
         return 1, bytes(buf[o:o + n])
     if f.ss:
+        # the sign byte is rewritten on every read: anything but '-' becomes '+'
         if f.sl:
-            return (-1 if buf[o] == 0x2D else 1), bytes(buf[o + 1:o + n])
-        return (-1 if buf[o + n - 1] == 0x2D else 1), bytes(buf[o:o + n - 1])
+            if buf[o] == 0x2D:
+                return -1, bytes(buf[o + 1:o + n])
+            buf[o] = 0x2B
+            return 1, bytes(buf[o + 1:o + n])
+        if buf[o + n - 1] == 0x2D:
+            return -1, bytes(buf[o:o + n - 1])
+        buf[o + n - 1] = 0x2B
+        return 1, bytes(buf[o:o + n - 1])
     if n == 0:
         return 1, b""
     p = o if f.sl else o + n - 1
@@ -599,21 +611,28 @@ def _store_digits(f, sign, data, scale):
         f.buf[o:o + n] = _aligned(data, scale, n, f.scale)
         _put_sign(f, sign)
         return
+    if u == "B":
+        # cob_move_display_to_binary: unsigned 64-bit arithmetic on (byte - '0')
+        size1 = len(data)
+        size = size1 - scale + f.scale
+        val = 0
+        for i in range(size):
+            val = val * 10 + (data[i] - 48 if i < size1 else 0)
+        val = (val & 0xFFFFFFFFFFFFFFFF) % f.lim
+        if sign < 0 and f.signed:
+            val = -val
+        try:
+            f.buf[f.off:f.off + f.len] = val.to_bytes(f.len, "big", signed=f.signed)
+        except OverflowError:
+            f.buf[f.off:f.off + f.len] = (val & ((1 << (8 * f.len)) - 1)).to_bytes(f.len, "big")
+        return
     out = _aligned(data, scale, f.digits, f.scale)
     if out.isdigit():
         a = int(out)
     else:
         a = 0
-        if u == "P":
-            for b in out:
-                a = a * 10 + (b & 0x0F) % 10
-        else:
-            for b in out:
-                a = a * 10 + (b - 48)
-            if a < 0:
-                sign = -sign
-                a = -a
-            a %= f.lim
+        for b in out:
+            a = a * 10 + (b & 0x0F) % 10
     _encode_num(f, sign, a)
 
 
@@ -861,6 +880,11 @@ def _edit(f, sign, digs, scale):
                     out[k] = 0x30
                 k -= 1
         if sign_symbol or curr_symbol:
+            # a floating symbol goes to the rightmost space (as libcob scans for
+            # it), a single (fixed) symbol stays where the picture has it
+            k = end - 1
+            while k > 0 and out[k] != 0x20:
+                k -= 1
             if sign_symbol:
                 if neg and not is_zero:
                     sc = 0x2D
@@ -872,15 +896,15 @@ def _edit(f, sign, digs, scale):
                 if sign_first:
                     # fixed sign followed by floating currency: cobc 3.1.2
                     # prints the picture's sign character whatever the value
-                    out[curr_pos if ncurr <= 1 else float_pos] = 0x24
-                    out[sign_pos if nsign <= 1 else float_pos] = sign_symbol
+                    out[curr_pos if ncurr <= 1 else k] = 0x24
+                    out[sign_pos] = sign_symbol
                 else:
                     out[curr_pos] = 0x24
-                    out[float_pos if nsign > 1 else sign_pos] = sc
+                    out[k if nsign > 1 else sign_pos] = sc
             elif sign_symbol:
-                out[float_pos if nsign > 1 else sign_pos] = sc
+                out[k if nsign > 1 else sign_pos] = sc
             else:
-                out[float_pos if ncurr > 1 else curr_pos] = 0x24
+                out[k if ncurr > 1 else curr_pos] = 0x24
         cnt = 0
         for k in range(end):
             if out[k] == 0x42:
@@ -944,19 +968,15 @@ def move(src, dst):
     c1 = src.cat
     c2 = dst.cat
     if c1 == "G" or c2 == "G":
-        data = src.buf[src.off:src.off + src.len]
-        k = len(data)
-        if k >= n2:
-            dst.buf[dst.off:dst.off + n2] = data[:n2]
-        else:
-            dst.buf[dst.off:dst.off + n2] = bytes(data) + b" " * (n2 - k)
+        # group move: bytes as they are (only JUSTIFIED of the receiver is honoured)
+        _put_alnum(dst, bytes(src.buf[src.off:src.off + src.len]))
         return
     if src.len == 0:
         src = alnum(b" ")
         c1 = "X"
     if c1 == "N":
         if c2 == "N":
-            if src.usage == "B" and dst.usage != "D":
+            if dst.usage != "D" and (src.usage == "B" or (src.usage == "P" and dst.usage == "P")):
                 store(dst, get_dec(src))
                 return
             sign, d = _num_as_display(src)
@@ -978,11 +998,11 @@ def move(src, dst):
             if dst.usage == "D":
                 _move_edited_to_display(src, dst)
             else:
-                t = _tmp_display(38, dst.scale if dst.scale > 0 else 0)
+                t = _tmp_display(36, 18)
                 _move_edited_to_display(src, t)
                 move(t, dst)
         elif c2 == "E":
-            t = _tmp_display(38, dst.scale if dst.scale > 0 else 0)
+            t = _tmp_display(36, 18)
             _move_edited_to_display(src, t)
             move(t, dst)
         elif c2 == "Z":
@@ -995,11 +1015,11 @@ def move(src, dst):
             if dst.usage == "D":
                 _move_alnum_to_display(data, dst)
             else:
-                t = _tmp_display(38, dst.scale if dst.scale > 0 else 0)
+                t = _tmp_display(36, 18)
                 _move_alnum_to_display(data, t)
                 move(t, dst)
         elif c2 == "E":
-            t = _tmp_display(38, dst.scale if dst.scale > 0 else 0)
+            t = _tmp_display(36, 18)
             _move_alnum_to_display(data, t)
             move(t, dst)
         elif c2 == "Z":
@@ -1023,7 +1043,7 @@ def _move_fig(fig, dst):
             dst.buf[dst.off:dst.off + n] = b"0" * n
         return
     if name == "ALL":
-        if c2 in "GXA":
+        if c2 in "GXAZ":
             dst.buf[dst.off:dst.off + n] = fig.fill(n)
         else:
             k = dst.digits if (c2 == "N") else n
