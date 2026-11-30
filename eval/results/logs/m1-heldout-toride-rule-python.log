@@ -10,3 +10,7 @@
 [21:02:06] CHKDIGIT: built boundary-1000-20261201: 1000 cases, 1000 comparable (9.9s)
 [21:02:06] INSPREM: built boundary-1000-20261201: 1000 cases, 1000 comparable (10.0s)
 [21:02:06] COMMCALC: built boundary-1000-20261201: 1000 cases, 1000 comparable (10.1s)
+[21:02:16] LOYALTY: built coverage-1000-20261201: 1000 cases, 1000 comparable (10.6s)
+[21:02:17] INSPREM: built coverage-1000-20261201: 1000 cases, 1000 comparable (10.9s)
+[21:02:17] COMMCALC: built coverage-1000-20261201: 1000 cases, 1000 comparable (11.1s)
+[21:02:17] CHKDIGIT: built coverage-1000-20261201: 1000 cases, 1000 comparable (11.5s)
