@@ -1,0 +1,13 @@
+[21:09:07] LOYALTY: verified (V 3004/3004 equal, H 997/997; 8.138s)
+[21:09:07] CHKDIGIT: verified (V 3004/3004 equal, H 984/984; 8.349s)
+[21:09:07] INSPREM: verified (V 3004/3004 equal, H 994/994; 8.974s)
+[21:09:08] COMMCALC: verified (V 3004/3004 equal, H 1000/1000; 9.79s)
+[21:09:16] REFORMAT: verified (V 3004/3004 equal, H 1000/1000; 9.379s)
+[21:09:16] PENSION: verified (V 3004/3004 equal, H 991/991; 9.796s)
+[21:09:17] SHIPFEE: verified (V 3004/3004 equal, H 992/992; 8.336s)
+[21:09:17] SALESAGG: verified (V 3004/3004 equal, H 1000/1000; 9.37s)
+[21:09:25] TIMECARD: verified (V 3004/3004 equal, H 987/987; 7.911s)
+[21:09:25] TAXWHLD: verified (V 3004/3004 equal, H 1000/1000; 8.841s)
+[21:09:26] STOCKVAL: verified (V 3004/3004 equal, H 1000/1000; 9.289s)
+[21:09:26] UTILBILL: verified (V 3004/3004 equal, H 993/993; 8.893s)
+heldout baseline python: verified 12/12 {'verified': 12, 'different': 0, 'build-failed': 0, 'unsupported': 0, 'not-compared': 0}  -> eval/results/m1-heldout-baseline-python.json

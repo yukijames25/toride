@@ -1,0 +1,56 @@
+UTILITY BILLING RUN
+CUST 300001 CLASS R USAGE       120 KWH
+  STEP 1     120 KWH AT 19.88 =      2,385.60
+  BASE CHARGE                 858.00
+  ENERGY CHARGE             2,385.60
+  FUEL ADJUSTMENT           -164.40
+  SENIOR DISCOUNT             107.77
+  CONSUMPTION TAX            297
+  AMOUNT DUE              $3,268
+CUST 300002 CLASS R USAGE       121 KWH
+  STEP 1     120 KWH AT 19.88 =      2,385.60
+  STEP 2       1 KWH AT 26.48 =         26.48
+  BASE CHARGE                 858.00
+  ENERGY CHARGE             2,412.08
+  FUEL ADJUSTMENT           -165.77
+  SENIOR DISCOUNT             108.65
+  CONSUMPTION TAX            299
+  AMOUNT DUE              $3,295
+CUST 300003 CLASS R USAGE       300 KWH
+  STEP 1     120 KWH AT 19.88 =      2,385.60
+  STEP 2     180 KWH AT 26.48 =      4,766.40
+  BASE CHARGE                 858.00
+  ENERGY CHARGE             7,152.00
+  FUEL ADJUSTMENT           -411.00
+  CONSUMPTION TAX            759
+  AMOUNT DUE              $8,358
+CUST 300004 CLASS R USAGE       301 KWH
+  STEP 1     120 KWH AT 19.88 =      2,385.60
+  STEP 2     180 KWH AT 26.48 =      4,766.40
+  STEP 3       1 KWH AT 30.57 =         30.57
+  BASE CHARGE                 858.00
+  ENERGY CHARGE             7,182.57
+  FUEL ADJUSTMENT           -412.37
+  CONSUMPTION TAX            762
+  AMOUNT DUE              $8,390
+CUST 300005 CLASS R USAGE         0 KWH
+  BASE CHARGE                 858.00
+  ENERGY CHARGE                 0.00
+  FUEL ADJUSTMENT              0.00
+  CONSUMPTION TAX             85
+  AMOUNT DUE              $1,200 (MINIMUM)
+CUST 300006 CLASS R USAGE        23 KWH
+  STEP 1      23 KWH AT 19.88 =        457.24
+  BASE CHARGE                 858.00
+  ENERGY CHARGE               457.24
+  FUEL ADJUSTMENT            -31.51
+  SENIOR DISCOUNT              44.93
+  CONSUMPTION TAX            123
+  AMOUNT DUE              $1,362
+CUST 300007 ERROR: READING NOT NUMERIC
+CUST 300008 ERROR: BAD DISCOUNT FLAG
+----------------------------------------
+BILLS PRODUCED      6
+LINES IN ERROR      2
+TOTAL USAGE KWH        865
+TOTAL BILLED         $25,873

@@ -1,0 +1,13 @@
+[21:21:52] BANKBAT: verified (V 3005/3005 equal, H 999/999; 7.865s)
+[21:21:52] DATECHK: verified (V 3003/3003 equal, H 992/992; 8.23s)
+[21:21:53] CURRCONV: verified (V 3003/3003 equal, H 990/990; 8.868s)
+[21:21:53] ADDRFMT: verified (V 3004/3004 equal, H 1000/1000; 9.285s)
+[21:22:00] GRADES: verified (V 3004/3004 equal, H 986/986; 7.883s)
+[21:22:00] INTEREST: verified (V 3003/3003 equal, H 986/986; 8.103s)
+[21:22:01] INVOICE: verified (V 3006/3006 equal, H 997/997; 8.361s)
+[21:22:03] INVUPD: verified (V 3004/3004 equal, H 1000/1000; 9.184s)
+[21:22:08] LOANAMT: different (V 1811/3005 equal, H 975/988; 8.677s)
+[21:22:09] PAYROLL: verified (V 3004/3004 equal, H 991/991; 8.244s)
+[21:22:10] PRICETBL: different (V 2169/3003 equal, H 982/992; 8.416s)
+[21:22:12] SALESRPT: different (V 2169/3005 equal, H 923/1000; 9.457s)
+dev baseline python: verified 9/12 {'verified': 9, 'different': 3, 'build-failed': 0, 'unsupported': 0, 'not-compared': 0}  -> eval/results/m1-dev-baseline-python.json

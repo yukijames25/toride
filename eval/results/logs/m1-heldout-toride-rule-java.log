@@ -1,0 +1,13 @@
+[21:08:02] LOYALTY: verified (V 3004/3004 equal, H 997/997; 24.918s)
+[21:08:02] INSPREM: verified (V 3004/3004 equal, H 994/994; 25.501s)
+[21:08:04] COMMCALC: verified (V 3004/3004 equal, H 1000/1000; 26.71s)
+[21:08:05] CHKDIGIT: verified (V 3004/3004 equal, H 984/984; 28.152s)
+[21:08:30] SHIPFEE: verified (V 3004/3004 equal, H 992/992; 24.568s)
+[21:08:30] SALESAGG: verified (V 3004/3004 equal, H 1000/1000; 26.324s)
+[21:08:33] REFORMAT: verified (V 3004/3004 equal, H 1000/1000; 30.215s)
+[21:08:35] PENSION: verified (V 3004/3004 equal, H 991/991; 33.292s)
+[21:08:57] STOCKVAL: verified (V 3004/3004 equal, H 1000/1000; 27.038s)
+[21:08:57] TAXWHLD: verified (V 3004/3004 equal, H 1000/1000; 26.71s)
+[21:08:57] TIMECARD: verified (V 3004/3004 equal, H 987/987; 24.774s)
+[21:08:58] UTILBILL: verified (V 3004/3004 equal, H 993/993; 23.151s)
+heldout toride-rule java: verified 12/12 {'verified': 12, 'different': 0, 'build-failed': 0, 'unsupported': 0, 'not-compared': 0}  -> eval/results/m1-heldout-toride-rule-java.json

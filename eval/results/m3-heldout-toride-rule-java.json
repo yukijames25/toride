@@ -1,0 +1,1061 @@
+{
+ "kind": "metric3_sast",
+ "date": "2026-11-30T21:11:12+00:00",
+ "argv": [
+  "eval/scripts/metric3_sast.py",
+  "--set",
+  "heldout",
+  "--arm",
+  "toride-rule",
+  "--lang",
+  "java",
+  "--jobs",
+  "4",
+  "--out",
+  "eval/results/m3-heldout-toride-rule-java.json"
+ ],
+ "git": {
+  "commit": "0d660b612c833d08470f1ff7b74df25bfb8e90a5",
+  "tracked_files_modified": 1,
+  "describe": "freeze-v1-4-g0d660b6-dirty"
+ },
+ "tools": {
+  "python": "3.13.18",
+  "cobc": "cobc (GnuCOBOL) 3.1.2.0",
+  "gcov": "gcov (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "semgrep": "not found",
+  "bandit": "bandit 1.9.4",
+  "toride": "0.1.0"
+ },
+ "set": "heldout",
+ "arm": "toride-rule",
+ "lang": "java",
+ "workdir": "eval/.cache/work/heldout/toride-rule/java",
+ "protocol_conformant": true,
+ "deviations": [],
+ "wall_seconds": 11.616,
+ "summary": {
+  "programs": 12,
+  "scanned": 12,
+  "no_migration": 0,
+  "generated_introduced_findings": 0,
+  "generated_programs_with_introduced": 0,
+  "generated_introduced_cwes": [],
+  "generated_carried_over_findings": 0,
+  "generated_removed_findings": 0,
+  "generated_undecidable": 0,
+  "runtime_library_scanned_with": 12,
+  "runtime_library_introduced_findings_per_program_sum": 0,
+  "runtime_library_introduced_distinct_findings": 0,
+  "runtime_library_introduced_cwes": [],
+  "after_tool_statuses": {
+   "semgrep": {
+    "ran": 12
+   },
+   "toride-java": {
+    "ran": 12
+   }
+  },
+  "programs_with_a_tool_not_run": 0,
+  "min_severity": "low",
+  "scope_note": "0 introduced means: none within the known patterns of the scanners that ran; not a proof of absence. Programs without a migration are not counted as clean."
+ },
+ "programs": [
+  {
+   "program": "CHKDIGIT",
+   "candidate": {
+    "path": "eval/.cache/work/heldout/toride-rule/java/CHKDIGIT/Main.java",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.009
+   },
+   "before": {
+    "files": 1,
+    "findings": 0,
+    "categories": [],
+    "tools": [
+     {
+      "tool": "toride-cobol",
+      "status": "ran",
+      "reason": "",
+      "version": "builtin",
+      "language": "cobol",
+      "warnings": [],
+      "raw_findings": 0
+     }
+    ]
+   },
+   "status": "scanned",
+   "after_files": [
+    "Main.java",
+    "TorideRt.java"
+   ],
+   "after_tools": [
+    {
+     "tool": "semgrep",
+     "status": "ran",
+     "reason": "",
+     "version": "1.187.0",
+     "language": "java",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "toride-java",
+     "status": "ran",
+     "reason": "",
+     "version": "builtin",
+     "language": "java",
+     "warnings": [],
+     "raw_findings": 0
+    }
+   ],
+   "tools_not_run": [],
+   "generated": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: semgrep, toride-java。脆弱性がないことの証明ではありません）"
+   },
+   "runtime_library": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: semgrep, toride-java。脆弱性がないことの証明ではありません）"
+   },
+   "seconds": 4.803
+  },
+  {
+   "program": "COMMCALC",
+   "candidate": {
+    "path": "eval/.cache/work/heldout/toride-rule/java/COMMCALC/Main.java",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.007
+   },
+   "before": {
+    "files": 1,
+    "findings": 0,
+    "categories": [],
+    "tools": [
+     {
+      "tool": "toride-cobol",
+      "status": "ran",
+      "reason": "",
+      "version": "builtin",
+      "language": "cobol",
+      "warnings": [],
+      "raw_findings": 0
+     }
+    ]
+   },
+   "status": "scanned",
+   "after_files": [
+    "Main.java",
+    "TorideRt.java"
+   ],
+   "after_tools": [
+    {
+     "tool": "semgrep",
+     "status": "ran",
+     "reason": "",
+     "version": "1.187.0",
+     "language": "java",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "toride-java",
+     "status": "ran",
+     "reason": "",
+     "version": "builtin",
+     "language": "java",
+     "warnings": [],
+     "raw_findings": 0
+    }
+   ],
+   "tools_not_run": [],
+   "generated": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: semgrep, toride-java。脆弱性がないことの証明ではありません）"
+   },
+   "runtime_library": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: semgrep, toride-java。脆弱性がないことの証明ではありません）"
+   },
+   "seconds": 4.674
+  },
+  {
+   "program": "INSPREM",
+   "candidate": {
+    "path": "eval/.cache/work/heldout/toride-rule/java/INSPREM/Main.java",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.008
+   },
+   "before": {
+    "files": 1,
+    "findings": 2,
+    "categories": [],
+    "tools": [
+     {
+      "tool": "toride-cobol",
+      "status": "ran",
+      "reason": "",
+      "version": "builtin",
+      "language": "cobol",
+      "warnings": [],
+      "raw_findings": 2
+     }
+    ]
+   },
+   "status": "scanned",
+   "after_files": [
+    "Main.java",
+    "TorideRt.java"
+   ],
+   "after_tools": [
+    {
+     "tool": "semgrep",
+     "status": "ran",
+     "reason": "",
+     "version": "1.187.0",
+     "language": "java",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "toride-java",
+     "status": "ran",
+     "reason": "",
+     "version": "builtin",
+     "language": "java",
+     "warnings": [],
+     "raw_findings": 0
+    }
+   ],
+   "tools_not_run": [],
+   "generated": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: semgrep, toride-java。脆弱性がないことの証明ではありません）"
+   },
+   "runtime_library": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: semgrep, toride-java。脆弱性がないことの証明ではありません）"
+   },
+   "seconds": 4.823
+  },
+  {
+   "program": "LOYALTY",
+   "candidate": {
+    "path": "eval/.cache/work/heldout/toride-rule/java/LOYALTY/Main.java",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.009
+   },
+   "before": {
+    "files": 1,
+    "findings": 3,
+    "categories": [],
+    "tools": [
+     {
+      "tool": "toride-cobol",
+      "status": "ran",
+      "reason": "",
+      "version": "builtin",
+      "language": "cobol",
+      "warnings": [],
+      "raw_findings": 3
+     }
+    ]
+   },
+   "status": "scanned",
+   "after_files": [
+    "Main.java",
+    "TorideRt.java"
+   ],
+   "after_tools": [
+    {
+     "tool": "semgrep",
+     "status": "ran",
+     "reason": "",
+     "version": "1.187.0",
+     "language": "java",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "toride-java",
+     "status": "ran",
+     "reason": "",
+     "version": "builtin",
+     "language": "java",
+     "warnings": [],
+     "raw_findings": 0
+    }
+   ],
+   "tools_not_run": [],
+   "generated": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: semgrep, toride-java。脆弱性がないことの証明ではありません）"
+   },
+   "runtime_library": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: semgrep, toride-java。脆弱性がないことの証明ではありません）"
+   },
+   "seconds": 4.834
+  },
+  {
+   "program": "PENSION",
+   "candidate": {
+    "path": "eval/.cache/work/heldout/toride-rule/java/PENSION/Main.java",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.006
+   },
+   "before": {
+    "files": 1,
+    "findings": 2,
+    "categories": [],
+    "tools": [
+     {
+      "tool": "toride-cobol",
+      "status": "ran",
+      "reason": "",
+      "version": "builtin",
+      "language": "cobol",
+      "warnings": [],
+      "raw_findings": 2
+     }
+    ]
+   },
+   "status": "scanned",
+   "after_files": [
+    "Main.java",
+    "TorideRt.java"
+   ],
+   "after_tools": [
+    {
+     "tool": "semgrep",
+     "status": "ran",
+     "reason": "",
+     "version": "1.187.0",
+     "language": "java",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "toride-java",
+     "status": "ran",
+     "reason": "",
+     "version": "builtin",
+     "language": "java",
+     "warnings": [],
+     "raw_findings": 0
+    }
+   ],
+   "tools_not_run": [],
+   "generated": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: semgrep, toride-java。脆弱性がないことの証明ではありません）"
+   },
+   "runtime_library": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: semgrep, toride-java。脆弱性がないことの証明ではありません）"
+   },
+   "seconds": 3.354
+  },
+  {
+   "program": "REFORMAT",
+   "candidate": {
+    "path": "eval/.cache/work/heldout/toride-rule/java/REFORMAT/Main.java",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.007
+   },
+   "before": {
+    "files": 1,
+    "findings": 2,
+    "categories": [],
+    "tools": [
+     {
+      "tool": "toride-cobol",
+      "status": "ran",
+      "reason": "",
+      "version": "builtin",
+      "language": "cobol",
+      "warnings": [],
+      "raw_findings": 2
+     }
+    ]
+   },
+   "status": "scanned",
+   "after_files": [
+    "Main.java",
+    "TorideRt.java"
+   ],
+   "after_tools": [
+    {
+     "tool": "semgrep",
+     "status": "ran",
+     "reason": "",
+     "version": "1.187.0",
+     "language": "java",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "toride-java",
+     "status": "ran",
+     "reason": "",
+     "version": "builtin",
+     "language": "java",
+     "warnings": [],
+     "raw_findings": 0
+    }
+   ],
+   "tools_not_run": [],
+   "generated": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: semgrep, toride-java。脆弱性がないことの証明ではありません）"
+   },
+   "runtime_library": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: semgrep, toride-java。脆弱性がないことの証明ではありません）"
+   },
+   "seconds": 3.31
+  },
+  {
+   "program": "SALESAGG",
+   "candidate": {
+    "path": "eval/.cache/work/heldout/toride-rule/java/SALESAGG/Main.java",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.006
+   },
+   "before": {
+    "files": 1,
+    "findings": 4,
+    "categories": [],
+    "tools": [
+     {
+      "tool": "toride-cobol",
+      "status": "ran",
+      "reason": "",
+      "version": "builtin",
+      "language": "cobol",
+      "warnings": [],
+      "raw_findings": 4
+     }
+    ]
+   },
+   "status": "scanned",
+   "after_files": [
+    "Main.java",
+    "TorideRt.java"
+   ],
+   "after_tools": [
+    {
+     "tool": "semgrep",
+     "status": "ran",
+     "reason": "",
+     "version": "1.187.0",
+     "language": "java",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "toride-java",
+     "status": "ran",
+     "reason": "",
+     "version": "builtin",
+     "language": "java",
+     "warnings": [],
+     "raw_findings": 0
+    }
+   ],
+   "tools_not_run": [],
+   "generated": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: semgrep, toride-java。脆弱性がないことの証明ではありません）"
+   },
+   "runtime_library": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: semgrep, toride-java。脆弱性がないことの証明ではありません）"
+   },
+   "seconds": 3.322
+  },
+  {
+   "program": "SHIPFEE",
+   "candidate": {
+    "path": "eval/.cache/work/heldout/toride-rule/java/SHIPFEE/Main.java",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.008
+   },
+   "before": {
+    "files": 1,
+    "findings": 2,
+    "categories": [],
+    "tools": [
+     {
+      "tool": "toride-cobol",
+      "status": "ran",
+      "reason": "",
+      "version": "builtin",
+      "language": "cobol",
+      "warnings": [],
+      "raw_findings": 2
+     }
+    ]
+   },
+   "status": "scanned",
+   "after_files": [
+    "Main.java",
+    "TorideRt.java"
+   ],
+   "after_tools": [
+    {
+     "tool": "semgrep",
+     "status": "ran",
+     "reason": "",
+     "version": "1.187.0",
+     "language": "java",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "toride-java",
+     "status": "ran",
+     "reason": "",
+     "version": "builtin",
+     "language": "java",
+     "warnings": [],
+     "raw_findings": 0
+    }
+   ],
+   "tools_not_run": [],
+   "generated": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: semgrep, toride-java。脆弱性がないことの証明ではありません）"
+   },
+   "runtime_library": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: semgrep, toride-java。脆弱性がないことの証明ではありません）"
+   },
+   "seconds": 3.449
+  },
+  {
+   "program": "STOCKVAL",
+   "candidate": {
+    "path": "eval/.cache/work/heldout/toride-rule/java/STOCKVAL/Main.java",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.007
+   },
+   "before": {
+    "files": 1,
+    "findings": 0,
+    "categories": [],
+    "tools": [
+     {
+      "tool": "toride-cobol",
+      "status": "ran",
+      "reason": "",
+      "version": "builtin",
+      "language": "cobol",
+      "warnings": [],
+      "raw_findings": 0
+     }
+    ]
+   },
+   "status": "scanned",
+   "after_files": [
+    "Main.java",
+    "TorideRt.java"
+   ],
+   "after_tools": [
+    {
+     "tool": "semgrep",
+     "status": "ran",
+     "reason": "",
+     "version": "1.187.0",
+     "language": "java",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "toride-java",
+     "status": "ran",
+     "reason": "",
+     "version": "builtin",
+     "language": "java",
+     "warnings": [],
+     "raw_findings": 0
+    }
+   ],
+   "tools_not_run": [],
+   "generated": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: semgrep, toride-java。脆弱性がないことの証明ではありません）"
+   },
+   "runtime_library": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: semgrep, toride-java。脆弱性がないことの証明ではありません）"
+   },
+   "seconds": 3.111
+  },
+  {
+   "program": "TAXWHLD",
+   "candidate": {
+    "path": "eval/.cache/work/heldout/toride-rule/java/TAXWHLD/Main.java",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.006
+   },
+   "before": {
+    "files": 1,
+    "findings": 8,
+    "categories": [],
+    "tools": [
+     {
+      "tool": "toride-cobol",
+      "status": "ran",
+      "reason": "",
+      "version": "builtin",
+      "language": "cobol",
+      "warnings": [],
+      "raw_findings": 8
+     }
+    ]
+   },
+   "status": "scanned",
+   "after_files": [
+    "Main.java",
+    "TorideRt.java"
+   ],
+   "after_tools": [
+    {
+     "tool": "semgrep",
+     "status": "ran",
+     "reason": "",
+     "version": "1.187.0",
+     "language": "java",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "toride-java",
+     "status": "ran",
+     "reason": "",
+     "version": "builtin",
+     "language": "java",
+     "warnings": [],
+     "raw_findings": 0
+    }
+   ],
+   "tools_not_run": [],
+   "generated": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: semgrep, toride-java。脆弱性がないことの証明ではありません）"
+   },
+   "runtime_library": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: semgrep, toride-java。脆弱性がないことの証明ではありません）"
+   },
+   "seconds": 3.304
+  },
+  {
+   "program": "TIMECARD",
+   "candidate": {
+    "path": "eval/.cache/work/heldout/toride-rule/java/TIMECARD/Main.java",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.007
+   },
+   "before": {
+    "files": 1,
+    "findings": 3,
+    "categories": [],
+    "tools": [
+     {
+      "tool": "toride-cobol",
+      "status": "ran",
+      "reason": "",
+      "version": "builtin",
+      "language": "cobol",
+      "warnings": [],
+      "raw_findings": 3
+     }
+    ]
+   },
+   "status": "scanned",
+   "after_files": [
+    "Main.java",
+    "TorideRt.java"
+   ],
+   "after_tools": [
+    {
+     "tool": "semgrep",
+     "status": "ran",
+     "reason": "",
+     "version": "1.187.0",
+     "language": "java",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "toride-java",
+     "status": "ran",
+     "reason": "",
+     "version": "builtin",
+     "language": "java",
+     "warnings": [],
+     "raw_findings": 0
+    }
+   ],
+   "tools_not_run": [],
+   "generated": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: semgrep, toride-java。脆弱性がないことの証明ではありません）"
+   },
+   "runtime_library": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: semgrep, toride-java。脆弱性がないことの証明ではありません）"
+   },
+   "seconds": 3.316
+  },
+  {
+   "program": "UTILBILL",
+   "candidate": {
+    "path": "eval/.cache/work/heldout/toride-rule/java/UTILBILL/Main.java",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.006
+   },
+   "before": {
+    "files": 1,
+    "findings": 3,
+    "categories": [],
+    "tools": [
+     {
+      "tool": "toride-cobol",
+      "status": "ran",
+      "reason": "",
+      "version": "builtin",
+      "language": "cobol",
+      "warnings": [],
+      "raw_findings": 3
+     }
+    ]
+   },
+   "status": "scanned",
+   "after_files": [
+    "Main.java",
+    "TorideRt.java"
+   ],
+   "after_tools": [
+    {
+     "tool": "semgrep",
+     "status": "ran",
+     "reason": "",
+     "version": "1.187.0",
+     "language": "java",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "toride-java",
+     "status": "ran",
+     "reason": "",
+     "version": "builtin",
+     "language": "java",
+     "warnings": [],
+     "raw_findings": 0
+    }
+   ],
+   "tools_not_run": [],
+   "generated": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: semgrep, toride-java。脆弱性がないことの証明ではありません）"
+   },
+   "runtime_library": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: semgrep, toride-java。脆弱性がないことの証明ではありません）"
+   },
+   "seconds": 3.179
+  }
+ ]
+}

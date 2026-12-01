@@ -1,0 +1,13 @@
+[21:27:24] BANKBAT: introduced 0 (generated); carried over 0
+[21:27:24] CURRCONV: introduced 0 (generated); carried over 0
+[21:27:24] ADDRFMT: introduced 0 (generated); carried over 0
+[21:27:24] DATECHK: introduced 0 (generated); carried over 0
+[21:27:26] GRADES: introduced 0 (generated); carried over 0
+[21:27:26] INTEREST: introduced 0 (generated); carried over 0
+[21:27:26] INVOICE: introduced 0 (generated); carried over 0
+[21:27:26] INVUPD: introduced 0 (generated); carried over 0
+[21:27:28] PAYROLL: introduced 0 (generated); carried over 0
+[21:27:28] LOANAMT: introduced 0 (generated); carried over 0
+[21:27:29] PRICETBL: introduced 0 (generated); carried over 0
+[21:27:29] SALESRPT: introduced 0 (generated); carried over 0
+dev baseline java: scanned 12/12, introduced 0 (generated code), 0 (runtime library), tools {'semgrep': {'ran': 12}, 'toride-java': {'ran': 12}}  -> eval/results/m3-dev-baseline-java.json

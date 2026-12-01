@@ -1,0 +1,13 @@
+[21:12:17] COMMCALC: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:12:17] CHKDIGIT: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:12:17] INSPREM: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:12:17] LOYALTY: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:12:21] PENSION: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:12:21] REFORMAT: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:12:21] SALESAGG: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:12:21] SHIPFEE: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:12:24] STOCKVAL: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:12:24] TAXWHLD: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:12:24] TIMECARD: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:12:24] UTILBILL: introduced 0 (generated), 0 (runtime library); carried over 0
+heldout toride-rule java: scanned 12/12, introduced 0 (generated code), 0 (runtime library), tools {'semgrep': {'ran': 12}, 'toride-java': {'ran': 12}}  -> eval/results/m3-heldout-toride-rule-java.json

@@ -1,0 +1,6058 @@
+{
+ "corpus": "GnuCOBOL 3.1.2 testsuite (tests/testsuite.src)",
+ "license_note": "テスト本文は GPL-3.0-or-later（GnuCOBOL）。このリポジトリには含めない。ここにあるのは名前とハッシュだけ。",
+ "tarball_url": "http://archive.ubuntu.com/ubuntu/pool/universe/g/gnucobol3/gnucobol3_3.1.2.orig.tar.xz",
+ "tarball_sha256": "597005d71fd7d65b90cbe42bbfecd5a9ec0445388639404662e70d53ddf22574",
+ "suites": [
+  "data_binary",
+  "data_display",
+  "data_packed",
+  "data_pointer",
+  "run_accept",
+  "run_extensions",
+  "run_file",
+  "run_functions",
+  "run_fundamental",
+  "run_initialize",
+  "run_manual_screen",
+  "run_misc",
+  "run_ml",
+  "run_refmod",
+  "run_reportwriter",
+  "run_returncode",
+  "run_subscripts"
+ ],
+ "validated_with": "cobc (GnuCOBOL) 3.1.2.0",
+ "counts": {
+  "extracted": 693,
+  "selected": 253,
+  "rejected": 440,
+  "in_subset_guess": 76
+ },
+ "rejected_by_primary_reason": {
+  "multiple-cobol-sources": 73,
+  "extra-data-or-c-files": 61,
+  "manual-screen-test": 44,
+  "special-compile-flags": 40,
+  "uses-call": 39,
+  "uses-time-locale-random": 27,
+  "uses-indexed-or-relative-file": 25,
+  "env-var-in-command": 24,
+  "other-commands": 24,
+  "xfail": 22,
+  "multiple-compiles": 12,
+  "uses-report-writer": 11,
+  "no-cobol-source": 9,
+  "exit-code-mismatch": 7,
+  "compile-command-not-plain": 4,
+  "stdout-mismatch": 4,
+  "uses-accept-from": 4,
+  "uses-sort": 4,
+  "no-run": 3,
+  "multiple-runs": 2,
+  "stdout-not-literal": 1
+ },
+ "rejected_reason_occurrences": {
+  "compile-command-not-plain": 53,
+  "env-var-in-command": 64,
+  "exit-code-mismatch": 7,
+  "extra-data-or-c-files": 76,
+  "manual-screen-test": 48,
+  "multiple-cobol-sources": 85,
+  "multiple-compiles": 71,
+  "multiple-runs": 50,
+  "no-cobol-source": 9,
+  "no-plain-compile": 8,
+  "no-run": 120,
+  "other-commands": 99,
+  "run-command-not-plain": 2,
+  "special-compile-flags": 57,
+  "stdout-mismatch": 4,
+  "stdout-not-literal": 1,
+  "uses-accept-from": 11,
+  "uses-call": 74,
+  "uses-environment": 7,
+  "uses-indexed-or-relative-file": 34,
+  "uses-report-writer": 38,
+  "uses-screen": 40,
+  "uses-sort": 12,
+  "uses-time-locale-random": 34,
+  "xfail": 22
+ },
+ "selected": [
+  {
+   "suite": "data_binary",
+   "id": "008-binary-64bit-unsigned-compare",
+   "name": "BINARY: 64bit unsigned compare",
+   "line": 1185,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "0eb092c8699bd85f741f6bf801afe245ed55e93588c80d2faa6699c0866bdf3f",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:BINARY-DOUBLE",
+    "word:UNSIGNED"
+   ]
+  },
+  {
+   "suite": "data_binary",
+   "id": "011-comp-4-truncate",
+   "name": "COMP-4 Truncate",
+   "line": 1261,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "051dcaca8837cf1ae9e72481def376a06e6eab421b4c850d8369694b352d3a78",
+   "lines": 46,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "ea2d46a23bc8a8954552d1c853a81348875be4e61fa45f1d463690307cb57607",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [
+    "test-warning-flags"
+   ],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "data_display",
+   "id": "004-display-unsigned",
+   "name": "DISPLAY: unsigned",
+   "line": 171,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "6cd41b23fc3547ed5db4b0722241cd28672983fb5b274bb7213a4442de695f71",
+   "lines": 28,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "2491bccfb20a37f71173b313fb56f85d670fa052a11196c3eaa0e6266ae4d660",
+   "features": [
+    "ADD",
+    "DISPLAY",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:BINARY-CHAR",
+    "word:BINARY-DOUBLE",
+    "word:BINARY-INT",
+    "word:BINARY-LONG",
+    "word:BINARY-SHORT",
+    "word:UNSIGNED",
+    "word:UNSIGNED-INT",
+    "word:UNSIGNED-SHORT"
+   ]
+  },
+  {
+   "suite": "data_packed",
+   "id": "002-packed-decimal-used-with-display",
+   "name": "PACKED-DECIMAL used with DISPLAY",
+   "line": 161,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "ce0146963a69df3b7249fe9df28ced31733b304a82c87c295869be5c97cff159",
+   "lines": 35,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "9f97ded93a39d8fc93bd2b6ae8376fb68efb9a15e617999e74701af3fee16320",
+   "features": [
+    "DISPLAY",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "data_packed",
+   "id": "003-packed-decimal-used-with-move",
+   "name": "PACKED-DECIMAL used with MOVE",
+   "line": 216,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "1f89c1b0e6bebd623204e182215c509faf5af874ed028d0e743c7fd3362d935c",
+   "lines": 37,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "76d937850b996207f041e8ec592cd2fc79f2ebf1237946a1ec3fd5072e2773a6",
+   "features": [
+    "DISPLAY",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "data_packed",
+   "id": "004-packed-decimal-used-with-initialize",
+   "name": "PACKED-DECIMAL used with INITIALIZE",
+   "line": 273,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "8b784194991f589f54f825dcac0940dbfb972e90d8245fae4344d211cd448986",
+   "lines": 23,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "c3149d66bc765fb5e9ccf0d3979371c1e1cd50ad7f917f0848156dabc6ee6456",
+   "features": [
+    "DISPLAY",
+    "INITIALIZE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "data_packed",
+   "id": "005-packed-decimal-arithmetic",
+   "name": "PACKED-DECIMAL arithmetic",
+   "line": 312,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "da09e46afc2d90082789779590b56153ab42cc7423715c5b4126a871d5714c9b",
+   "lines": 21,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "80423f794fe47c752b747cc2941b2c43db04d919da3a6b9d3b4a532394625576",
+   "features": [
+    "COMPUTE",
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "data_packed",
+   "id": "006-packed-decimal-numeric-test-1",
+   "name": "PACKED-DECIMAL numeric test (1)",
+   "line": 348,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "9f40258d92739faec9449f2ebe183e0331b349be76650f264a9a296003e563a8",
+   "lines": 116,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "d779853a6ed42990a82207e9466056e4c67554f178abc3db39b45aea8ed0e185",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "special-literal",
+    "literal-adjacent-to-word"
+   ]
+  },
+  {
+   "suite": "data_packed",
+   "id": "008-comp-6-used-with-display",
+   "name": "COMP-6 used with DISPLAY",
+   "line": 606,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "ca932e28a762396df47d41284337e69a1f0b09bbcbb40d71a8a84e9fbf601374",
+   "lines": 21,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "7fb0cddce7fb3a80d42ff4ae6d555200fc03a38ba0e655fbed197008a0c1592d",
+   "features": [
+    "DISPLAY",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:COMP-6"
+   ]
+  },
+  {
+   "suite": "data_packed",
+   "id": "009-comp-6-used-with-move",
+   "name": "COMP-6 used with MOVE",
+   "line": 643,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "127900548d07bf1165cb7110d6a547cbef620bd85d697937df0a77cde6d77144",
+   "lines": 30,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "3fb2d76aa586fef732372f03e00c526910761cae0ee70d342e97872d167f5597",
+   "features": [
+    "DISPLAY",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:BINARY-LONG",
+    "word:COMP-6"
+   ]
+  },
+  {
+   "suite": "data_packed",
+   "id": "010-comp-6-arithmetic",
+   "name": "COMP-6 arithmetic",
+   "line": 690,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "64c28b2761c414e51c6ebeb75a8b72c76abfa13f8a68950ab20ffcf34ac9caa6",
+   "lines": 19,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "110467cb8fe470b2cbff742dcef28ea874237180790609c722a0a85e71f75389",
+   "features": [
+    "ADD",
+    "DISPLAY",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:BINARY-LONG",
+    "word:COMP-6",
+    "word:UNSIGNED"
+   ]
+  },
+  {
+   "suite": "data_packed",
+   "id": "011-comp-6-numeric-test",
+   "name": "COMP-6 numeric test",
+   "line": 722,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "54ec12831e1168446147d210a0ffcc6a5b64e6a7752fea91bf42dbe5f9b724e2",
+   "lines": 71,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "1b5c503665d84a3a1dd2d869460b9babcb4f0c7af674f75cd3062a6b6e751080",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "special-literal",
+    "literal-adjacent-to-word",
+    "word:COMP-6"
+   ]
+  },
+  {
+   "suite": "run_extensions",
+   "id": "002-numeric-boolean-literals",
+   "name": "Numeric Boolean literals",
+   "line": 72,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "75113918972190245387cee65bc1bc049a6c75f206102d1a0b53f7da7376e8e0",
+   "lines": 15,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "1546ffb6e9037367c356d9e252eda1234fe8d876c1dae33f44a5316613b14d9d",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "special-literal",
+    "continuation-line",
+    "literal-adjacent-to-word"
+   ]
+  },
+  {
+   "suite": "run_extensions",
+   "id": "005-hexadecimal-numeric-literals",
+   "name": "Hexadecimal numeric literals",
+   "line": 188,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "f07c6e9deb7c5e8f8e8dc43a39c78efca33e70f399d20d5c436c180be2450601",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "dbfe01017d0adac4146948f7992bf1d202982d80b89c1606887d25d9a5353d6a",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "special-literal",
+    "literal-adjacent-to-word"
+   ]
+  },
+  {
+   "suite": "run_extensions",
+   "id": "006-semi-parenthesized-condition",
+   "name": "Semi-parenthesized condition",
+   "line": 217,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "46f4c6e0cec4ac80fba1e04aaa7e0bf9492a5654ea813455dbeb13fd1c3fc7ca",
+   "lines": 9,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "STOP"
+   ],
+   "tags": [
+    "test-warning-flags"
+   ],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_extensions",
+   "id": "007-address-of",
+   "name": "ADDRESS OF",
+   "line": 237,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "80ad7afa3e3ae459c797bc9b737c5a965833a0517a8f459860aa1c217fa444a6",
+   "lines": 39,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "INITIALIZE",
+    "SET"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:POINTER",
+    "word:ADDRESS",
+    "word:LINKAGE",
+    "word:NULL",
+    "word:OF"
+   ]
+  },
+  {
+   "suite": "run_extensions",
+   "id": "008-length-of",
+   "name": "LENGTH OF",
+   "line": 287,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "f22b52a7b952641663ad2a519de15e1e33aa6ffdcd2867c87963e2c568de6969",
+   "lines": 153,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "b9e0183914b2a22efb8b05ca1f56873a85aa9e068aa03e6c7c5aa1f7d9f954e4",
+   "features": [
+    "ADD",
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "PERFORM",
+    "STOP"
+   ],
+   "tags": [
+    "test-warning-flags"
+   ],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "special-literal",
+    "level-66-78",
+    "literal-adjacent-to-word",
+    "word:LENGTH",
+    "word:OF",
+    "word:RENAMES"
+   ]
+  },
+  {
+   "suite": "run_extensions",
+   "id": "009-set-to-size-of",
+   "name": "SET TO SIZE OF",
+   "line": 451,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "e5d11eb5cd1963c1181e16fcf55a1b649ee3abeb73b09735bca47a6427c7af48",
+   "lines": 26,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "SET",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:CONFIGURATION",
+    "word:OF",
+    "word:UPON"
+   ]
+  },
+  {
+   "suite": "run_extensions",
+   "id": "019-initialize-occurs-unbounded",
+   "name": "INITIALIZE OCCURS UNBOUNDED",
+   "line": 1060,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "86f7e24b856ada4280f5371a8d6c81ffaab9d44a19bbc80c5c86b0ce4958f787",
+   "lines": 62,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "ALLOCATE",
+    "DISPLAY",
+    "FREE",
+    "IF",
+    "INITIALIZE",
+    "MOVE",
+    "SET"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:POINTER",
+    "word:ADDRESS",
+    "word:ALLOCATE",
+    "word:CHARACTERS",
+    "word:DEFAULT",
+    "word:DEPENDING",
+    "word:FREE",
+    "word:LENGTH",
+    "word:LINKAGE",
+    "word:OF",
+    "word:RETURNING",
+    "word:UNBOUNDED"
+   ]
+  },
+  {
+   "suite": "run_extensions",
+   "id": "023-initialize-level-01",
+   "name": "INITIALIZE level 01",
+   "line": 1551,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "faf6fe94e7a2b43b9de03b35db1accf8e153aece64fb524c586a27768821b839",
+   "lines": 41,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "INITIALIZE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:COMP-5",
+    "word:DEFAULT"
+   ]
+  },
+  {
+   "suite": "run_extensions",
+   "id": "046-78-level-1",
+   "name": "78 Level (1)",
+   "line": 2796,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "af2c5400070e496e556502484249716f882e300db4d0b80e8ed8c3f98d676a9c",
+   "lines": 10,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "level-66-78"
+   ]
+  },
+  {
+   "suite": "run_extensions",
+   "id": "047-78-level-2",
+   "name": "78 Level (2)",
+   "line": 2819,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "a1e3787b9830e44b868b705fd0bb3a345de66eb385ad7bd03f94de65eb863b67",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "038aa14caacb90e280746530704fc6d0edd3edc1335442f5789376ba225be2d1",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "level-66-78"
+   ]
+  },
+  {
+   "suite": "run_extensions",
+   "id": "048-78-level-3",
+   "name": "78 Level (3)",
+   "line": 2845,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "78dec896964ab1ef518f30208aaa614dc657a14efc30e07d33178862972ce9aa",
+   "lines": 11,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "0b12ee58afdd53af70e560e6a941abf9c290ce30740612795b379378b25578eb",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "level-66-78"
+   ]
+  },
+  {
+   "suite": "run_extensions",
+   "id": "051-redefines-non-referenced-ambiguous-item",
+   "name": "REDEFINES: non-referenced ambiguous item",
+   "line": 3066,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "853fcffb0d90c1f70f45ec901f96a9eb4919c280d09252ce938d1137549562e6",
+   "lines": 12,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "STOP"
+   ],
+   "tags": [
+    "test-warning-flags"
+   ],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_extensions",
+   "id": "079-conditional-define-directives-1",
+   "name": "Conditional / define directives (1)",
+   "line": 4706,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "11396b2a0163d98e975a191a2094c4463bcac67772a1a05a1ab0546c0b635b9a",
+   "lines": 14,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "directive"
+   ]
+  },
+  {
+   "suite": "run_extensions",
+   "id": "083-variable-format",
+   "name": "Variable format",
+   "line": 4810,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "635e62cd6d85f44add0a7a494588e6ec56028044f11a41fd1d2729f0d251b141",
+   "lines": 9,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "b22b009134622b6508d756f1062455d71a7026594eacb0badf81f4f677929ebe",
+   "features": [],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "directive",
+    "word:FORMAT",
+    "word:PROGRAM",
+    "word:SOURCE",
+    "word:VARIABLE"
+   ]
+  },
+  {
+   "suite": "run_extensions",
+   "id": "086-exhibit-statement",
+   "name": "EXHIBIT statement",
+   "line": 4899,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "6e6a56690b8bafabc26fa5f1b7e521c85f1e75687eb5a7cfbe0575ce7faf7b01",
+   "lines": 15,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e92a25070d816d2fa6cd872947944015347c1415e404a8c11d21a998634e2ece",
+   "features": [
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [
+    "test-warning-flags"
+   ],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:CHANGED",
+    "word:EXHIBIT",
+    "word:NAMED",
+    "word:TALLY"
+   ]
+  },
+  {
+   "suite": "run_file",
+   "id": "001-open-extend-and-close-sequential",
+   "name": "OPEN EXTEND and CLOSE, SEQUENTIAL",
+   "line": 23,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "9b19c5708ebbd55750c1bf9723ccd98117c9bb3a8aed48f1e1cddd356b5f4b1f",
+   "lines": 55,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "CLOSE",
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "OPEN",
+    "READ",
+    "STOP",
+    "WRITE"
+   ],
+   "tags": [
+    "uses-files"
+   ],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:CONFIGURATION",
+    "word:OPTIONAL"
+   ]
+  },
+  {
+   "suite": "run_file",
+   "id": "002-delete-file-sequential",
+   "name": "DELETE FILE, SEQUENTIAL",
+   "line": 89,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "52459857a149e373261c6b587718f6c21ccd71e15b52c8e4ab625405395ebe3f",
+   "lines": 59,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "CLOSE",
+    "DELETE",
+    "DISPLAY",
+    "IF",
+    "OPEN",
+    "STOP"
+   ],
+   "tags": [
+    "uses-files"
+   ],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:CONFIGURATION",
+    "word:DELETE",
+    "word:I-O",
+    "word:OPTIONAL"
+   ]
+  },
+  {
+   "suite": "run_file",
+   "id": "007-read-into-data-item-at-end-sequence",
+   "name": "READ INTO data item AT-END sequence",
+   "line": 379,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "8244d69f3bd7cbb6aa43355bc49e912a9bc0eb3cd752de458d2ea7392b342379",
+   "lines": 26,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "CLOSE",
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "OPEN",
+    "READ",
+    "STOP"
+   ],
+   "tags": [
+    "uses-files"
+   ],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_file",
+   "id": "045-declaratives-procedure-referencing",
+   "name": "DECLARATIVES procedure referencing",
+   "line": 4201,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "8a6b08aaf473b8f05f0f5ec459ee590326fd0728c8d39cc77740bca823e65ce6",
+   "lines": 29,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "ADD",
+    "DISPLAY",
+    "IF",
+    "OPEN",
+    "PERFORM",
+    "STOP",
+    "USE"
+   ],
+   "tags": [
+    "uses-files"
+   ],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:BINARY-LONG",
+    "word:DECLARATIVES",
+    "word:USE"
+   ]
+  },
+  {
+   "suite": "run_file",
+   "id": "046-declaratives-procedure-referencing-multiple",
+   "name": "DECLARATIVES procedure referencing (multiple)",
+   "line": 4241,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "b57c6d160ab539cb93208131146ee28b1381d755cb384623222076a47c7a852c",
+   "lines": 33,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "ADD",
+    "DISPLAY",
+    "IF",
+    "OPEN",
+    "PERFORM",
+    "STOP",
+    "USE"
+   ],
+   "tags": [
+    "uses-files"
+   ],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:BINARY-LONG",
+    "word:DECLARATIVES",
+    "word:USE"
+   ]
+  },
+  {
+   "suite": "run_file",
+   "id": "052-sequential-basic-i-o",
+   "name": "SEQUENTIAL basic I/O",
+   "line": 4807,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "5206eddefd989cf34808a1d749df6bd87365d350d692f17ce8f7b035319e90ad",
+   "lines": 23,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "CLOSE",
+    "DELETE",
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "OPEN",
+    "READ",
+    "STOP",
+    "WRITE"
+   ],
+   "tags": [
+    "uses-files"
+   ],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:DELETE",
+    "word:DISK"
+   ]
+  },
+  {
+   "suite": "run_file",
+   "id": "053-line-sequential-basic-i-o",
+   "name": "LINE SEQUENTIAL basic I/O",
+   "line": 4841,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "d1858f3dbfbae2a0b9c7a546a753efc68e76dfa49a4bc7ce517200eaf7b8e6f0",
+   "lines": 55,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "CLOSE",
+    "DELETE",
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "OPEN",
+    "READ",
+    "STOP",
+    "WRITE"
+   ],
+   "tags": [
+    "uses-files"
+   ],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:DELETE",
+    "word:DISK"
+   ]
+  },
+  {
+   "suite": "run_file",
+   "id": "055-sequential-file-i-o-with-variable-records",
+   "name": "SEQUENTIAL file I/O with variable records",
+   "line": 4954,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "99c89b3cd8012bd88a9cb17ba37cee32fdb44265759fe69665c0fe35b9753f03",
+   "lines": 52,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "5a67d5dd1bc43a01d140f79224ecb306f8788508b370059c8eec634565f14938",
+   "features": [
+    "CLOSE",
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "OPEN",
+    "PERFORM",
+    "READ",
+    "STOP",
+    "WRITE"
+   ],
+   "tags": [
+    "uses-files"
+   ],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:DEPENDING",
+    "word:DISK"
+   ]
+  },
+  {
+   "suite": "run_file",
+   "id": "056-line-sequential-file-i-o-with-variable-records",
+   "name": "LINE SEQUENTIAL file I/O with variable records",
+   "line": 5029,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "afee644ef17428100e325f70795604bdce7c2393da21e61e8ec9b1a2a58b66af",
+   "lines": 51,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "5a67d5dd1bc43a01d140f79224ecb306f8788508b370059c8eec634565f14938",
+   "features": [
+    "CLOSE",
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "OPEN",
+    "PERFORM",
+    "READ",
+    "STOP",
+    "WRITE"
+   ],
+   "tags": [
+    "uses-files"
+   ],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:DEPENDING",
+    "word:DISK"
+   ]
+  },
+  {
+   "suite": "run_file",
+   "id": "057-sequential-file-rewrite",
+   "name": "SEQUENTIAL file REWRITE",
+   "line": 5103,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "4be1fe200649a8782d82f1a3f7681752206d4a75e5399c1eaf076271d885566d",
+   "lines": 98,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "ADD",
+    "CLOSE",
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "OPEN",
+    "PERFORM",
+    "READ",
+    "REWRITE",
+    "SET",
+    "WRITE"
+   ],
+   "tags": [
+    "uses-files"
+   ],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:CONFIGURATION",
+    "word:DISK",
+    "word:FALSE",
+    "word:I-O",
+    "word:REWRITE"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "001-function-abs",
+   "name": "FUNCTION ABS",
+   "line": 24,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "2f4e25ee5e8a992bc9101d61cb294673b37ae6ef0210767c8d31f01509f25d7d",
+   "lines": 10,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "7a169da4726003e5329fb0738f0fd6229d1d4c9b35e10f1f529d1d747c9df013",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_functions",
+   "id": "002-function-acos",
+   "name": "FUNCTION ACOS",
+   "line": 46,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "433f667f96a1d54c211584ab169393c97eede53eda957d70d491453c45ee636d",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:ACOS"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "003-function-annuity",
+   "name": "FUNCTION ANNUITY",
+   "line": 70,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "b66cd7d2db34a53869ae9b0faf29ae94a93e248921d38427cc73b282a39b68f0",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:ANNUITY"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "004-function-asin",
+   "name": "FUNCTION ASIN",
+   "line": 94,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "ab4b65f14d9cee9b367cdca188720042dd38487d1baf392b21dae273d6da7ab3",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:ASIN"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "005-function-atan",
+   "name": "FUNCTION ATAN",
+   "line": 118,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "ec224fd1c035a2d69e94246a52fe8b28a86579ab300f46c4d2b077cf78856394",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:ATAN"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "006-function-byte-length",
+   "name": "FUNCTION BYTE-LENGTH",
+   "line": 142,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "98b2b5d7bd5b21deb8bc6bd975ea94f888fba7e6ea256df2dabf6e7d3421aa78",
+   "lines": 57,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "special-literal",
+    "pic:N(4)",
+    "literal-adjacent-to-word",
+    "function:BYTE-LENGTH"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "007-function-char",
+   "name": "FUNCTION CHAR",
+   "line": 212,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "5b8e586e6c4518c03629ca4426b434e91fc89cce8e8982267ec24e0fed1ffefc",
+   "lines": 27,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "CONTINUE",
+    "DISPLAY",
+    "EVALUATE",
+    "STOP",
+    "STRING"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:CHAR"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "008-function-combined-datetime",
+   "name": "FUNCTION COMBINED-DATETIME",
+   "line": 250,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "c8825760c1032e975044c125b01e5343519431aea878180a5ca1db3151f40303",
+   "lines": 14,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:COMBINED-DATETIME"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "009-function-concat-concatenate",
+   "name": "FUNCTION CONCAT / CONCATENATE",
+   "line": 275,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "d762b62383cb064ad102481216185e5c18a5c33d49b692b248a19d9494d0ec87",
+   "lines": 34,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "CONTINUE",
+    "DISPLAY",
+    "EVALUATE",
+    "MOVE",
+    "STOP",
+    "STRING"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:CONCAT",
+    "function:CONCATENATE"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "010-function-concatenate-with-reference-modding",
+   "name": "FUNCTION CONCATENATE with reference modding",
+   "line": 322,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "d10e65f9847b6f5a4dad382f76f814c10ea59865ac5a258461584f7903ee69a7",
+   "lines": 17,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:CONCATENATE"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "011-function-content-length",
+   "name": "FUNCTION CONTENT-LENGTH",
+   "line": 350,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "3d0f5e07ce7dae2bc7741883f7bb8a61b1c060fa0688f029383346750bf74ffd",
+   "lines": 23,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "SET",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "special-literal",
+    "word:POINTER",
+    "literal-adjacent-to-word",
+    "word:ADDRESS",
+    "word:BINARY-LONG",
+    "word:OF",
+    "function:CONTENT-LENGTH"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "012-function-content-of",
+   "name": "FUNCTION CONTENT-OF",
+   "line": 384,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "1afe3322d00773d6b97f8f2e40f496230cd96cbe2dcdd2745657b839cd2e87eb",
+   "lines": 64,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "ALLOCATE",
+    "DISPLAY",
+    "FREE",
+    "IF",
+    "MOVE",
+    "SET",
+    "STOP",
+    "STRING"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "special-literal",
+    "word:POINTER",
+    "literal-adjacent-to-word",
+    "word:ADDRESS",
+    "word:ALLOCATE",
+    "word:BASED",
+    "word:FREE",
+    "word:INITIALIZED",
+    "word:NULL",
+    "word:OF",
+    "function:CONTENT-OF",
+    "function:EXCEPTION-STATUS"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "014-function-cos",
+   "name": "FUNCTION COS",
+   "line": 495,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "cb4fa7036060e2fc583c8856e193587732cf141507d7701caa43a65586a8212a",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:COS"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "017-function-date-of-integer",
+   "name": "FUNCTION DATE-OF-INTEGER",
+   "line": 613,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "1c2bb6b9cf8d416fe524502946e8d3d3eba2c1ee52aaaf315cda680e4eeadd34",
+   "lines": 14,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:DATE-OF-INTEGER"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "018-function-date-to-yyyymmdd",
+   "name": "FUNCTION DATE-TO-YYYYMMDD",
+   "line": 638,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "cae389b0ed6141188c93410fe7ec9b4100deaee58f990a3cad8c25b1402f86c5",
+   "lines": 14,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:DATE-TO-YYYYMMDD"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "019-function-day-of-integer",
+   "name": "FUNCTION DAY-OF-INTEGER",
+   "line": 663,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "fa70777aeab829aa89dec1eb1fd734ae3720d4e2b80af298c9c067c5fd297540",
+   "lines": 14,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:DAY-OF-INTEGER"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "020-function-day-to-yyyyddd",
+   "name": "FUNCTION DAY-TO-YYYYDDD",
+   "line": 688,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "8c1bcb74c6241183c26a36accce52c2ae4f898c92b30fed4354bb48c5049d9dc",
+   "lines": 14,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:DAY-TO-YYYYDDD"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "021-function-e",
+   "name": "FUNCTION E",
+   "line": 713,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "6e3bf9bce52b97ceb1a7d3acf17b72a79648fc478668ffafee7b0ed982bae940",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:E"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "022-function-exception-file",
+   "name": "FUNCTION EXCEPTION-FILE",
+   "line": 737,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "2d660602a36ffd0801badb5c4eeb1d10f7ef25d0c2170c988540c21af2aa74eb",
+   "lines": 23,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "6fee0d8def3d96f89be66d9d254231eef8affab9da2fde1d33a26e379830f202",
+   "features": [
+    "DISPLAY",
+    "OPEN",
+    "STOP"
+   ],
+   "tags": [
+    "uses-files"
+   ],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:EXCEPTION-FILE"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "025-function-exception-status",
+   "name": "FUNCTION EXCEPTION-STATUS",
+   "line": 846,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "5b1684dbff6aa205711c62860551f0aa0367ee02fda370df759eee829b122de7",
+   "lines": 23,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "2e393dfd86452eb9a8d259cb4ef557d07b675f012a399da32e6ca550957fa052",
+   "features": [
+    "DISPLAY",
+    "OPEN",
+    "STOP"
+   ],
+   "tags": [
+    "uses-files"
+   ],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:EXCEPTION-STATUS"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "026-function-exp",
+   "name": "FUNCTION EXP",
+   "line": 881,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "1135b37f099be993a382abb62e120c8a5166d5963ec1acf786b4b3e57143d9c4",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:EXP"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "027-function-exp10",
+   "name": "FUNCTION EXP10",
+   "line": 905,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "98148e7c7b454fe689f8a603b752cd32218fac12cf6ecd8169f6b9fe15608b3f",
+   "lines": 14,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:EXP10"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "028-function-factorial",
+   "name": "FUNCTION FACTORIAL",
+   "line": 930,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "bc46a8516ac8a927a4b324913c5de85a7825d64d2f4041fb39ec90159a4ba545",
+   "lines": 14,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:FACTORIAL"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "030-function-formatted-date",
+   "name": "FUNCTION FORMATTED-DATE",
+   "line": 983,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "5b3fa323a3cfd514d7408eb254db2fad8bcc21c0dc5f92d00be4af911d780df4",
+   "lines": 52,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:FORMATTED-DATE"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "031-function-formatted-date-with-ref-modding",
+   "name": "FUNCTION FORMATTED-DATE with ref modding",
+   "line": 1046,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "091c984ec8f8080910b863e757a76e83bc00502621420443350883a4daeacc0b",
+   "lines": 14,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:FORMATTED-DATE"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "037-function-fraction-part",
+   "name": "FUNCTION FRACTION-PART",
+   "line": 1297,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "3ed8447aca46e21808ae2cdc610f1a6ef7ae58675d91acf82b412368a873873f",
+   "lines": 20,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:FRACTION-PART"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "038-function-highest-algebraic",
+   "name": "FUNCTION HIGHEST-ALGEBRAIC",
+   "line": 1328,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "bdeba5d339047d3ff66fbe2225563515555a43f93fce5150c4c8402926021363",
+   "lines": 57,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:BINARY-CHAR",
+    "word:SIGNED",
+    "word:UNSIGNED",
+    "function:HIGHEST-ALGEBRAIC"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "039-function-integer",
+   "name": "FUNCTION INTEGER",
+   "line": 1396,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "3defada74f6e63dc7e12b4b06a439e9c6e82b8f1ffae129ef2a34e8a344d2193",
+   "lines": 22,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_functions",
+   "id": "040-function-integer-of-date",
+   "name": "FUNCTION INTEGER-OF-DATE",
+   "line": 1429,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "4e1756f82f529600fd6111df2dd5db220871db2af443e14d7f3e18ad85e7ff9b",
+   "lines": 14,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:INTEGER-OF-DATE"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "041-function-integer-of-day",
+   "name": "FUNCTION INTEGER-OF-DAY",
+   "line": 1454,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "aa2bfa374db5cafbfcad5b71f1fd0e346eef576509b9180958c5924fdc5cb6b3",
+   "lines": 14,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:INTEGER-OF-DAY"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "042-function-integer-of-formatted-date",
+   "name": "FUNCTION INTEGER-OF-FORMATTED-DATE",
+   "line": 1479,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "6892265a67e5aad620261f9801da4bb6942abeaa5a7a09bab79d3131e088d6db",
+   "lines": 39,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:INTEGER-OF-FORMATTED-DATE"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "043-function-integer-part",
+   "name": "FUNCTION INTEGER-PART",
+   "line": 1529,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "55f58e5c16361e6a92eb4e31e2e2d671407b41abb20b2bd05d4ffb67e22dbd1b",
+   "lines": 15,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_functions",
+   "id": "044-function-length",
+   "name": "FUNCTION LENGTH",
+   "line": 1555,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "40434c1448cee1e36b097ebc2d45caca360226626516a5e43ec3c9587f15a461",
+   "lines": 54,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "special-literal",
+    "pic:N(9)",
+    "literal-adjacent-to-word"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "049-function-log",
+   "name": "FUNCTION LOG",
+   "line": 1731,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "2985c80a23c37bbae576c32e618562cadb81fbc75ef45b65ed19566b1784ba28",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:LOG"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "050-function-log10",
+   "name": "FUNCTION LOG10",
+   "line": 1755,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "d22884276d5f7ab9d0577f79824685746ef11f774a6f833a0da08f6b1227dca5",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:LOG10"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "051-function-lower-case",
+   "name": "FUNCTION LOWER-CASE",
+   "line": 1779,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "83fd8c76e06d997f7a23d47edff375c1c3d0cce8c6da146f18d5555af2349c7e",
+   "lines": 17,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "STOP",
+    "STRING"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_functions",
+   "id": "052-function-lower-case-with-reference-modding",
+   "name": "FUNCTION LOWER-CASE with reference modding",
+   "line": 1807,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "0ae98a05934fb90a7051cfe13e2732b8b31b5af5773ec18991283b48f4500c9a",
+   "lines": 15,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_functions",
+   "id": "053-function-lowest-algebraic",
+   "name": "FUNCTION LOWEST-ALGEBRAIC",
+   "line": 1833,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "970f9d073bd564802beb000ad8135f89b49ece84787f9a03c1cfdaadbbdcb415",
+   "lines": 42,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:BINARY-CHAR",
+    "word:SIGNED",
+    "word:UNSIGNED",
+    "function:LOWEST-ALGEBRAIC"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "054-function-max",
+   "name": "FUNCTION MAX",
+   "line": 1886,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "2e0d08ff16a076a8da562d5880805180730905962d11f2f59b7184182b4c7583",
+   "lines": 9,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "aa67a169b0bba217aa0aa88a65346920c84c42447c36ba5f7ea65f422c1fe5d8",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_functions",
+   "id": "055-function-mean",
+   "name": "FUNCTION MEAN",
+   "line": 1908,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "cc9c71f468ee163901a969f9d6db7c651aee2f016101e984d54bb2073d42a736",
+   "lines": 9,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "6fdc0a1a2dda5f322c58177bbbba50de1d0f297ccf54ba08c66720eda26fa874",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:MEAN"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "056-function-median",
+   "name": "FUNCTION MEDIAN",
+   "line": 1930,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "9f0240fea080203bdf02be0007e5b60b55b18726c528fa0bf1e08c482c707099",
+   "lines": 9,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:MEDIAN"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "057-function-midrange",
+   "name": "FUNCTION MIDRANGE",
+   "line": 1952,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "6d676ce78bff9fb92e7e07b917be5b1d47f53dd1448cc3322ff52401f479e03b",
+   "lines": 9,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "ccadfe0f8c5bf5c1b2f08af3b4e18abf274ba2222433dfa45d0ae97d547419d6",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:MIDRANGE"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "058-function-min",
+   "name": "FUNCTION MIN",
+   "line": 1974,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "ddf233f48fd3b361cd34794ac055b5d3f1ea017b3ef408db25e4ccbd4848a170",
+   "lines": 9,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "78b5546e01728a2fb0b59cacb6143f4475ab402c338b55379398a3d676698052",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_functions",
+   "id": "059-function-mod-valid",
+   "name": "FUNCTION MOD (valid)",
+   "line": 1996,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "45f53f50ca447cd01fd509559595414b23d4c3e77f1cd0dfa8436e73b1e1f4aa",
+   "lines": 19,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_functions",
+   "id": "060-function-mod-invalid",
+   "name": "FUNCTION MOD (invalid)",
+   "line": 2026,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "9069985b995877771e141856cef49f9bd6d53489e7dcd293bc5997dc42eaa936",
+   "lines": 20,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:EXCEPTION-STATUS"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "072-function-numval",
+   "name": "FUNCTION NUMVAL",
+   "line": 2325,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "c8cbabcec747ce15c4237a65589ff1b59316af3aa79c3037d82ee78a8c3ae896",
+   "lines": 20,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_functions",
+   "id": "073-function-numval-c",
+   "name": "FUNCTION NUMVAL-C",
+   "line": 2356,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "5a260c415aaeab124be91cca38d765efaaa5c124122e13e147161ec7d0036b2b",
+   "lines": 20,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:NUMVAL-C"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "074-function-numval-c-dp-comma",
+   "name": "FUNCTION NUMVAL-C DP.COMMA",
+   "line": 2387,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "d35e3d170c467bae4a581d873723c9d12ccd0653a85c262a9e0d66d82edd6fd0",
+   "lines": 19,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:COMMA",
+    "word:CONFIGURATION",
+    "word:DECIMAL-POINT",
+    "word:SPECIAL-NAMES",
+    "function:NUMVAL-C"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "075-function-numval-f",
+   "name": "FUNCTION NUMVAL-F",
+   "line": 2417,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "ed27e7252b5ca6463ed22d8cd9e8e24b563d3de3cda99bdd9a75077f1a7e1aef",
+   "lines": 10,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "db3591c01fdd48842873eb02e4840bca760b1e2f72b492be3437bc53b9c7eb0b",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:NUMVAL-F"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "076-function-ord",
+   "name": "FUNCTION ORD",
+   "line": 2440,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "d1f990e3f6d284b743242801faa5fd359c263fbc18dd92735e264ee2e62d2e5e",
+   "lines": 9,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "a799afc016751ec71d0d7f1e572efcabada93618c1b642738bec8fca3ae036c7",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:ORD"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "077-function-ord-max",
+   "name": "FUNCTION ORD-MAX",
+   "line": 2462,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "93f437b919e2029579d9c24400995a43f4d087b8833245da2441a7b12a5bd0d3",
+   "lines": 9,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "9cc0d4f6a8c2d2044eb24b9b071002bdb9ab05caefdfcb615854b4decf1b07b4",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:ORD-MAX"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "078-function-ord-min",
+   "name": "FUNCTION ORD-MIN",
+   "line": 2484,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "c3439ed58fed8a83e66ff1d4944366eb116b6d1f84bc381c9c12f94075e10e1d",
+   "lines": 9,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "768d13adfe2828b25a1e6a111fddc4196af30fc614e97855c319dac32ae28a54",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:ORD-MIN"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "079-function-pi",
+   "name": "FUNCTION PI",
+   "line": 2506,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "1caf7316f3dcd6ca73e3096a1236fe39a29ec8cb26d13de31c73583b5596bbf0",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:PI"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "080-function-present-value",
+   "name": "FUNCTION PRESENT-VALUE",
+   "line": 2530,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "3f6af49034fc24f0ee5d45ca892172ecced21d4ac0242a55645360d5610dd6c6",
+   "lines": 9,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "4a9ae7d3d87c70489f4464ff18c7708f2428ab1bbfc8458dc52fa0a4e2ba0f4b",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:PRESENT-VALUE"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "082-function-range",
+   "name": "FUNCTION RANGE",
+   "line": 2576,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "e903a8e580c8670ae9cac93073904fd9db5259b6378461e6e51ad08657c67d69",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:COMP-5",
+    "function:RANGE"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "083-function-rem-valid",
+   "name": "FUNCTION REM (valid)",
+   "line": 2600,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "0ebffcbc2b819b08db79ede4c92f346da1d8ddf65b1953653a3e607c79690913",
+   "lines": 12,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:COMP-5"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "084-function-rem-invalid",
+   "name": "FUNCTION REM (invalid)",
+   "line": 2623,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "f622bbe6bcf6c8284f8d41d781df6aee1326df4877076f88deb675c1b305a950",
+   "lines": 20,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:COMP-5",
+    "function:EXCEPTION-STATUS"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "085-function-reverse",
+   "name": "FUNCTION REVERSE",
+   "line": 2654,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "1f936a1a4d178a1a6593e30a7899d4315df80401edc2d01f47f7c7615b228b97",
+   "lines": 14,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_functions",
+   "id": "086-function-reverse-with-reference-modding",
+   "name": "FUNCTION REVERSE with reference modding",
+   "line": 2679,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "2cadbbc3f29cfbe928bb28019a71a55e263635440b6a630a644d6f3eed6111ec",
+   "lines": 14,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_functions",
+   "id": "087-function-seconds-from-formatted-time",
+   "name": "FUNCTION SECONDS-FROM-FORMATTED-TIME",
+   "line": 2704,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "7cd7700a5ca0e047c29643b37233de0c08f26886ad8d729184de56b21ad8d98f",
+   "lines": 56,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:COMP-5",
+    "function:SECONDS-FROM-FORMATTED-TIME"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "089-function-sign",
+   "name": "FUNCTION SIGN",
+   "line": 2795,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "cb6af886cd519c66e3304c39d2e4c8669f4b9cded29149ba3811244a57eb6d21",
+   "lines": 28,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:BINARY-LONG",
+    "word:SIGNED",
+    "function:SIGN"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "090-function-sin",
+   "name": "FUNCTION SIN",
+   "line": 2834,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "56711bce61c86030c3e1ab8a92350cffb2c41f096029a5179b680b37be710b90",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:SIN"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "091-function-sqrt",
+   "name": "FUNCTION SQRT",
+   "line": 2858,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "f8189f2b4342318a91f8a179a383e5794f0592e4bd88e1458fe18b60194ab6ce",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:SQRT"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "092-function-standard-deviation",
+   "name": "FUNCTION STANDARD-DEVIATION",
+   "line": 2882,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "850ef5090129ebe68503ddfaa9ba5b96e2eb227fbc397ef6931413de64b6b157",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:STANDARD-DEVIATION"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "093-function-stored-char-length",
+   "name": "FUNCTION STORED-CHAR-LENGTH",
+   "line": 2906,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "9cb54e00d431be8f7dc1eaaad06380f8627700838a550aff2f6cebdc4ba7ea51",
+   "lines": 15,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:BINARY-LONG",
+    "function:STORED-CHAR-LENGTH"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "094-function-substitute",
+   "name": "FUNCTION SUBSTITUTE",
+   "line": 2932,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "2d3e0376c3313d8fa2e781eb9c5b2d9e19742dc480dc4eb300206348b9dd69da",
+   "lines": 18,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP",
+    "STRING"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:SUBSTITUTE"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "095-function-substitute-with-reference-modding",
+   "name": "FUNCTION SUBSTITUTE with reference modding",
+   "line": 2961,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "988032be2bf5f1cb881d6d53998e118fcf89de4e036df384bc102acffcb84096",
+   "lines": 17,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:SUBSTITUTE"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "096-function-substitute-case",
+   "name": "FUNCTION SUBSTITUTE-CASE",
+   "line": 2989,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "09b59ee1e76ab6dfe269af87ecb2863b74687e91b37a14986eab5a931f4aa868",
+   "lines": 16,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:SUBSTITUTE-CASE"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "097-function-substitute-case-with-reference-mod",
+   "name": "FUNCTION SUBSTITUTE-CASE with reference mod",
+   "line": 3016,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "82c268f7e24d6ea7e36e72904f4265524b80aab6718ed8531da9462c6cfecbc0",
+   "lines": 17,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:SUBSTITUTE-CASE"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "098-function-sum",
+   "name": "FUNCTION SUM",
+   "line": 3044,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "b428ac51fc3fb3254b6002c55787f96add245f394fc3469f0c624782353c979c",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:BINARY-LONG",
+    "function:SUM"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "099-function-tan",
+   "name": "FUNCTION TAN",
+   "line": 3068,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "e37d9a4788598d9cdef132e46715f10cd29e49903acf6a39e31277b3da99ba69",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:TAN"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "100-function-test-date-yyyymmdd",
+   "name": "FUNCTION TEST-DATE-YYYYMMDD",
+   "line": 3092,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "b616c753ecc3bd32744f3cd5c31a928045e9abc28d2a0f5b8dcffbf7ca894484",
+   "lines": 9,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "62a1118cf856d3dd13c25841e30ebb8bd9ae6d172cbd6e0eaaf8efc1ae8ff39c",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:TEST-DATE-YYYYMMDD"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "101-function-test-day-yyyyddd",
+   "name": "FUNCTION TEST-DAY-YYYYDDD",
+   "line": 3114,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "f3617bff72f5de069a9d1e16215568a153b021d8bc43f39d143164c9bae75d4a",
+   "lines": 9,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "768d13adfe2828b25a1e6a111fddc4196af30fc614e97855c319dac32ae28a54",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:TEST-DAY-YYYYDDD"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "102-function-test-formatted-datetime-with-dates",
+   "name": "FUNCTION TEST-FORMATTED-DATETIME with dates",
+   "line": 3136,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "6a01bfe1bf1f2c5f4b6f2acba9448c2cb47fa0769a877c0d04dc847c0b087b63",
+   "lines": 116,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:TEST-FORMATTED-DATETIME"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "103-function-test-formatted-datetime-with-times",
+   "name": "FUNCTION TEST-FORMATTED-DATETIME with times",
+   "line": 3263,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "7149b84e12e3c27056a84d0e830a9b8df08b0d3c41a4afcb2fde26ad4fd73d0d",
+   "lines": 70,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:TEST-FORMATTED-DATETIME"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "104-function-test-formatted-datetime-with-datetimes",
+   "name": "FUNCTION TEST-FORMATTED-DATETIME with datetimes",
+   "line": 3344,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "41d0416e3d723920201ccae36264505e9bf3fe371ea013a5b2b5d7ea38f46d06",
+   "lines": 42,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:TEST-FORMATTED-DATETIME"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "105-function-test-formatted-datetime-dp-comma",
+   "name": "FUNCTION TEST-FORMATTED-DATETIME DP.COMMA",
+   "line": 3397,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "3a61977ef5b4842390b31a179692709e6df9fb20cd8de88bf9228ac771257bea",
+   "lines": 30,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:COMMA",
+    "word:CONFIGURATION",
+    "word:DECIMAL-POINT",
+    "word:SPECIAL-NAMES",
+    "function:TEST-FORMATTED-DATETIME"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "106-function-test-numval",
+   "name": "FUNCTION TEST-NUMVAL",
+   "line": 3438,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "d3dc638bc4415111d4ec3be745e98a5b9d68619081b68cebe42d5c56b986380e",
+   "lines": 87,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:TEST-NUMVAL"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "107-function-test-numval-c",
+   "name": "FUNCTION TEST-NUMVAL-C",
+   "line": 3536,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "742bd2e246f1490109ace67010f7ed16e819b6ae885e2581f6b9e6ec35e68dc6",
+   "lines": 87,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:TEST-NUMVAL-C"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "108-function-test-numval-f",
+   "name": "FUNCTION TEST-NUMVAL-F",
+   "line": 3634,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "523108d353eaf79955ed904410157a0120b88cfbfa4dab86145ab8003ddeedad",
+   "lines": 87,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:TEST-NUMVAL-F"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "109-function-trim",
+   "name": "FUNCTION TRIM",
+   "line": 3732,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "6d2ccd042154c805f90dbfc7e59be81f8a3d0bd15ed844a7758e028db4b28a73",
+   "lines": 12,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "36a6eded1ba4ec08bdd9d341b9950057b0e4ed5e55bfb2098bee510795f739c7",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_functions",
+   "id": "110-function-trim-with-reference-modding",
+   "name": "FUNCTION TRIM with reference modding",
+   "line": 3758,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "68ca2953273ebf806653ed0a6a56e27f876edfeac5a99229701fc68bc2b6cca5",
+   "lines": 12,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "8907a72668b8eb8279403fd37aa375c23f046f0f11e8f8a06751c7602e14a96e",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_functions",
+   "id": "111-function-trim-zero-length",
+   "name": "FUNCTION TRIM zero length",
+   "line": 3784,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "25517dc9f408ecb153ce4474e19e44a7cd04d47926cdecaddbc9579285d718a3",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "7720df2d0013ae651c8424a4e2a89d2afca4717ba7574cf234489e51069a61a1",
+   "features": [
+    "DISPLAY",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_functions",
+   "id": "112-function-upper-case",
+   "name": "FUNCTION UPPER-CASE",
+   "line": 3811,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "ce1f4a723049b77d68436484e3b1263c5def98b44960e6fd69692ce16a29779d",
+   "lines": 14,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_functions",
+   "id": "113-function-upper-case-with-reference-modding",
+   "name": "FUNCTION UPPER-CASE with reference modding",
+   "line": 3836,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "97a69f24d46f60f908a606bef2bce078660f3e30b78215f71fb5c90a1d761b71",
+   "lines": 14,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_functions",
+   "id": "114-function-variance",
+   "name": "FUNCTION VARIANCE",
+   "line": 3861,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "f99c1a6b22a09888fd70c4ad77f1515a1053d27c74ab1b8b4707baa528c85a88",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:COMP-5",
+    "function:VARIANCE"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "116-function-year-to-yyyy",
+   "name": "FUNCTION YEAR-TO-YYYY",
+   "line": 3939,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "cb379be1a2c1aee8afb692a6d97780b21b98b2de2413188ea2de2cf8a031ef2b",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:BINARY-LONG",
+    "function:YEAR-TO-YYYY"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "121-user-defined-function-with-without-parameter",
+   "name": "User-Defined FUNCTION with/without parameter",
+   "line": 4126,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "b189914d7c8da2e5bbfbc1de3ddc61a0938351de1c8f77bdb5e4409483fa754b",
+   "lines": 40,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "ADD",
+    "DISPLAY",
+    "GOBACK",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "not-single-program",
+    "word:CONFIGURATION",
+    "word:FUNCTION-ID",
+    "word:GOBACK",
+    "word:LINKAGE",
+    "word:PROGRAM",
+    "word:REPOSITORY",
+    "word:RETURNING",
+    "word:USING",
+    "function:WITHOUTPAR",
+    "function:WITHPAR"
+   ]
+  },
+  {
+   "suite": "run_functions",
+   "id": "122-udf-in-compute",
+   "name": "UDF in COMPUTE",
+   "line": 4177,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "aaf9eccecf7db79ccc1e174b39cf8e9ae95367000a08036f8bb18e7db1368e8d",
+   "lines": 30,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "14993db977ff54ff86b0c447cbf330d1718c108468ea0f0fe2ec1fbfdb73af2b",
+   "features": [
+    "COMPUTE",
+    "DISPLAY",
+    "MOVE"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "not-single-program",
+    "word:CONFIGURATION",
+    "word:FUNCTION-ID",
+    "word:LINKAGE",
+    "word:PROGRAM",
+    "word:REPOSITORY",
+    "word:RETURNING",
+    "function:FUNC"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "001-display-literals",
+   "name": "DISPLAY literals",
+   "line": 24,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "f4c7904a5530ab59b144a49af11a01998023ce4a9ae04279fe45fa2260b1a6a6",
+   "lines": 35,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "d3abe6ebda46b53d5dab3d313084d16e6bb4ab61a3e00855c1c3faa9cedf9562",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "special-literal",
+    "float-literal",
+    "literal-adjacent-to-word"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "002-display-literals-decimal-point-is-comma",
+   "name": "DISPLAY literals, DECIMAL-POINT is COMMA",
+   "line": 86,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "bc651c2c4485bd471c72576eaac1ce950507a89d8d209193480dacd6aacd32a2",
+   "lines": 21,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "44d3ddb643c50831a969aa2f613b67a70aad1b0e87b75d503509847c34cccdfb",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "float-literal",
+    "word:COMMA",
+    "word:CONFIGURATION",
+    "word:DECIMAL-POINT",
+    "word:SPECIAL-NAMES"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "004-display-data-items-with-value-clause",
+   "name": "DISPLAY data items with VALUE clause",
+   "line": 166,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "48a991345859aef9a48992aa6936997ab7717116bd592e2b38aba6d15f10b5a2",
+   "lines": 28,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "2224b2b945c2675eaf947d01b9da86f69c6c4242010e26d048630eefeeb272b8",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "005-display-data-items-with-move-statement",
+   "name": "DISPLAY data items with MOVE statement",
+   "line": 213,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "a6f2ee8e9f8333a317103f41853ef377a607064ad84945408a5588e519efd618",
+   "lines": 35,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "2224b2b945c2675eaf947d01b9da86f69c6c4242010e26d048630eefeeb272b8",
+   "features": [
+    "DISPLAY",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "006-move-to-edited-item-1",
+   "name": "MOVE to edited item (1)",
+   "line": 267,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "05f6d1fed154a11625951ad73590c002e7d85042e39711b9d9cb47622928ce27",
+   "lines": 32,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "5c74e2d68b51c19f2d9bdcdbebe2397895049baeeb02d69be33116bea355919d",
+   "features": [
+    "DISPLAY",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "007-move-to-edited-item-2",
+   "name": "MOVE to edited item (2)",
+   "line": 316,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "91534433df0944efa037c882694977d68ed16d764f2b809fe9bb4fac2c2e8135",
+   "lines": 32,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "cefd30091a9bcc95cb8c033cc48ed69d2edc9413b6bf127175cbac3f942ffd51",
+   "features": [
+    "DISPLAY",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "008-move-to-item-with-simple-and-floating-insertion",
+   "name": "MOVE to item with simple and floating insertion",
+   "line": 365,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "7b658a1f4295c6b49162403f87d92983c1d6d9531fa05951ed6c2f5b62883b85",
+   "lines": 20,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "3cb341992666dea1e8b6413d50316238c21cf14e2b9669fe2a5f7f7ad03f85ed",
+   "features": [
+    "DISPLAY",
+    "MOVE"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "009-move-to-justified-item",
+   "name": "MOVE to JUSTIFIED item",
+   "line": 400,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "5be2135923167c4f20e6113cf3b640442a632a9936c5137621f7d9ad788d2128",
+   "lines": 28,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "602339f21077f8cad3e42630f6aa33fad78f9905f0fa40d1d21408098280451f",
+   "features": [
+    "DISPLAY",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "pic:S9(04)PP",
+    "word:COMP-5"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "010-move-integer-literal-to-alphanumeric",
+   "name": "MOVE integer literal to alphanumeric",
+   "line": 445,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "cd7769c31bde20d46b5a0ff77cfbd7b437669ff931058cb5594f237f6c5ffb41",
+   "lines": 11,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "66e21e6e03276211607784b64fc91b89758f543810d069aa11bf8f21c1cd85c3",
+   "features": [
+    "DISPLAY",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "011-compare-float-long-with-floating-point-literal",
+   "name": "Compare FLOAT-LONG with floating-point literal",
+   "line": 470,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "68629fbf2be94b1abe6b56b4ccd2a5055b52bbe1bc61109b79d2e97ddc49a88b",
+   "lines": 42,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "float-literal",
+    "word:FLOAT-LONG"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "012-check-for-equality-of-float-short-float-long",
+   "name": "Check for equality of FLOAT-SHORT / FLOAT-LONG",
+   "line": 523,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "b335f49b6e45b298198db7476436355c2a0bbce382054185a30b85e6cded061a",
+   "lines": 112,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "continuation-line",
+    "word:FLOAT-LONG",
+    "word:FLOAT-SHORT",
+    "word:ID",
+    "word:NUMBERS",
+    "word:OF"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "014-overlapping-move",
+   "name": "Overlapping MOVE",
+   "line": 747,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "36e7a7b08abf7038447e5529b4e87587c141835ca2e356b500de3859327d51a4",
+   "lines": 24,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "ffa206bfaec77ca2d98ddbec5bbaa961a2017aa673a131561478a9bf6c19b938",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "016-alphabetic-test",
+   "name": "ALPHABETIC test",
+   "line": 828,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "3922943e2e677a91330f63c65f95f10d67d6deb3d1d5f12fafdb9b6506a9802b",
+   "lines": 21,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "special-literal",
+    "literal-adjacent-to-word"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "017-alphabetic-upper-test",
+   "name": "ALPHABETIC-UPPER test",
+   "line": 860,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "b0d628145d02263ee811adad21b7170319d19ebe0d066af0a3a7be68e59f635f",
+   "lines": 21,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "special-literal",
+    "literal-adjacent-to-word",
+    "word:ALPHABETIC-UPPER"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "018-alphabetic-lower-test",
+   "name": "ALPHABETIC-LOWER test",
+   "line": 892,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "90ebe20bf7dd016c034b3a0e2a9651ab7b329e1cdffd40b94ec550d74e4949e1",
+   "lines": 21,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "special-literal",
+    "literal-adjacent-to-word",
+    "word:ALPHABETIC-LOWER"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "023-function-with-variable-length-returning-item",
+   "name": "function with variable-length RETURNING item",
+   "line": 1187,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "cd121fca755a9477c4007822fc0f9e3629eeb71c88ac4bad615acb8509b646e0",
+   "lines": 64,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "GOBACK",
+    "IF",
+    "MOVE"
+   ],
+   "tags": [
+    "has-skip-if"
+   ],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "not-single-program",
+    "special-literal",
+    "literal-adjacent-to-word",
+    "word:ANY",
+    "word:BINARY-LONG",
+    "word:CONFIGURATION",
+    "word:DEPENDING",
+    "word:FUNCTION-ID",
+    "word:GOBACK",
+    "word:LENGTH",
+    "word:LINKAGE",
+    "word:PROGRAM",
+    "word:REFERENCE",
+    "word:REPOSITORY",
+    "word:RETURNING",
+    "word:USING",
+    "function:REPLY"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "038-separate-sign-positions-1",
+   "name": "Separate sign positions (1)",
+   "line": 1933,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "95f6083bdf919459e21885cbaeb9b28f0dd895554c05ef5bf57bac5c1acd51a9",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "3e650672512de18766c27e289b6b749925a8c6a4038e0d60acc86da519446744",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "040-context-sensitive-words-1",
+   "name": "Context sensitive words (1)",
+   "line": 1990,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "fa81c424858632ecc93a827319d29aca3a88a1bdca7092c6e484ba39f4cbebec",
+   "lines": 12,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+   "features": [
+    "DISPLAY",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:AS",
+    "word:BYTE-LENGTH",
+    "word:CONSTANT",
+    "word:OF"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "043-context-sensitive-words-4",
+   "name": "Context sensitive words (4)",
+   "line": 2061,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "b129030a729f57c7892bda1fc4065302669401d1bafc547ca232624c85aea4b0",
+   "lines": 14,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:CONFIGURATION",
+    "word:INTRINSIC",
+    "word:REPOSITORY",
+    "function:ALL"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "044-context-sensitive-words-5",
+   "name": "Context sensitive words (5)",
+   "line": 2086,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "f7845602a0dd01ad7586aaa595d42901c94863b09d5a468e332b401f36305764",
+   "lines": 12,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "program-id-clause",
+    "word:CONFIGURATION",
+    "word:RECURSIVE"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "045-context-sensitive-words-6",
+   "name": "Context sensitive words (6)",
+   "line": 2109,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "0dbb43492f78d9c273e41b0184ab3d8edb71e19196d0d2082fca7b7bd6d439e1",
+   "lines": 11,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:CONFIGURATION",
+    "word:NORMAL"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "046-context-sensitive-words-7",
+   "name": "Context sensitive words (7)",
+   "line": 2131,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "b4bc0540d571c972bce56555ef948e5f491649738387c7fa4c802ed48b4f54c0",
+   "lines": 16,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "6f4b6612125fb3a0daecd2799dfd6c9c299424fd920f9b308110a2c1fbd8f443",
+   "features": [
+    "COMPUTE",
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:AWAY-FROM-ZERO",
+    "word:CONFIGURATION",
+    "word:MODE"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "048-rounded-away-from-zero",
+   "name": "ROUNDED AWAY-FROM-ZERO",
+   "line": 2185,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "0269e2a17edbb233d8293a3e0c1fe70f92c16e9414472e0d9ddbbf78cb3b44e2",
+   "lines": 52,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "caef965a850cc3b5d1a7a1eb71930b09a1163a207129db33b464676c2a00ed8c",
+   "features": [
+    "COMPUTE",
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:AWAY-FROM-ZERO",
+    "word:MODE"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "049-rounded-nearest-away-from-zero",
+   "name": "ROUNDED NEAREST-AWAY-FROM-ZERO",
+   "line": 2248,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "fa41bf86c4d9edcd78e83ee298996a9f9ff857d2c0262c93b617cfd2727ed84e",
+   "lines": 52,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "31caf1b3308440bdaff0902f428ca121ce6cab3928461f435e7c55bd64019bfa",
+   "features": [
+    "COMPUTE",
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:MODE",
+    "word:NEAREST-AWAY-FROM-ZERO"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "050-rounded-nearest-even",
+   "name": "ROUNDED NEAREST-EVEN",
+   "line": 2311,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "83d6796065c35669f6bae7076fba36d5e578af7f745aa5b7b786d3ba196f0a53",
+   "lines": 52,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "ce391979726de41b67ecf1449683d973193a287ab981b92e1da536f3ab131322",
+   "features": [
+    "COMPUTE",
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:MODE",
+    "word:NEAREST-EVEN"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "051-rounded-nearest-toward-zero",
+   "name": "ROUNDED NEAREST-TOWARD-ZERO",
+   "line": 2374,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "9d80887ac9186c87c088882a40a580d7c061935b727b01b854358c23d5f9b896",
+   "lines": 52,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "434f23b2dd6243dccf6f743e9af1fc6c69a71d15b8485375a0b08797d3c5a005",
+   "features": [
+    "COMPUTE",
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:MODE",
+    "word:NEAREST-TOWARD-ZERO"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "052-rounded-toward-greater",
+   "name": "ROUNDED TOWARD-GREATER",
+   "line": 2437,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "b43c6288ee0b032927539303cd0619c39bc861dd3ce8f151394e730a6d188d22",
+   "lines": 52,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "465f8556a7808c8c5ae05e153f5163d5f715b0ef5b49755827d73f746dbfe22c",
+   "features": [
+    "COMPUTE",
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:MODE",
+    "word:TOWARD-GREATER"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "053-rounded-toward-lesser",
+   "name": "ROUNDED TOWARD-LESSER",
+   "line": 2500,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "783121bff65ae640db1601b65257966bbb54a1496d560e3dc269a59ca2fbaf17",
+   "lines": 52,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "f6cd3aef2d233e116a673f1056e167004ad7b709a6847f8c56abbef0abd3834c",
+   "features": [
+    "COMPUTE",
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:MODE",
+    "word:TOWARD-LESSER"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "054-rounded-truncation",
+   "name": "ROUNDED TRUNCATION",
+   "line": 2563,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "63aa2ad7bc340515604d711f80f7d89f3f84d9cb49b6a24e378e1e9011db4a31",
+   "lines": 52,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "89fb55e4eb3e5e5dc0aa528c6b46b9c3cf2915e6df82f718d93490042c5f59a9",
+   "features": [
+    "COMPUTE",
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:MODE",
+    "word:TRUNCATION"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "055-numeric-operations-1",
+   "name": "Numeric operations (1)",
+   "line": 2626,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "8440367f3cd4bebc59ce7d7a15c16e89d441e0df9f88e037084c46e836bce8be",
+   "lines": 33,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "ADD",
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP",
+    "SUBTRACT"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "056-numeric-operations-2",
+   "name": "Numeric operations (2)",
+   "line": 2670,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "7ff4c6a61c14ac32e649781040b32397107cc19e9716929faec8218bbb57fca4",
+   "lines": 290,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "ADD",
+    "DISPLAY",
+    "GOBACK",
+    "IF",
+    "MOVE",
+    "SUBTRACT"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:GOBACK"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "057-numeric-operations-3",
+   "name": "Numeric operations (3)",
+   "line": 2976,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "ed2453f318cf696d6b4e14d311687dc4843af597b52d306edf4250b47780dd4d",
+   "lines": 290,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "ADD",
+    "DISPLAY",
+    "GOBACK",
+    "IF",
+    "MOVE",
+    "SUBTRACT"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:GOBACK"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "058-numeric-operations-4",
+   "name": "Numeric operations (4)",
+   "line": 3282,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "5c60b45ecc6c80c45485a0d20b48252bc7f1940fa2416c645eb6c54618eb88c9",
+   "lines": 290,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "ADD",
+    "DISPLAY",
+    "GOBACK",
+    "IF",
+    "MOVE",
+    "SUBTRACT"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:GOBACK"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "059-numeric-operations-5",
+   "name": "Numeric operations (5)",
+   "line": 3588,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "bde7b4e2c3ca06ac7f0c936ab093fd69f8d7bdeaf020f7433e25fd91e445fbcd",
+   "lines": 290,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "ADD",
+    "DISPLAY",
+    "GOBACK",
+    "IF",
+    "MOVE",
+    "SUBTRACT"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:COMP-5",
+    "word:GOBACK"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "061-numeric-operations-7",
+   "name": "Numeric operations (7)",
+   "line": 3963,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "a892d55e1c4d42f88c12ce8661a9e23ef25340ccddac54d9643d23770ce1179a",
+   "lines": 281,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "ADD",
+    "COMPUTE",
+    "DISPLAY",
+    "GOBACK",
+    "IF",
+    "MOVE"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "level-66-78",
+    "word:COMP-5",
+    "word:GOBACK"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "062-numeric-operations-8",
+   "name": "Numeric operations (8)",
+   "line": 4255,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "91759ba6080e1baf9eaaf2e59646dbd9568bfba6a73ba59a567c12670dd8cda5",
+   "lines": 35,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "COMPUTE",
+    "DISPLAY",
+    "GOBACK",
+    "IF"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:GOBACK"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "063-add-corresponding",
+   "name": "ADD CORRESPONDING",
+   "line": 4305,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "dae478c9ab4f357c8dae11b966ab9271615ce8f520256cc4fcb05ec7375a574c",
+   "lines": 37,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "ADD",
+    "DISPLAY",
+    "IF",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:BINARY-CHAR",
+    "word:BINARY-LONG",
+    "word:CORRESPONDING",
+    "word:FLOAT-SHORT",
+    "word:IN"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "064-add-corresponding-no-match",
+   "name": "ADD CORRESPONDING no match",
+   "line": 4353,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "18f80ee7214f2cdeeb5131c820e440f65f0da406ff4fb3bc0a5586e3e34222d3",
+   "lines": 37,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "STOP",
+    "SUBTRACT"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:BINARY-CHAR",
+    "word:CORRESPONDING",
+    "word:FLOAT-SHORT",
+    "word:IN"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "065-sync-in-occurs",
+   "name": "SYNC in OCCURS",
+   "line": 4403,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "f6c907a77f478290351c2ec0c829ae3e18de3feab20980aab5ebf78c481bc5be",
+   "lines": 27,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "2ae522bb97338760fc52f6da2fb90e3aaf9f613b97ab06319f259f32b81cf85c",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "SET",
+    "SUBTRACT"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "directive",
+    "word:POINTER",
+    "word:ADDRESS",
+    "word:BINARY-DOUBLE",
+    "word:BINARY-LONG",
+    "word:OF",
+    "word:SYNC",
+    "word:UNSIGNED"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "066-88-level-with-thru",
+   "name": "88 level with THRU",
+   "line": 4443,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "777e561ad6afd9116b32ce167b6b0cc7bfec1232cb82f2719111a9b07435a913",
+   "lines": 84,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "SET",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "067-88-level-with-filler",
+   "name": "88 level with FILLER",
+   "line": 4538,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "b4e23a7c4a521eebed5abd74134bf407125e7f6a37c90dbe135e9826fe2656e6",
+   "lines": 18,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "SET",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "068-88-level-with-false-is-clause",
+   "name": "88 level with FALSE IS clause",
+   "line": 4567,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "066da3304724c336f074cf66edb244e99558fafef9595bd9a247d7577d699ec2",
+   "lines": 17,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "SET",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:FALSE"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "069-blank-when-zero",
+   "name": "BLANK WHEN ZERO",
+   "line": 4595,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "c7bb061f60d5e5c426898a508b1ddcc6afc9b3cc163fb8c9787a57cf557f80c1",
+   "lines": 15,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "3838e5c59283b8ed399601bfee4ad6be0ccc56b77b1fa9c9b2668936a220f603",
+   "features": [
+    "DISPLAY",
+    "MOVE"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "070-multiply-by-literal-in-initial-program",
+   "name": "MULTIPLY BY literal in INITIAL program",
+   "line": 4625,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "7f959aa0467e4f8907fb6569ec2f49fa68c5edd10e2bcfa2347e96ea935877eb",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "MOVE",
+    "MULTIPLY"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "program-id-clause"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "071-debugging-lines-not-active",
+   "name": "debugging lines (not active)",
+   "line": 4649,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "629a09691da06066a7063f363b56f075e65387a213fe2a24817af7f09485acbd",
+   "lines": 11,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "debugging-line"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "073-debugging-lines-with-debugging-mode",
+   "name": "debugging lines (WITH DEBUGGING MODE)",
+   "line": 4695,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "1a0add7e77452146fdf93e1133545581103acba1bcfc921036019300a52d3b45",
+   "lines": 14,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "07c9da9274ac299f3d6560e239b53ef54bc351d321416cea04ac3baeed26ba5f",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "debugging-line",
+    "word:CONFIGURATION",
+    "word:DEBUGGING",
+    "word:MODE",
+    "word:SOURCE-COMPUTER",
+    "word:UPON"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "074-debugging-lines-free-format-not-active",
+   "name": "debugging lines, free format (not active)",
+   "line": 4721,
+   "source": "prog.cob",
+   "format": "free",
+   "sha256": "0c64d04fcb4e020d932c411413896b8a844ad74afcfdb913aaccb59d2d08d7df",
+   "lines": 11,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [
+    "free-format"
+   ],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "free-format",
+    "directive"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "087-abbreviated-expressions",
+   "name": "Abbreviated Expressions",
+   "line": 5277,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "b9d3e7e0d5b4160e9df1622c67edebe87af7a6fb8885422c942a75cd9b51b447",
+   "lines": 76,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "3ef1d835680e12cd7c6ccfc4bbdaa568dd8b4a7db06c6a01090202631a98b23a",
+   "features": [
+    "ADD",
+    "DISPLAY",
+    "IF",
+    "PERFORM",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:CONFIGURATION",
+    "word:OFF",
+    "word:SPECIAL-NAMES"
+   ]
+  },
+  {
+   "suite": "run_fundamental",
+   "id": "088-integer-arithmetic-on-floating-point-var",
+   "name": "integer arithmetic on floating-point var",
+   "line": 5383,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "64cc0269b9e2729c18a6a35cb847ea99463c341f0b864a488feef3cc22b55045",
+   "lines": 32,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "ADD",
+    "DISPLAY",
+    "DIVIDE",
+    "IF",
+    "MOVE",
+    "MULTIPLY",
+    "SUBTRACT"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:FLOAT-SHORT"
+   ]
+  },
+  {
+   "suite": "run_initialize",
+   "id": "001-initialize-group-entry-with-occurs",
+   "name": "INITIALIZE group entry with OCCURS",
+   "line": 27,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "1a5e9a5778fda0d5a4f7f885f517f27187a9793dcf53320405b1f71a6fdb5fa0",
+   "lines": 17,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "INITIALIZE",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_initialize",
+   "id": "002-initialize-occurs-with-numeric-edited",
+   "name": "INITIALIZE OCCURS with numeric edited",
+   "line": 55,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "010e02ff3eeb14c9fd1e5a517473a176b00314be2751e72d62b5aed4fc798eeb",
+   "lines": 22,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "INITIALIZE",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_initialize",
+   "id": "003-initialize-occurs-with-sign-leading-trailing",
+   "name": "INITIALIZE OCCURS with SIGN LEADING / TRAILING",
+   "line": 88,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "f497f4f330bda6c364d280a3e61851522dca6d363e2eb045d460b046b57407da",
+   "lines": 57,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "1ca3952b4099fcb5092263ace8a8df03066875af2381a13416f685c076cd2012",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "INITIALIZE",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:CHARACTER"
+   ]
+  },
+  {
+   "suite": "run_initialize",
+   "id": "004-initialize-complex-group-1",
+   "name": "INITIALIZE complex group (1)",
+   "line": 159,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "b89573437b2722bf644350eb26d9a521396b891226fff32dc28854f9103e19bf",
+   "lines": 17,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "INITIALIZE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_initialize",
+   "id": "005-initialize-complex-group-2",
+   "name": "INITIALIZE complex group (2)",
+   "line": 187,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "d0aa9ca71fb73aa1ba331e0c974ee0a910a9829c7ce31f3e1d1260eeba5764b3",
+   "lines": 17,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "INITIALIZE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_initialize",
+   "id": "007-initialize-with-redefines",
+   "name": "INITIALIZE with REDEFINES",
+   "line": 325,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "9c692dbe4862fb9d0a37f89a104a8400c788456ac1bdeee234cc9c9e7828baa8",
+   "lines": 16,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "INITIALIZE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_initialize",
+   "id": "008-initialize-with-filler",
+   "name": "INITIALIZE with FILLER",
+   "line": 352,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "e8253a33bb3f37849a638561de5eeb9f4274297979bd41b827e90a4e2ce21f88",
+   "lines": 56,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "INITIALIZE",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_initialize",
+   "id": "009-initialize-of-external-data-items",
+   "name": "INITIALIZE of EXTERNAL data items",
+   "line": 419,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "49fb05b09fbb09fc9e25e978c96bc4773efa0f0c09c2c4e13c1e1292528e15d0",
+   "lines": 40,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "INITIALIZE",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:EXTERNAL"
+   ]
+  },
+  {
+   "suite": "run_initialize",
+   "id": "010-initialize-with-reference-modification",
+   "name": "INITIALIZE with reference modification",
+   "line": 470,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "cbe7015fbe4f79a22bf3e084a870cebeeada4aa9dfc1f655521bd1d59db2f822",
+   "lines": 25,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "INITIALIZE",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "001-comma-separator-without-space",
+   "name": "Comma separator without space",
+   "line": 23,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "53f91362d17ddaf33f60f210acc86f51f38987d17a34623b6588d75f0da0fe6f",
+   "lines": 7,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "f6e0a1e2ac41945a9aa7ff8a8aaa0cebc12a3bcc981a929ad5cf810a090e11ae",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "002-decimal-point-is-comma-1",
+   "name": "DECIMAL-POINT is COMMA (1)",
+   "line": 44,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "b80593652146631a4c9aa412b4d10756dc79c35f91c02965e88900f4eecf43a1",
+   "lines": 15,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "ffc0e4b1548fa15ffbdcb626739699ac715f6f6c7835eaba095bbd6ea945c29e",
+   "features": [
+    "DISPLAY",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:COMMA",
+    "word:CONFIGURATION",
+    "word:DECIMAL-POINT",
+    "word:SPECIAL-NAMES"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "003-decimal-point-is-comma-2",
+   "name": "DECIMAL-POINT is COMMA (2)",
+   "line": 72,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "c6bdac9996d8c398bbe5b007b3fec868dff5b2a9f549fb34785fcc39d0dbd9d5",
+   "lines": 15,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "5c068b1d4acb060451233933e447365ce71adcf9afb888594aadef061cfa7431",
+   "features": [
+    "DISPLAY",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:COMMA",
+    "word:CONFIGURATION",
+    "word:DECIMAL-POINT",
+    "word:SPECIAL-NAMES"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "004-decimal-point-is-comma-3",
+   "name": "DECIMAL-POINT is COMMA (3)",
+   "line": 100,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "e0edfa5565d804e851ddb78506e6d4a6ba0ab8a9c453474fe3d6b7be259a744b",
+   "lines": 15,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "4d8162f22fa464d6f92c6726cbdbd8619b9da26f95d0fc1a2a8d0b81315610b0",
+   "features": [
+    "DISPLAY",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:COMMA",
+    "word:CONFIGURATION",
+    "word:DECIMAL-POINT",
+    "word:SPECIAL-NAMES"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "005-decimal-point-is-comma-4",
+   "name": "DECIMAL-POINT is COMMA (4)",
+   "line": 128,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "039b7b5023bc00aa6ceeca6c71ff569e8bdcc02974a1ceb3d3554037f562cf4b",
+   "lines": 15,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "f33afc223c32e357f2182d30ff4f1a8b80d05d44f4eacafa8db3beeefb5d52f5",
+   "features": [
+    "DISPLAY",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:COMMA",
+    "word:CONFIGURATION",
+    "word:DECIMAL-POINT",
+    "word:SPECIAL-NAMES"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "006-decimal-point-is-comma-5",
+   "name": "DECIMAL-POINT is COMMA (5)",
+   "line": 156,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "7d86de13c48583708ea28d88a554ac4f8e77539e5b70dadee3411de6fa4a7d36",
+   "lines": 20,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "ac40dd172ed74855d0fc916a6232122f8115634aba70f7eb0dfb24cddba6093d",
+   "features": [
+    "COMPUTE",
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:COMMA",
+    "word:CONFIGURATION",
+    "word:DECIMAL-POINT",
+    "word:SPECIAL-NAMES"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "007-currency-sign",
+   "name": "CURRENCY SIGN",
+   "line": 190,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "f37bb885087780d09778a5da9b0394bfc3c7389c4a44f85eab023466e80b31a1",
+   "lines": 19,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "f63dbffccc256452a40f34a15f65dbdc6ff8400bdd7d75455b093eb75fa0a292",
+   "features": [
+    "DISPLAY",
+    "GOBACK",
+    "MOVE"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "pic:Y(6)9.99",
+    "word:CONFIGURATION",
+    "word:CURRENCY",
+    "word:GOBACK",
+    "word:PROGRAM",
+    "word:SPECIAL-NAMES"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "014-move-to-itself",
+   "name": "MOVE to itself",
+   "line": 528,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "53619c46ebe514ef0c7016dade069bf12eeea4f9e8c2e0153921b692b5aa2a04",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "015-move-with-refmod",
+   "name": "MOVE with refmod",
+   "line": 554,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "2943494d751669ee1640b6294cda1a030fb8b5c73409ae34869d7361ac5d6c61",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "016-move-with-refmod-variable",
+   "name": "MOVE with refmod (variable)",
+   "line": 578,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "11654780bb0cf928b7ed3d02dfc9221414e3d9b051d28d2440ce3789ff782b91",
+   "lines": 15,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "017-move-with-group-refmod",
+   "name": "MOVE with group refmod",
+   "line": 604,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "ad43866ab7c408d3129a9754710d9220f0e297dceecc4e66064d8a1801a5a18a",
+   "lines": 14,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "020-move-z-literal",
+   "name": "MOVE Z'literal'",
+   "line": 690,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "fb759367bc7487324c20f27a5719c9434b24787ce7f314806e78eb98408b22fc",
+   "lines": 31,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "special-literal",
+    "literal-adjacent-to-word"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "021-floating-continuation-indicator",
+   "name": "Floating continuation indicator",
+   "line": 732,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "af339fe611073502a610b8ea4b0353c89bf55524a5cb8e4aeafbe8cfdcc43c1e",
+   "lines": 11,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e94cd381d23af2c30875257fc384d424e481454134b88dd8c5d3567a98bfdb36",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "literal-adjacent-to-word"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "022-fixed-continuation-indicator",
+   "name": "Fixed continuation indicator",
+   "line": 754,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "58be3eeeec45d3a1f2ac428b789f0ddf5c46de6d6f0aef1b3bd83fd747164c44",
+   "lines": 30,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "10eb2f0aa23ae13cd09b773c2af4805dd96ce59ba12afd7ab01f927755c66efc",
+   "features": [
+    "DISPLAY",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "continuation-line"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "023-concatenation-operator",
+   "name": "Concatenation operator",
+   "line": 796,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "989a96e0d2711e5b9897083ab17e36edf0c9ff0236d4917ad5cffd3299c74619",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "700bf08890eb308c5087bcd1d90208b92ea6c412055802115b4eb491307009b8",
+   "features": [
+    "DISPLAY",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "concatenation-operator"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "024-source-fixed-free-directives",
+   "name": "SOURCE FIXED/FREE directives",
+   "line": 820,
+   "source": "prog.cob",
+   "format": "free",
+   "sha256": "be5302e885489a35aab34b5de36a5df22e315b9fb0ddab48b6d6c369f443e4b2",
+   "lines": 24,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "143424f7c74ed3d9d31b9ef0db6ac449a11c858bfb7068340a50a24ca6953387",
+   "features": [
+    "DISPLAY",
+    "FREE",
+    "SET",
+    "STOP"
+   ],
+   "tags": [
+    "free-format"
+   ],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "free-format",
+    "directive",
+    "word:FIXED",
+    "word:FREE",
+    "word:SOURCE"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "025-turn-directive",
+   "name": "TURN directive",
+   "line": 856,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "a2afa3c87a1e0483272eb81fb6e7a1f66a1796a65d7d5a62becb61511c36a686",
+   "lines": 21,
+   "expected_exit": 1,
+   "expected_stdout_sha256": "233d26e97f6469a0a7e0369bfb9ff2504cc5e0037df310c7600d18d62deebce4",
+   "features": [
+    "DISPLAY"
+   ],
+   "tags": [
+    "test-expects-stderr",
+    "nonzero-exit"
+   ],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "directive",
+    "word:OFF"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "027-class-check-with-reference-modification",
+   "name": "Class check with reference modification",
+   "line": 919,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "26d83ebafbb4fad4dc9cb6fae3a1feb1ed9c46f2c328a23f3126e0bffca21310",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "028-index-and-parenthesized-expression",
+   "name": "Index and parenthesized expression",
+   "line": 943,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "217864a29d26e6928b0b0718bd37d99d575faf929c81c8cca5a2acf63d764c04",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "029-alphanumeric-and-binary-numeric",
+   "name": "Alphanumeric and binary numeric",
+   "line": 967,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "a9e191049a61e94daac35eef10604050a7c3b6749ff21b0eab37b2b7e97e7ca6",
+   "lines": 14,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "042-inspect-replacing-leading-zeros-by-spaces",
+   "name": "INSPECT REPLACING LEADING ZEROS BY SPACES",
+   "line": 1576,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "620d94993065e74cfef4cb9ce2f7f462184da0a88c17993ce6c7f236bb81fe53",
+   "lines": 11,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "INSPECT",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "043-inspect-no-repeat-conversion-check",
+   "name": "INSPECT No repeat conversion check",
+   "line": 1598,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "00bcdcb97158866aa4f8cca8190a8bab956250ec065e6f2b9888dc4b8098b54a",
+   "lines": 15,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "INSPECT",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "044-inspect-converting-alphabet",
+   "name": "INSPECT CONVERTING alphabet",
+   "line": 1624,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "5609b21500e4e810898c117144eb404f7e6d6ae77e14b7cfe5db657e1a823c11",
+   "lines": 23,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "f3cc8d52dcd011d88872da0770d2893a6267817fecdcc99e769a5eb20e3c26e5",
+   "features": [
+    "DISPLAY",
+    "GOBACK",
+    "INSPECT"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "special-literal",
+    "literal-adjacent-to-word",
+    "word:ALPHABET",
+    "word:ASCII",
+    "word:CONFIGURATION",
+    "word:EBCDIC",
+    "word:GOBACK",
+    "word:PROGRAM",
+    "word:SPECIAL-NAMES"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "045-inspect-converting-to-figurative-constant",
+   "name": "INSPECT CONVERTING TO figurative constant",
+   "line": 1659,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "f2416b955609f33ccce489c3372e240cec9e459b439df0eecc4c197a4c9c22a5",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "INSPECT",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "046-inspect-converting-null",
+   "name": "INSPECT CONVERTING NULL",
+   "line": 1683,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "9329fc8b78696dff6e9184e9cdb4e8ad471f854ca0e4fbd9e2b569a46f6e516e",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "INSPECT",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:NULL"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "047-inspect-converting-to-null",
+   "name": "INSPECT CONVERTING TO NULL",
+   "line": 1707,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "88db75befd709c68ca66de0beb77dbfbb8785b245d0b67c27e7e0aa0125b6b21",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "INSPECT",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:NULL"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "048-inspect-replacing-figurative-constant",
+   "name": "INSPECT REPLACING figurative constant",
+   "line": 1731,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "b5bd696cfa65327fd4ce7fb6521014f2db19dc3da4f0fd98ca84b0017fef3968",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "INSPECT",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "049-inspect-tallying-before",
+   "name": "INSPECT TALLYING BEFORE",
+   "line": 1755,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "2d13e1e4874b44fb8352695423859fc96b9a9e562a9765448ba987e2ceec1175",
+   "lines": 24,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "INSPECT",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:CHARACTERS"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "050-inspect-tallying-after",
+   "name": "INSPECT TALLYING AFTER",
+   "line": 1790,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "c6394573fc4457c517c3953d7861c810fd717bcadb581bd92a8ccefda0a8ff8d",
+   "lines": 24,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "INSPECT",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:CHARACTERS"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "051-inspect-replacing-trailing-zeros-by-spaces",
+   "name": "INSPECT REPLACING TRAILING ZEROS BY SPACES",
+   "line": 1825,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "d6426b3e911bd98d227a54a4e9ede910ce67f19e9f748ed2d6c6fab6ea987fcd",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "INSPECT",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "052-inspect-replacing-complex",
+   "name": "INSPECT REPLACING complex",
+   "line": 1849,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "b4c1d8b002678f387ef3f9df8f48610ef1cea011fda8beab58f73c64463a70e6",
+   "lines": 16,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "INSPECT",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "054-nested-perform",
+   "name": "Nested PERFORM",
+   "line": 1972,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "75984232e0ed3a71747b225814524467f8fa9093ca002afe5f76003b0e07467f",
+   "lines": 13,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "ff8e8b6e6355d8d0586312c1a16a1a731830f321ebfe348e63529787b6ad2dd7",
+   "features": [
+    "DISPLAY",
+    "PERFORM",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "055-perform-varying-by-0-2",
+   "name": "PERFORM VARYING BY -0.2",
+   "line": 1996,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "92a7a8ce96735d877a532c4a7bd35f7aa4ad1252030b65a72f3f501a2c518495",
+   "lines": 16,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "9b38b8f5877f2395b4361c1f68c059078ee9c0c8b0cbb22c97d2906e011e40a3",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "PERFORM",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "057-exit-perform",
+   "name": "EXIT PERFORM",
+   "line": 2054,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "7e161ab7c5a809f2daa33a4dd4b552fb04c39fbab82124c7ac6e691f6238df74",
+   "lines": 12,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+   "features": [
+    "DISPLAY",
+    "EXIT",
+    "PERFORM",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "058-exit-perform-cycle",
+   "name": "EXIT PERFORM CYCLE",
+   "line": 2079,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "fe7e79c068229c027f026f4db10615e2652f7c13ff34a0116eb4790c0309a73a",
+   "lines": 12,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e94cd381d23af2c30875257fc384d424e481454134b88dd8c5d3567a98bfdb36",
+   "features": [
+    "DISPLAY",
+    "EXIT",
+    "PERFORM",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:CYCLE"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "059-exit-paragraph",
+   "name": "EXIT PARAGRAPH",
+   "line": 2104,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "33a9a6b1c3616ccd17ff32cda801b89e6efd56db6c84c8389f739c2290f9e376",
+   "lines": 19,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "EXIT",
+    "IF",
+    "PERFORM",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "060-exit-section",
+   "name": "EXIT SECTION",
+   "line": 2136,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "622c234b6da177b7434eca01fb06ef80010fe792c2d7fcb515c11afca37064f3",
+   "lines": 23,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "EXIT",
+    "IF",
+    "PERFORM",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "061-perform-forever-perform-until-exit",
+   "name": "PERFORM FOREVER / PERFORM UNTIL EXIT",
+   "line": 2170,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "51593f9888cfc2a5fe92fc73ff7ddbb4c7e551dda3394e6a2fdda324310814c6",
+   "lines": 30,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "ADD",
+    "DISPLAY",
+    "EXIT",
+    "IF",
+    "MOVE",
+    "PERFORM",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:FOREVER"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "064-non-overflow-after-overflow",
+   "name": "Non-overflow after overflow",
+   "line": 2263,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "1d782c36612940fcb7d3781926a061438aa61df65660e3359b12fee5582626a4",
+   "lines": 17,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "COMPUTE",
+    "DISPLAY",
+    "IF",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "066-string-with-subscript-reference",
+   "name": "STRING with subscript reference",
+   "line": 2310,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "7e1245b698158abec3b6822cc9ab8ec59c2363eb859a5393da0e65d2d7f1f3b3",
+   "lines": 16,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP",
+    "STRING"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "067-string-unstring-not-on-overflow",
+   "name": "STRING / UNSTRING NOT ON OVERFLOW",
+   "line": 2337,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "25b5d6b3bbcc83461e7932e499aee1cfaf6457d2bc668906f24883c4bd57691e",
+   "lines": 101,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "fc594127e67c944e295a0d15e553cb5636c6fc4b9c09ba63a86046bb17af581c",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP",
+    "STRING",
+    "UNSTRING"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:UPON"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "068-unstring-delimited-all-low-value",
+   "name": "UNSTRING DELIMITED ALL LOW-VALUE",
+   "line": 2454,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "36ab656f691e856bcaf824d7d61ae9df61589943ed13048b44b6113a547936b7",
+   "lines": 24,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "STOP",
+    "UNSTRING"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "069-unstring-delimited-all-space-2",
+   "name": "UNSTRING DELIMITED ALL SPACE-2",
+   "line": 2489,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "99e31d8bd1b2d5ac41c11af1a86a39a4c2bda4ee45fbaec696a4261e5e41d3fa",
+   "lines": 54,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "PERFORM",
+    "STOP",
+    "UNSTRING"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:POINTER"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "070-unstring-delimited-pointer",
+   "name": "UNSTRING DELIMITED POINTER",
+   "line": 2554,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "5452b299f3572957ec95aa99711f9b50ce997a2a3c65682fe4fe83245c880cf6",
+   "lines": 43,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "ADD",
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "PERFORM",
+    "STOP",
+    "UNSTRING"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:POINTER",
+    "word:DELIMITER"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "072-unstring-with-function-literal",
+   "name": "UNSTRING with FUNCTION / literal",
+   "line": 2650,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "de78be48c5cbe5c3a63b6382b65317d956e8170c77e4d08964cf33ef24bd9f07",
+   "lines": 39,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "08bf10e90fbe29b7c12d98c8c48a949eb34bddb39aa7f2fcda7029e493d623df",
+   "features": [
+    "DISPLAY",
+    "MOVE",
+    "STOP",
+    "UNSTRING"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "077-pic-zzz-zzz",
+   "name": "PIC ZZZ-, ZZZ+",
+   "line": 3047,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "452f03826a1fc341403e700c5454a96e6d49ebd6e522329c40a0def82f7c86be",
+   "lines": 42,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "084-allocate-free-with-based-item-1",
+   "name": "ALLOCATE / FREE with BASED item (1)",
+   "line": 3348,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "1fdbbc7e56fea52084658d68a0b509d4a379fa7086fe896c16ce171147ff97ce",
+   "lines": 16,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "ALLOCATE",
+    "DISPLAY",
+    "FREE",
+    "IF",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:ADDRESS",
+    "word:ALLOCATE",
+    "word:BASED",
+    "word:FREE",
+    "word:INITIALIZED",
+    "word:LINKAGE",
+    "word:OF"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "086-allocate-characters-initialized-to",
+   "name": "ALLOCATE CHARACTERS INITIALIZED TO",
+   "line": 3422,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "17eb14b0a0307e74e4292b3bbecec20548c29fdc234b8552f8c2c5fc8bbcc5ce",
+   "lines": 30,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "ALLOCATE",
+    "DISPLAY",
+    "FREE",
+    "IF",
+    "SET",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:POINTER",
+    "word:ADDRESS",
+    "word:ALLOCATE",
+    "word:CHARACTERS",
+    "word:FREE",
+    "word:INITIALIZED",
+    "word:LINKAGE",
+    "word:OF",
+    "word:RETURNING"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "102-stop-run-with-normal-status",
+   "name": "STOP RUN WITH NORMAL STATUS",
+   "line": 4253,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "1f623a42508e354a01e74ee8c0d60c484ccc176c44c5770862e699784c0c4834",
+   "lines": 7,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:NORMAL"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "103-stop-run-with-error-status",
+   "name": "STOP RUN WITH ERROR STATUS",
+   "line": 4271,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "b13f614ae5b99058f0222d4e2fa62c4c6cf522e1657ff3e27e67995da23671c6",
+   "lines": 7,
+   "expected_exit": 1,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "STOP"
+   ],
+   "tags": [
+    "nonzero-exit"
+   ],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "104-symbolic-clause",
+   "name": "SYMBOLIC clause",
+   "line": 4289,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "898cc58c37c479a432a188525b54f8fb34b659fcb7344e5bbb055ad220880cdb",
+   "lines": 26,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:ALPHABET",
+    "word:ASCII",
+    "word:CONFIGURATION",
+    "word:EBCDIC",
+    "word:IN",
+    "word:SPECIAL-NAMES",
+    "word:SYMBOLIC"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "105-occurs-clause-with-1-entry",
+   "name": "OCCURS clause with 1 entry",
+   "line": 4326,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "555ff279428c32eae8eebef6b1ec667bb4adae6fbd4da4de195342373166b507",
+   "lines": 38,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "123-redefines-values-on-filler-and-initialize",
+   "name": "REDEFINES values on FILLER and INITIALIZE",
+   "line": 10021,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "ca8a7fce15c5f454035e520a6b145fdb18ba8d12eed849a228b12b961647b2ff",
+   "lines": 34,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "a708c6727d3b9bab438cacdef077ccdb1a67b27e94567bcb494238146e2a4da5",
+   "features": [
+    "DISPLAY",
+    "INITIALIZE",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "127-alphanumeric-move-with-truncation",
+   "name": "Alphanumeric MOVE with truncation",
+   "line": 10190,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "1d9bfcb2abaab93dc5c39cf12592a556f6352e0b4cdd9dcf20bd6411d46d5d04",
+   "lines": 41,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE"
+   ],
+   "tags": [
+    "test-warning-flags"
+   ],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "134-default-arithmetic-1",
+   "name": "Default Arithmetic (1)",
+   "line": 10963,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "0f5282de0fed4684e7d5a68f707bb0d402f27531cb8ebb2005d4e498810873d0",
+   "lines": 72,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "3cb800af231944b16fba02f35e549f79ff205b67e66aa79bd416387e69a8f3dc",
+   "features": [
+    "ADD",
+    "COMPUTE",
+    "DISPLAY",
+    "DIVIDE",
+    "IF",
+    "MOVE",
+    "MULTIPLY",
+    "STOP",
+    "SUBTRACT"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_misc",
+   "id": "135-default-arithmetic-test-2",
+   "name": "Default Arithmetic Test (2)",
+   "line": 11067,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "6d30a122c41a5c2a850edd865cd411e81a4af07a829fef4f049dbc2d21304990",
+   "lines": 31,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "b110428162d10bf8520d49295d61e47f26dfab9cc2f55a4fe3dd2ef922aab076",
+   "features": [
+    "COMPUTE",
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:AWAY-FROM-ZERO",
+    "word:MODE"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "141-78-value",
+   "name": "78 VALUE",
+   "line": 11527,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "54e79aea8aa155985022e345135b330eb87321c6a8cf5fe29f88db23d1266272",
+   "lines": 46,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "73a9d7ce7c8040762ee2861120b372d50c79e5c79e9e257c0e34d8870dc5c595",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "START",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "level-66-78",
+    "word:LENGTH",
+    "word:LINKAGE",
+    "word:OF",
+    "word:START"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "142-01-constant",
+   "name": "01 CONSTANT",
+   "line": 11595,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "4fcf7a97d429fdb99591c1cf278973280845440fab3da0e61c0bb14682c33467",
+   "lines": 56,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "298876a2557e4e86f4a0e825e453ced6e2cfebe79ea3d9556fa05a0ec1895bf0",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "directive",
+    "level-66-78",
+    "concatenation-operator",
+    "word:AS",
+    "word:CONSTANT",
+    "word:LENGTH",
+    "word:OF"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "144-float-decimal-w-o-size-error",
+   "name": "FLOAT-DECIMAL w/o SIZE ERROR",
+   "line": 11767,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "b56c7d4c079306dcba5533675d8e64e998a0d826910f65ccdb74fc79fc946630",
+   "lines": 134,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "813ccae276ecd11b18991488fa783465ed2c5b44a0b0b0ee6a97ec720e6a0dd2",
+   "features": [
+    "COMPUTE",
+    "DISPLAY",
+    "GO",
+    "IF",
+    "MOVE",
+    "PERFORM",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "float-literal",
+    "word:FLOAT-DECIMAL-16",
+    "word:FLOAT-DECIMAL-34",
+    "word:PROGRAM"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "145-float-short-float-long-w-o-size-error",
+   "name": "FLOAT-SHORT / FLOAT-LONG w/o SIZE ERROR",
+   "line": 11941,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "9c390a79f64def5d9e4e56de1613fea7a05faed1cae7815ca214262a613ad9b7",
+   "lines": 161,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "68db711190429f69fc589735f1a864e080f0658cd16f4fe979d0fe71afbe6f47",
+   "features": [
+    "COMPUTE",
+    "DISPLAY",
+    "GO",
+    "IF",
+    "MOVE",
+    "PERFORM",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "float-literal",
+    "word:COMP-1",
+    "word:COMP-2",
+    "word:PROGRAM"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "146-float-short-with-size-error",
+   "name": "FLOAT-SHORT with SIZE ERROR",
+   "line": 12140,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "e1618a61b9a2d3980df67277aee56c5f6915faf43d561a244458729640176d52",
+   "lines": 37,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "fdf642675b80784d6209ecdfd849c63b71aeedb1b1b7b91baa3f02139ad6f721",
+   "features": [
+    "COMPUTE",
+    "DISPLAY",
+    "EXIT",
+    "GOBACK",
+    "IF",
+    "MOVE",
+    "PERFORM"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:COMP-1",
+    "word:GOBACK"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "148-ec-size-zero-divide",
+   "name": "EC-SIZE-ZERO-DIVIDE",
+   "line": 12248,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "ae659503c6fd08998e77f0b09542a34fa697adaf1de780e4b81b58fefc5238b8",
+   "lines": 32,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "COMPUTE",
+    "DISPLAY",
+    "DIVIDE",
+    "IF",
+    "MOVE",
+    "SET"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:EXCEPTION",
+    "word:LAST",
+    "word:OFF",
+    "function:EXCEPTION-STATUS"
+   ]
+  },
+  {
+   "suite": "run_misc",
+   "id": "149-ec-size-overflow",
+   "name": "EC-SIZE-OVERFLOW",
+   "line": 12291,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "9a8fec6512567472249aa7fc539ef9a247cd657e57b984bb34608c314a65a7a1",
+   "lines": 21,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "DIVIDE",
+    "IF"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "function:EXCEPTION-STATUS"
+   ]
+  },
+  {
+   "suite": "run_refmod",
+   "id": "001-static-reference-modification",
+   "name": "Static reference modification",
+   "line": 25,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "6daac15f3e7d852cb9f8eb9cdec292f207c1f8b22480a12ac3e93848f7002832",
+   "lines": 16,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "0e95db7248b7dbc5d9330d4a55ab75ed90364294b08bac17994c9833f85c6f7d",
+   "features": [
+    "DISPLAY",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_refmod",
+   "id": "002-dynamic-reference-modification",
+   "name": "Dynamic reference modification",
+   "line": 57,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "d62b8f31a81e0e7ba4bd893041428e090067e03942ef07b551e77cb6ea8142c6",
+   "lines": 21,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "a821ff58199c36fabd8dee078e3d13345c0d14123026fb1844f35ed15051ebd7",
+   "features": [
+    "DISPLAY",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_returncode",
+   "id": "001-return-code-moving",
+   "name": "RETURN-CODE moving",
+   "line": 23,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "5e7117ede79c7ead3e8b3fd4550345e1495a17fafbcb153b893a5a0807ea8a08",
+   "lines": 16,
+   "expected_exit": 1,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "INITIALIZE",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [
+    "nonzero-exit"
+   ],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_subscripts",
+   "id": "006-subscript-by-arithmetic-expression",
+   "name": "Subscript by arithmetic expression",
+   "line": 211,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "fd60b9088943d7dbb22d6d1dbe90cab65c4626f1632d244d9c72ab0913d9f534",
+   "lines": 20,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": true,
+   "out_of_subset_why": []
+  },
+  {
+   "suite": "run_subscripts",
+   "id": "007-length-of-odo-w-reference-modification",
+   "name": "length of ODO w/- reference modification",
+   "line": 242,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "5b839341ee568d487ae5ed14d6a89925af60b7c752aaa08f4c4465fc41753235",
+   "lines": 45,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "features": [
+    "DISPLAY",
+    "IF",
+    "MOVE",
+    "STOP"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:COMP-5",
+    "word:DEPENDING"
+   ]
+  },
+  {
+   "suite": "run_subscripts",
+   "id": "008-search-all-with-occurs-depending-on",
+   "name": "SEARCH ALL with OCCURS DEPENDING ON",
+   "line": 298,
+   "source": "prog.cob",
+   "format": "fixed",
+   "sha256": "e4121c1044bbebe0740ed05a8233ad3d395a5af9cacf19560eb5d1edb93a532d",
+   "lines": 39,
+   "expected_exit": 0,
+   "expected_stdout_sha256": "44d8af1c5fc51821b5bcc5ab6a8dd96ba63152a0fea692a2fe9819a974298f66",
+   "features": [
+    "DISPLAY",
+    "EXIT",
+    "MOVE",
+    "SEARCH"
+   ],
+   "tags": [],
+   "in_subset_guess": false,
+   "out_of_subset_why": [
+    "word:DEPENDING",
+    "word:PROGRAM"
+   ]
+  }
+ ]
+}

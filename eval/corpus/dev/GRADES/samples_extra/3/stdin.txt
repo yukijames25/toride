@@ -1,0 +1,3 @@
+NOBODY    ABS
+NOONE     ABS
+END

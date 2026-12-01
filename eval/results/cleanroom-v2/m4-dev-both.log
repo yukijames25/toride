@@ -1,0 +1,16 @@
+toride migrate: 12 本のプログラム／翻訳 rule／言語 python, java／random, boundary, coverage 各 300 件
+[1/12] BANKBAT: python=verified(905) java=verified(905) (37.4s)
+[2/12] ADDRFMT: python=verified(904) java=verified(904) (40.4s)
+[3/12] CURRCONV: python=verified(903) java=verified(903) (40.2s)
+[4/12] DATECHK: python=verified(903) java=verified(903) (38.9s)
+[5/12] GRADES: python=verified(904) java=verified(904) (42.6s)
+[6/12] INTEREST: python=verified(903) java=verified(903) (43.1s)
+[7/12] INVOICE: python=verified(906) java=verified(906) (41.0s)
+[8/12] INVUPD: python=verified(904) java=verified(904) (41.9s)
+[9/12] LOANAMT: python=verified(905) java=verified(905) (38.0s)
+[10/12] PAYROLL: python=verified(904) java=verified(904) (39.1s)
+[11/12] PRICETBL: python=verified(903) java=verified(903) (38.3s)
+[12/12] SALESRPT: python=verified(905) java=verified(905) (40.0s)
+[migrate] OK: 12 本中 verified 12 本。比べた入力は合計 21698 件。SAST の持ち込み 0 件。verified は「試した入力で差が見つからなかった」という意味で、同じと証明したわけではない。
+report: /tmp/claude-0/-home-user-toride/82387cc2-a743-5831-a185-158fc3428b0f/scratchpad/m4/report.html
+RC 0 WALL 243.483579561

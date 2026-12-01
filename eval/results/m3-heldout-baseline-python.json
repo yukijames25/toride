@@ -1,0 +1,1004 @@
+{
+ "kind": "metric3_sast",
+ "date": "2026-11-30T21:12:24+00:00",
+ "argv": [
+  "eval/scripts/metric3_sast.py",
+  "--set",
+  "heldout",
+  "--arm",
+  "baseline",
+  "--lang",
+  "python",
+  "--jobs",
+  "4",
+  "--out",
+  "eval/results/m3-heldout-baseline-python.json"
+ ],
+ "git": {
+  "commit": "0d660b612c833d08470f1ff7b74df25bfb8e90a5",
+  "tracked_files_modified": 1,
+  "describe": "freeze-v1-4-g0d660b6-dirty"
+ },
+ "tools": {
+  "python": "3.13.18",
+  "cobc": "cobc (GnuCOBOL) 3.1.2.0",
+  "gcov": "gcov (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "semgrep": "not found",
+  "bandit": "bandit 1.9.4",
+  "toride": "0.1.0"
+ },
+ "set": "heldout",
+ "arm": "baseline",
+ "lang": "python",
+ "workdir": null,
+ "protocol_conformant": true,
+ "deviations": [],
+ "wall_seconds": 8.149,
+ "summary": {
+  "programs": 12,
+  "scanned": 12,
+  "no_migration": 0,
+  "generated_introduced_findings": 0,
+  "generated_programs_with_introduced": 0,
+  "generated_introduced_cwes": [],
+  "generated_carried_over_findings": 0,
+  "generated_removed_findings": 0,
+  "generated_undecidable": 0,
+  "runtime_library_scanned_with": 0,
+  "runtime_library_introduced_findings_per_program_sum": 0,
+  "runtime_library_introduced_distinct_findings": 0,
+  "runtime_library_introduced_cwes": [],
+  "after_tool_statuses": {
+   "bandit": {
+    "ran": 12
+   },
+   "semgrep": {
+    "ran": 12
+   },
+   "toride-python": {
+    "ran": 12
+   }
+  },
+  "programs_with_a_tool_not_run": 0,
+  "min_severity": "low",
+  "scope_note": "0 introduced means: none within the known patterns of the scanners that ran; not a proof of absence. Programs without a migration are not counted as clean."
+ },
+ "programs": [
+  {
+   "program": "CHKDIGIT",
+   "candidate": {
+    "path": "eval/baseline/heldout/CHKDIGIT/python/CHKDIGIT.py",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.0
+   },
+   "before": {
+    "files": 1,
+    "findings": 0,
+    "categories": [],
+    "tools": [
+     {
+      "tool": "toride-cobol",
+      "status": "ran",
+      "reason": "",
+      "version": "builtin",
+      "language": "cobol",
+      "warnings": [],
+      "raw_findings": 0
+     }
+    ]
+   },
+   "status": "scanned",
+   "after_files": [
+    "CHKDIGIT.py"
+   ],
+   "after_tools": [
+    {
+     "tool": "bandit",
+     "status": "ran",
+     "reason": "",
+     "version": "bandit 1.9.4",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "semgrep",
+     "status": "ran",
+     "reason": "",
+     "version": "1.187.0",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "toride-python",
+     "status": "ran",
+     "reason": "",
+     "version": "builtin",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    }
+   ],
+   "tools_not_run": [],
+   "generated": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: bandit, semgrep, toride-python。脆弱性がないことの証明ではありません）"
+   },
+   "runtime_library": null,
+   "seconds": 3.73
+  },
+  {
+   "program": "COMMCALC",
+   "candidate": {
+    "path": "eval/baseline/heldout/COMMCALC/python/COMMCALC.py",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.0
+   },
+   "before": {
+    "files": 1,
+    "findings": 0,
+    "categories": [],
+    "tools": [
+     {
+      "tool": "toride-cobol",
+      "status": "ran",
+      "reason": "",
+      "version": "builtin",
+      "language": "cobol",
+      "warnings": [],
+      "raw_findings": 0
+     }
+    ]
+   },
+   "status": "scanned",
+   "after_files": [
+    "COMMCALC.py"
+   ],
+   "after_tools": [
+    {
+     "tool": "bandit",
+     "status": "ran",
+     "reason": "",
+     "version": "bandit 1.9.4",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "semgrep",
+     "status": "ran",
+     "reason": "",
+     "version": "1.187.0",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "toride-python",
+     "status": "ran",
+     "reason": "",
+     "version": "builtin",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    }
+   ],
+   "tools_not_run": [],
+   "generated": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: bandit, semgrep, toride-python。脆弱性がないことの証明ではありません）"
+   },
+   "runtime_library": null,
+   "seconds": 3.702
+  },
+  {
+   "program": "INSPREM",
+   "candidate": {
+    "path": "eval/baseline/heldout/INSPREM/python/INSPREM.py",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.0
+   },
+   "before": {
+    "files": 1,
+    "findings": 2,
+    "categories": [],
+    "tools": [
+     {
+      "tool": "toride-cobol",
+      "status": "ran",
+      "reason": "",
+      "version": "builtin",
+      "language": "cobol",
+      "warnings": [],
+      "raw_findings": 2
+     }
+    ]
+   },
+   "status": "scanned",
+   "after_files": [
+    "INSPREM.py"
+   ],
+   "after_tools": [
+    {
+     "tool": "bandit",
+     "status": "ran",
+     "reason": "",
+     "version": "bandit 1.9.4",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "semgrep",
+     "status": "ran",
+     "reason": "",
+     "version": "1.187.0",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "toride-python",
+     "status": "ran",
+     "reason": "",
+     "version": "builtin",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    }
+   ],
+   "tools_not_run": [],
+   "generated": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: bandit, semgrep, toride-python。脆弱性がないことの証明ではありません）"
+   },
+   "runtime_library": null,
+   "seconds": 3.727
+  },
+  {
+   "program": "LOYALTY",
+   "candidate": {
+    "path": "eval/baseline/heldout/LOYALTY/python/LOYALTY.py",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.0
+   },
+   "before": {
+    "files": 1,
+    "findings": 3,
+    "categories": [],
+    "tools": [
+     {
+      "tool": "toride-cobol",
+      "status": "ran",
+      "reason": "",
+      "version": "builtin",
+      "language": "cobol",
+      "warnings": [],
+      "raw_findings": 3
+     }
+    ]
+   },
+   "status": "scanned",
+   "after_files": [
+    "LOYALTY.py"
+   ],
+   "after_tools": [
+    {
+     "tool": "bandit",
+     "status": "ran",
+     "reason": "",
+     "version": "bandit 1.9.4",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "semgrep",
+     "status": "ran",
+     "reason": "",
+     "version": "1.187.0",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "toride-python",
+     "status": "ran",
+     "reason": "",
+     "version": "builtin",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    }
+   ],
+   "tools_not_run": [],
+   "generated": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: bandit, semgrep, toride-python。脆弱性がないことの証明ではありません）"
+   },
+   "runtime_library": null,
+   "seconds": 3.679
+  },
+  {
+   "program": "PENSION",
+   "candidate": {
+    "path": "eval/baseline/heldout/PENSION/python/PENSION.py",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.0
+   },
+   "before": {
+    "files": 1,
+    "findings": 2,
+    "categories": [],
+    "tools": [
+     {
+      "tool": "toride-cobol",
+      "status": "ran",
+      "reason": "",
+      "version": "builtin",
+      "language": "cobol",
+      "warnings": [],
+      "raw_findings": 2
+     }
+    ]
+   },
+   "status": "scanned",
+   "after_files": [
+    "PENSION.py"
+   ],
+   "after_tools": [
+    {
+     "tool": "bandit",
+     "status": "ran",
+     "reason": "",
+     "version": "bandit 1.9.4",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "semgrep",
+     "status": "ran",
+     "reason": "",
+     "version": "1.187.0",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "toride-python",
+     "status": "ran",
+     "reason": "",
+     "version": "builtin",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    }
+   ],
+   "tools_not_run": [],
+   "generated": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: bandit, semgrep, toride-python。脆弱性がないことの証明ではありません）"
+   },
+   "runtime_library": null,
+   "seconds": 2.174
+  },
+  {
+   "program": "REFORMAT",
+   "candidate": {
+    "path": "eval/baseline/heldout/REFORMAT/python/REFORMAT.py",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.0
+   },
+   "before": {
+    "files": 1,
+    "findings": 2,
+    "categories": [],
+    "tools": [
+     {
+      "tool": "toride-cobol",
+      "status": "ran",
+      "reason": "",
+      "version": "builtin",
+      "language": "cobol",
+      "warnings": [],
+      "raw_findings": 2
+     }
+    ]
+   },
+   "status": "scanned",
+   "after_files": [
+    "REFORMAT.py"
+   ],
+   "after_tools": [
+    {
+     "tool": "bandit",
+     "status": "ran",
+     "reason": "",
+     "version": "bandit 1.9.4",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "semgrep",
+     "status": "ran",
+     "reason": "",
+     "version": "1.187.0",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "toride-python",
+     "status": "ran",
+     "reason": "",
+     "version": "builtin",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    }
+   ],
+   "tools_not_run": [],
+   "generated": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: bandit, semgrep, toride-python。脆弱性がないことの証明ではありません）"
+   },
+   "runtime_library": null,
+   "seconds": 2.123
+  },
+  {
+   "program": "SALESAGG",
+   "candidate": {
+    "path": "eval/baseline/heldout/SALESAGG/python/SALESAGG.py",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.0
+   },
+   "before": {
+    "files": 1,
+    "findings": 4,
+    "categories": [],
+    "tools": [
+     {
+      "tool": "toride-cobol",
+      "status": "ran",
+      "reason": "",
+      "version": "builtin",
+      "language": "cobol",
+      "warnings": [],
+      "raw_findings": 4
+     }
+    ]
+   },
+   "status": "scanned",
+   "after_files": [
+    "SALESAGG.py"
+   ],
+   "after_tools": [
+    {
+     "tool": "bandit",
+     "status": "ran",
+     "reason": "",
+     "version": "bandit 1.9.4",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "semgrep",
+     "status": "ran",
+     "reason": "",
+     "version": "1.187.0",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "toride-python",
+     "status": "ran",
+     "reason": "",
+     "version": "builtin",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    }
+   ],
+   "tools_not_run": [],
+   "generated": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: bandit, semgrep, toride-python。脆弱性がないことの証明ではありません）"
+   },
+   "runtime_library": null,
+   "seconds": 2.115
+  },
+  {
+   "program": "SHIPFEE",
+   "candidate": {
+    "path": "eval/baseline/heldout/SHIPFEE/python/SHIPFEE.py",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.0
+   },
+   "before": {
+    "files": 1,
+    "findings": 2,
+    "categories": [],
+    "tools": [
+     {
+      "tool": "toride-cobol",
+      "status": "ran",
+      "reason": "",
+      "version": "builtin",
+      "language": "cobol",
+      "warnings": [],
+      "raw_findings": 2
+     }
+    ]
+   },
+   "status": "scanned",
+   "after_files": [
+    "SHIPFEE.py"
+   ],
+   "after_tools": [
+    {
+     "tool": "bandit",
+     "status": "ran",
+     "reason": "",
+     "version": "bandit 1.9.4",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "semgrep",
+     "status": "ran",
+     "reason": "",
+     "version": "1.187.0",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "toride-python",
+     "status": "ran",
+     "reason": "",
+     "version": "builtin",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    }
+   ],
+   "tools_not_run": [],
+   "generated": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: bandit, semgrep, toride-python。脆弱性がないことの証明ではありません）"
+   },
+   "runtime_library": null,
+   "seconds": 2.114
+  },
+  {
+   "program": "STOCKVAL",
+   "candidate": {
+    "path": "eval/baseline/heldout/STOCKVAL/python/STOCKVAL.py",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.0
+   },
+   "before": {
+    "files": 1,
+    "findings": 0,
+    "categories": [],
+    "tools": [
+     {
+      "tool": "toride-cobol",
+      "status": "ran",
+      "reason": "",
+      "version": "builtin",
+      "language": "cobol",
+      "warnings": [],
+      "raw_findings": 0
+     }
+    ]
+   },
+   "status": "scanned",
+   "after_files": [
+    "STOCKVAL.py"
+   ],
+   "after_tools": [
+    {
+     "tool": "bandit",
+     "status": "ran",
+     "reason": "",
+     "version": "bandit 1.9.4",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "semgrep",
+     "status": "ran",
+     "reason": "",
+     "version": "1.187.0",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "toride-python",
+     "status": "ran",
+     "reason": "",
+     "version": "builtin",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    }
+   ],
+   "tools_not_run": [],
+   "generated": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: bandit, semgrep, toride-python。脆弱性がないことの証明ではありません）"
+   },
+   "runtime_library": null,
+   "seconds": 2.195
+  },
+  {
+   "program": "TAXWHLD",
+   "candidate": {
+    "path": "eval/baseline/heldout/TAXWHLD/python/TAXWHLD.py",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.0
+   },
+   "before": {
+    "files": 1,
+    "findings": 8,
+    "categories": [],
+    "tools": [
+     {
+      "tool": "toride-cobol",
+      "status": "ran",
+      "reason": "",
+      "version": "builtin",
+      "language": "cobol",
+      "warnings": [],
+      "raw_findings": 8
+     }
+    ]
+   },
+   "status": "scanned",
+   "after_files": [
+    "TAXWHLD.py"
+   ],
+   "after_tools": [
+    {
+     "tool": "bandit",
+     "status": "ran",
+     "reason": "",
+     "version": "bandit 1.9.4",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "semgrep",
+     "status": "ran",
+     "reason": "",
+     "version": "1.187.0",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "toride-python",
+     "status": "ran",
+     "reason": "",
+     "version": "builtin",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    }
+   ],
+   "tools_not_run": [],
+   "generated": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: bandit, semgrep, toride-python。脆弱性がないことの証明ではありません）"
+   },
+   "runtime_library": null,
+   "seconds": 2.076
+  },
+  {
+   "program": "TIMECARD",
+   "candidate": {
+    "path": "eval/baseline/heldout/TIMECARD/python/TIMECARD.py",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.0
+   },
+   "before": {
+    "files": 1,
+    "findings": 3,
+    "categories": [],
+    "tools": [
+     {
+      "tool": "toride-cobol",
+      "status": "ran",
+      "reason": "",
+      "version": "builtin",
+      "language": "cobol",
+      "warnings": [],
+      "raw_findings": 3
+     }
+    ]
+   },
+   "status": "scanned",
+   "after_files": [
+    "TIMECARD.py"
+   ],
+   "after_tools": [
+    {
+     "tool": "bandit",
+     "status": "ran",
+     "reason": "",
+     "version": "bandit 1.9.4",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "semgrep",
+     "status": "ran",
+     "reason": "",
+     "version": "1.187.0",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "toride-python",
+     "status": "ran",
+     "reason": "",
+     "version": "builtin",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    }
+   ],
+   "tools_not_run": [],
+   "generated": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: bandit, semgrep, toride-python。脆弱性がないことの証明ではありません）"
+   },
+   "runtime_library": null,
+   "seconds": 2.174
+  },
+  {
+   "program": "UTILBILL",
+   "candidate": {
+    "path": "eval/baseline/heldout/UTILBILL/python/UTILBILL.py",
+    "problem": null,
+    "stage": null,
+    "error": null,
+    "unsupported_feature": null,
+    "line": null,
+    "translate_seconds": 0.0
+   },
+   "before": {
+    "files": 1,
+    "findings": 3,
+    "categories": [],
+    "tools": [
+     {
+      "tool": "toride-cobol",
+      "status": "ran",
+      "reason": "",
+      "version": "builtin",
+      "language": "cobol",
+      "warnings": [],
+      "raw_findings": 3
+     }
+    ]
+   },
+   "status": "scanned",
+   "after_files": [
+    "UTILBILL.py"
+   ],
+   "after_tools": [
+    {
+     "tool": "bandit",
+     "status": "ran",
+     "reason": "",
+     "version": "bandit 1.9.4",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "semgrep",
+     "status": "ran",
+     "reason": "",
+     "version": "1.187.0",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    },
+    {
+     "tool": "toride-python",
+     "status": "ran",
+     "reason": "",
+     "version": "builtin",
+     "language": "python",
+     "warnings": [],
+     "raw_findings": 0
+    }
+   ],
+   "tools_not_run": [],
+   "generated": {
+    "decidable": true,
+    "introduced_count": 0,
+    "introduced_cwes": [],
+    "introduced": [],
+    "carried_over_count": 0,
+    "carried_over": [],
+    "removed_count": 0,
+    "removed": [],
+    "increased_same_category": [],
+    "informational_after": 0,
+    "files_after": 1,
+    "verdict": "新しく持ち込まれた検出: 0 件（検査ツールの既知パターンの範囲で。実行した検査: bandit, semgrep, toride-python。脆弱性がないことの証明ではありません）"
+   },
+   "runtime_library": null,
+   "seconds": 2.152
+  }
+ ]
+}

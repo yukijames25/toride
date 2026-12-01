@@ -1,0 +1,250 @@
+# toride — local semgrep rules for migrated Python.
+# Written for this project (not copied from the semgrep registry). Run offline only:
+#   semgrep scan --config <this file> --metrics=off --disable-version-check ...
+# Each rule carries metadata.cwe (normalised to a category by toride.migrate.sast.model) and
+# metadata.toride-severity (info | low | medium | high), which overrides semgrep's 3-level scale.
+rules:
+  - id: toride-py-command-injection
+    languages: [python]
+    severity: ERROR
+    message: シェル経由のコマンド実行に、リテラルでない文字列を渡している
+    metadata: {cwe: "CWE-78", toride-severity: high}
+    patterns:
+      - pattern-either:
+          - pattern: os.system($CMD, ...)
+          - pattern: os.popen($CMD, ...)
+          - pattern: subprocess.getoutput($CMD, ...)
+          - pattern: subprocess.getstatusoutput($CMD, ...)
+          - pattern: subprocess.$F($CMD, ..., shell=True, ...)
+          - pattern: subprocess.$F(args=$CMD, ..., shell=True, ...)
+      - pattern-not: os.system("...", ...)
+      - pattern-not: os.popen("...", ...)
+      - pattern-not: subprocess.getoutput("...", ...)
+      - pattern-not: subprocess.getstatusoutput("...", ...)
+      - pattern-not: subprocess.$F("...", ..., shell=True, ...)
+      - pattern-not: subprocess.$F(args="...", ..., shell=True, ...)
+
+  - id: toride-py-shell-fixed-command
+    languages: [python]
+    severity: INFO
+    message: シェル経由で固定のコマンドを実行している
+    metadata: {cwe: "CWE-78", toride-severity: low}
+    pattern-either:
+      - pattern: os.system("...", ...)
+      - pattern: os.popen("...", ...)
+      - pattern: subprocess.getoutput("...", ...)
+      - pattern: subprocess.$F("...", ..., shell=True, ...)
+
+  - id: toride-py-eval-exec
+    languages: [python]
+    severity: ERROR
+    message: eval / exec / compile に、リテラルでない文字列を渡している
+    metadata: {cwe: "CWE-95", toride-severity: high}
+    patterns:
+      - pattern-either:
+          - pattern: eval($X, ...)
+          - pattern: exec($X, ...)
+          - pattern: compile($X, ...)
+      - pattern-not: eval("...", ...)
+      - pattern-not: exec("...", ...)
+      - pattern-not: compile("...", ...)
+
+  - id: toride-py-sql-string-building
+    languages: [python]
+    severity: ERROR
+    message: SQL 文を文字列の連結・書式化で組み立てている
+    metadata: {cwe: "CWE-89", toride-severity: high}
+    patterns:
+      - pattern-either:
+          - pattern: f"$SQL{...}..."
+          - pattern: |
+              "$SQL" + $X
+          - pattern: |
+              "$SQL" % $X
+          - pattern: |
+              "$SQL".format(...)
+      - metavariable-regex:
+          metavariable: $SQL
+          regex: (?is)^\s*(select\b.+\bfrom\b|insert\s+into\b|update\b.+\bset\b|delete\s+from\b).*
+
+  - id: toride-py-path-from-input
+    languages: [python]
+    severity: WARNING
+    message: 入力から作ったパスを、正規化・確認なしでファイル操作に渡している
+    metadata: {cwe: "CWE-22", toride-severity: medium}
+    mode: taint
+    pattern-sources:
+      - pattern: input(...)
+      - pattern: sys.argv
+      - pattern: os.environ
+      - pattern: os.getenv(...)
+      - pattern: $F.readline(...)
+      - pattern: $F.readlines(...)
+    pattern-sanitizers:
+      - pattern: os.path.basename(...)
+      - pattern: os.path.realpath(...)
+      - pattern: os.path.abspath(...)
+      - pattern: os.path.normpath(...)
+      - pattern: $P.resolve(...)
+      - pattern: int(...)
+      - pattern: float(...)
+      - pattern: len(...)
+      - pattern: decimal.Decimal(...)
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: open($PATH, ...)
+              - pattern: io.open($PATH, ...)
+              - pattern: os.open($PATH, ...)
+              - pattern: os.remove($PATH, ...)
+              - pattern: os.unlink($PATH, ...)
+              - pattern: os.rename($PATH, ...)
+              - pattern: os.replace($PATH, ...)
+              - pattern: os.listdir($PATH, ...)
+              - pattern: shutil.$F($PATH, ...)
+              - pattern: pathlib.Path($PATH, ...)
+          - focus-metavariable: $PATH
+
+  - id: toride-py-insecure-deserialization
+    languages: [python]
+    severity: WARNING
+    message: pickle / marshal / shelve / 安全でない yaml.load でデータを復元している
+    metadata: {cwe: "CWE-502", toride-severity: medium}
+    pattern-either:
+      - pattern: pickle.load(...)
+      - pattern: pickle.loads(...)
+      - pattern: pickle.Unpickler(...)
+      - pattern: cPickle.load(...)
+      - pattern: cPickle.loads(...)
+      - pattern: dill.load(...)
+      - pattern: dill.loads(...)
+      - pattern: marshal.load(...)
+      - pattern: marshal.loads(...)
+      - pattern: shelve.open(...)
+      - pattern: yaml.unsafe_load(...)
+      - patterns:
+          - pattern: yaml.load(...)
+          - pattern-not: yaml.load(..., Loader=yaml.SafeLoader, ...)
+          - pattern-not: yaml.load(..., Loader=yaml.CSafeLoader, ...)
+          - pattern-not: yaml.load(..., yaml.SafeLoader, ...)
+
+  - id: toride-py-weak-hash
+    languages: [python]
+    severity: WARNING
+    message: 弱いハッシュ（MD5 / SHA-1）を使っている
+    metadata: {cwe: "CWE-327", toride-severity: medium}
+    patterns:
+      - pattern-either:
+          - pattern: hashlib.md5(...)
+          - pattern: hashlib.sha1(...)
+          - pattern: hashlib.new("=~/(?i)^(md4|md5|sha-?1)$/", ...)
+      - pattern-not: hashlib.$H(..., usedforsecurity=False, ...)
+
+  - id: toride-py-weak-random-secret
+    languages: [python]
+    severity: WARNING
+    message: 秘密らしい値を random モジュールで作っている
+    metadata: {cwe: "CWE-330", toride-severity: medium}
+    patterns:
+      - pattern-either:
+          - pattern: $NAME = <... random.$F(...) ...>
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: (?i).*(passw(or)?d|pwd|passphrase|secret|token|credential|api_?key|secret_?key|private_?key|auth_?key).*
+
+  - id: toride-py-hardcoded-credential
+    languages: [python]
+    severity: WARNING
+    message: パスワード・鍵らしい名前に、リテラルの値が書かれている
+    metadata: {cwe: "CWE-798", toride-severity: medium}
+    patterns:
+      - pattern-either:
+          - pattern: $NAME = "$VALUE"
+          - pattern: $OBJ.$NAME = "$VALUE"
+          - pattern: $FUNC(..., $NAME="$VALUE", ...)
+          - pattern: $NAME == "$VALUE"
+          - pattern: |
+              "$VALUE" == $NAME
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: (?i)^(.*_)?(passw(or)?d|pwd|passphrase|secret|token|credentials?|api_?key|secret_?key|private_?key|auth_?key|access_?key)(_.*)?$
+      - metavariable-regex:
+          metavariable: $VALUE
+          regex: (?s)^(?!\s*$)(?!([*\-_xX0 .])\1*$).+
+
+  - id: toride-py-xml-external-entities
+    languages: [python]
+    severity: WARNING
+    message: 外部実体を止めていない標準 XML パーサで読み込んでいる
+    metadata: {cwe: "CWE-611", toride-severity: medium}
+    pattern-either:
+      - pattern: xml.etree.ElementTree.parse(...)
+      - pattern: xml.etree.ElementTree.fromstring(...)
+      - pattern: xml.etree.ElementTree.iterparse(...)
+      - pattern: xml.etree.ElementTree.XML(...)
+      - pattern: xml.dom.minidom.parse(...)
+      - pattern: xml.dom.minidom.parseString(...)
+      - pattern: xml.dom.pulldom.parse(...)
+      - pattern: xml.dom.pulldom.parseString(...)
+      - pattern: xml.sax.parse(...)
+      - pattern: xml.sax.parseString(...)
+      - pattern: xml.sax.make_parser(...)
+      - pattern: lxml.etree.parse(...)
+      - pattern: lxml.etree.fromstring(...)
+
+  - id: toride-py-tempfile-mktemp
+    languages: [python]
+    severity: WARNING
+    message: tempfile.mktemp（競合に弱い）を使っている
+    metadata: {cwe: "CWE-377", toride-severity: medium}
+    pattern: tempfile.mktemp(...)
+
+  - id: toride-py-fixed-tmp-path
+    languages: [python]
+    severity: INFO
+    message: /tmp などの固定パスを使っている
+    metadata: {cwe: "CWE-377", toride-severity: low}
+    pattern-either:
+      - pattern: open("=~/^(\/var)?\/tmp\/.*/", ...)
+      - pattern: io.open("=~/^(\/var)?\/tmp\/.*/", ...)
+
+  - id: toride-py-sensitive-logging
+    languages: [python]
+    severity: WARNING
+    message: パスワード・鍵らしい名前の値を表示・ログ出力している
+    metadata: {cwe: "CWE-532", toride-severity: medium}
+    patterns:
+      - pattern-either:
+          - pattern: print(..., <... $NAME ...>, ...)
+          - pattern: print(..., <... $OBJ.$NAME ...>, ...)
+          - pattern: print(..., <... $OBJ["$NAME"] ...>, ...)
+          - pattern: sys.stdout.write(<... $NAME ...>)
+          - pattern: sys.stderr.write(<... $NAME ...>)
+          - pattern: stdout.write(<... $NAME ...>)
+          - pattern: stdout.write(<... $OBJ.$NAME ...>)
+          - pattern: stdout.write(<... $OBJ["$NAME"] ...>)
+          - pattern: logging.$LVL(..., <... $NAME ...>, ...)
+          - pattern: logging.$LVL(..., <... $OBJ.$NAME ...>, ...)
+          - pattern: logger.$LVL(..., <... $NAME ...>, ...)
+          - pattern: logger.$LVL(..., <... $OBJ.$NAME ...>, ...)
+          - pattern: log.$LVL(..., <... $NAME ...>, ...)
+          - pattern: log.$LVL(..., <... $OBJ.$NAME ...>, ...)
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: (?i)^(?!.*["'])(.*[_-])?(passw(or)?d|pwd|passphrase|secret|token|credentials?|api[_-]?key|secret[_-]?key|private[_-]?key|auth[_-]?key|access[_-]?key)([_-].*)?$
+
+  - id: toride-py-float-money
+    languages: [python]
+    severity: INFO
+    message: 金額らしい値を float で扱っている（COBOL の固定小数点と結果が変わりうる）
+    metadata: {cwe: "CWE-1339", toride-severity: info}
+    patterns:
+      - pattern-either:
+          - pattern: $NAME = <... float(...) ...>
+          - pattern: $NAME = <... $FLOAT ...>
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: (?i)^(.*_)?(amount|amt|balance|bal|price|total|tax|fee|salary|wages?|cost|interest|payment|pay|principal|charge|deposit|kingaku|zandaka|gokei)(_.*)?$
+      - metavariable-regex:
+          metavariable: $FLOAT
+          regex: ^\d+\.\d*([eE][+-]?\d+)?$|^float$

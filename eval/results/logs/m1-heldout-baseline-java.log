@@ -1,0 +1,13 @@
+[21:09:36] CHKDIGIT: verified (V 3004/3004 equal, H 984/984; 9.403s)
+[21:09:37] LOYALTY: verified (V 3004/3004 equal, H 997/997; 10.482s)
+[21:09:38] INSPREM: verified (V 3004/3004 equal, H 994/994; 11.383s)
+[21:09:39] COMMCALC: verified (V 3004/3004 equal, H 998/1000; 13.186s)
+[21:09:48] REFORMAT: verified (V 3004/3004 equal, H 1000/1000; 11.509s)
+[21:09:48] SHIPFEE: verified (V 3004/3004 equal, H 992/992; 9.069s)
+[21:09:48] PENSION: verified (V 3004/3004 equal, H 991/991; 12.868s)
+[21:09:48] SALESAGG: verified (V 3004/3004 equal, H 1000/1000; 10.895s)
+[21:09:58] TIMECARD: verified (V 3004/3004 equal, H 987/987; 9.698s)
+[21:10:00] UTILBILL: verified (V 3004/3004 equal, H 993/993; 11.058s)
+[21:10:00] TAXWHLD: different (V 3003/3004 equal, H 1000/1000; 11.238s)
+[21:10:00] STOCKVAL: verified (V 3004/3004 equal, H 1000/1000; 11.821s)
+heldout baseline java: verified 11/12 {'verified': 11, 'different': 1, 'build-failed': 0, 'unsupported': 0, 'not-compared': 0}  -> eval/results/m1-heldout-baseline-java.json

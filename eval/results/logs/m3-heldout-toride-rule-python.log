@@ -1,0 +1,13 @@
+[21:11:05] INSPREM: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:11:05] CHKDIGIT: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:11:05] LOYALTY: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:11:05] COMMCALC: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:11:08] PENSION: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:11:09] REFORMAT: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:11:09] SHIPFEE: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:11:09] SALESAGG: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:11:12] STOCKVAL: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:11:12] TIMECARD: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:11:12][21:11:12] UTILBILL: introduced 0 (generated), 0 (runtime library); carried over 0 
+TAXWHLD: introduced 0 (generated), 0 (runtime library); carried over 0
+heldout toride-rule python: scanned 12/12, introduced 0 (generated code), 0 (runtime library), tools {'bandit': {'ran': 12}, 'semgrep': {'ran': 12}, 'toride-python': {'ran': 12}}  -> eval/results/m3-heldout-toride-rule-python.json

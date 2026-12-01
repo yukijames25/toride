@@ -1,0 +1,13 @@
+[21:25:04] BANKBAT: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:25:04] ADDRFMT: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:25:04] DATECHK: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:25:05] CURRCONV: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:25:07] INTEREST: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:25:08] GRADES: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:25:08] INVUPD: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:25:08] INVOICE: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:25:11] LOANAMT: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:25:11] PAYROLL: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:25:11] SALESRPT: introduced 0 (generated), 0 (runtime library); carried over 0
+[21:25:11] PRICETBL: introduced 0 (generated), 0 (runtime library); carried over 0
+dev toride-rule java: scanned 12/12, introduced 0 (generated code), 0 (runtime library), tools {'semgrep': {'ran': 12}, 'toride-java': {'ran': 12}}  -> eval/results/m3-dev-toride-rule-java.json

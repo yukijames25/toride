@@ -1,0 +1,13 @@
+[22:40:55] ADDRFMT: 109 mutants, 30 selected, 0 stillborn, 24/30 detected by some strategy (300.166s)
+[22:45:08] BANKBAT: 104 mutants, 30 selected, 0 stillborn, 25/30 detected by some strategy (252.982s)
+[22:50:28] CURRCONV: 116 mutants, 30 selected, 0 stillborn, 22/30 detected by some strategy (320.759s)
+[22:55:46] DATECHK: 150 mutants, 30 selected, 0 stillborn, 19/30 detected by some strategy (317.429s)
+[22:59:33] GRADES: 153 mutants, 30 selected, 0 stillborn, 22/30 detected by some strategy (226.764s)
+[23:03:33] INTEREST: 131 mutants, 30 selected, 0 stillborn, 23/30 detected by some strategy (240.56s)
+[23:08:07] INVOICE: 139 mutants, 30 selected, 0 stillborn, 19/30 detected by some strategy (273.895s)
+[23:12:11] INVUPD: 93 mutants, 30 selected, 0 stillborn, 22/30 detected by some strategy (243.923s)
+[23:16:05] LOANAMT: 143 mutants, 30 selected, 0 stillborn, 22/30 detected by some strategy (234.432s)
+[23:19:45] PAYROLL: 160 mutants, 30 selected, 0 stillborn, 22/30 detected by some strategy (219.121s)
+[23:24:17] PRICETBL: 112 mutants, 30 selected, 0 stillborn, 23/30 detected by some strategy (272.906s)
+[23:27:32] SALESRPT: 123 mutants, 30 selected, 0 stillborn, 24/30 detected by some strategy (194.575s)
+dev: 12 programs, 360 mutants (0 stillborn excluded); detected at budget 1000: samples 245/360, random 155/360, boundary 217/360, coverage 267/360, combined 265/360  -> eval/results/m2-dev.json

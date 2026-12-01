@@ -1,0 +1,53 @@
+SALES SUMMARY BY REGION AND BRANCH
+  01-B001 Žx“X1           1       4,000-  4,000.00- RET   1
+  01-B002 Žx“X2           2       3,000-  1,500.00- RET   1
+* REGION 01 BRANCHES   2        3*******7,000CR
+  02-B003 Žx“X3           3       2,000-    666.67- RET   1
+  02-B004 Žx“X4           4       1,000-    250.00- RET   1
+  02-B005 Žx“X5           5           0       0.00  RET   0
+* REGION 02 BRANCHES   3       12*******3,000CR
+  03-B006 Žx“X6           6       1,000     166.67  RET   0
+  03-B007 Žx“X7           7       2,000     285.71  RET   0
+  03-B008 Žx“X8           8       3,000     375.00  RET   0
+* REGION 03 BRANCHES   3       21*******6,000  
+  04-B009 Žx“X9           9       4,000     444.44  RET   0
+  04-B010 Žx“X10         10       5,000     500.00  RET   0
+  04-B011 Žx“X11         11       6,000     545.45  RET   0
+* REGION 04 BRANCHES   3       30******15,000  
+  05-B012 Žx“X12         12       7,000     583.33  RET   0
+  05-B013 Žx“X13         13       8,000     615.38  RET   0
+  05-B014 Žx“X14         14       9,000     642.86  RET   0
+* REGION 05 BRANCHES   3       39******24,000  
+  06-B015 Žx“X15         15      10,000     666.67  RET   0
+  06-B016 Žx“X16         16      11,000     687.50  RET   0
+  06-B017 Žx“X17         17      12,000     705.88  RET   0
+* REGION 06 BRANCHES   3       48******33,000  
+  07-B018 Žx“X18         18      13,000     722.22  RET   0
+  07-B019 Žx“X19         19      14,000     736.84  RET   0
+  07-B020 Žx“X20         20      15,000     750.00  RET   0
+* REGION 07 BRANCHES   3       57******42,000  
+  08-B021 Žx“X21         21      16,000     761.90  RET   0
+  08-B022 Žx“X22         22      17,000     772.73  RET   0
+  08-B023 Žx“X23         23      18,000     782.61  RET   0
+* REGION 08 BRANCHES   3       66******51,000  
+** GRAND TOTAL                 276      161,000
+SHARE 01B001 Žx“X1   -2.5%
+SHARE 01B002 Žx“X2   -1.9%
+SHARE 02B003 Žx“X3   -1.2%
+SHARE 02B004 Žx“X4   -0.6%
+SHARE 02B005 Žx“X5    0.0%
+SHARE 03B006 Žx“X6    0.6%
+SHARE 03B007 Žx“X7    1.2%
+SHARE 03B008 Žx“X8    1.9%
+SHARE 04B009 Žx“X9    2.5%
+SHARE 04B010 Žx“X10   3.1%
+SHARE 04B011 Žx“X11   3.7%
+SHARE 05B012 Žx“X12   4.3%
+SHARE 05B013 Žx“X13   5.0%
+SHARE 05B014 Žx“X14   5.6%
+SHARE 06B015 Žx“X15   6.2%
+SHARE 06B016 Žx“X16   6.8%
+SHARE 06B017 Žx“X17   7.5%
+SHARE 07B018 Žx“X18   8.1%
+SHARE 07B019 Žx“X19   8.7%
+SHARE 07B020 Žx“X20   9.3%

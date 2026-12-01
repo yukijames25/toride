@@ -1,0 +1,9 @@
+RG  REP          AMOUNT  COMMISSION  TYPE
+B1  REP1        100.00        2.00  SALE
+REGION B1       $100.00      1 ITEMS
+A1  REP2        200.00        4.00  SALE
+A1  REP5         75.00-       0.00  RETURN
+REGION A1       $125.00      2 ITEMS
+a1  REP6          1.00        0.02  SALE
+REGION a1         $1.00      1 ITEMS
+GRAND TOTAL ******226.00         +226.00          6.02

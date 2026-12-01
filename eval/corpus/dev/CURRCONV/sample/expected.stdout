@@ -1,0 +1,16 @@
+01 USD      100.00 = JPY      14,925  
+   CROSS RATE    149.250000 FEE        22.388
+02 JPY      888.00 = USD           5.95 R
+   CROSS RATE      0.006700 FEE         0.009
+03 JPY      888.00 = USD           5.94 T
+   CROSS RATE      0.006700 FEE         0.009
+04 EUR    2,500.50 = BHD       1,025.021  
+   CROSS RATE      0.409927 FEE         1.538
+05 GBP       19.99 = KRW      34,214 T
+   CROSS RATE  1,711.561086 FEE        51.321
+06 USD        1.00 = EUR           0.92  
+   CROSS RATE      0.919395 FEE         0.001
+07 JPY NO CONVERSION NEEDED
+08 CNY   88,888.88 = GBP       9,664.50 R
+   CROSS RATE      0.108726 FEE        14.497
+REQUESTS 08 ERRORS 00 TOTAL JPY VALUE      2,254,370
