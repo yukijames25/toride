@@ -1,18 +1,13 @@
 # ライセンスについて
 
-toride は **MIT**（[LICENSE](LICENSE)）。ただし次の 2 ファイル（実行時ライブラリ）だけは例外で、**LGPL-3.0-or-later**。
-ライセンス文: [LICENSES/LGPL-3.0-or-later.txt](LICENSES/LGPL-3.0-or-later.txt)、[LICENSES/GPL-3.0-or-later.txt](LICENSES/GPL-3.0-or-later.txt)
+toride は全体が **MIT**（[LICENSE](LICENSE)）。実行時ライブラリ 2 つ
+（`toride/migrate/runtime/java/TorideRt.java`、`toride/migrate/runtime/python/toride_rt.py`）も MIT。
 
-| ファイル | 理由 |
-|---|---|
-| `toride/migrate/runtime/java/TorideRt.java` | GnuCOBOL 3.1.2 の実行時ライブラリ libcob（LGPL-3.0-or-later）の処理を読んで、関数単位で Java に移植したため |
-| `toride/migrate/runtime/python/toride_rt.py` | MOVE（cob_move 系）・STRING / UNSTRING / INSPECT（strings.c）・小数の計算（cob_decimal）を libcob から移植したため（[docs/BACKEND_PYTHON.md](docs/BACKEND_PYTHON.md)）。以前この文書で「cobc の観測から作ったので MIT」と書いたのは誤りだった |
-
-- どちらも、toride が作るプログラムの隣にコピーされる。ファイルの先頭にライセンスと元の著作権の表示があるので、
-  変換した結果を配るときも、その表示を消さずに一緒に配ること。
+- この 2 ファイルは、以前は GnuCOBOL の実行時ライブラリ libcob（LGPL-3.0-or-later）から移植した版で、当面 LGPL として扱っていた。
+  オーナーの決定（[docs/DECISIONS.md](docs/DECISIONS.md)）に従い、libcob のソースも以前の 2 ファイルのどの版も見ない担当が、
+  COBOL の規格・GnuCOBOL の利用者向けマニュアル・cobc で作ったプログラムを動かした結果（観測）だけから書き直した
+  （取り決めは [docs/CLEANROOM_SPEC.md](docs/CLEANROOM_SPEC.md)、作業の記録は [docs/LOG.md](docs/LOG.md)）。
+  そのため LGPL の例外はなくなった。
+- 2 ファイルは toride が作るプログラムの隣にコピーされる。ファイルの先頭に MIT の表示（`SPDX-License-Identifier: MIT`）がある。
 - `eval/public/` が取得する GnuCOBOL のテスト（GPL）はリポジトリに含めていない（取得スクリプトとハッシュの一覧だけ）。
-
-## 今後
-オーナーの決定（[docs/DECISIONS.md](docs/DECISIONS.md)）により、2 つの実行時ライブラリを、libcob も今の 2 ファイルも見ない
-新しい担当が、COBOL の規格と cobc の観測だけから書き直す（[docs/CLEANROOM_SPEC.md](docs/CLEANROOM_SPEC.md)）。
-差分テストで元と同じ動作を確かめられたら、2 ファイルとも MIT に戻す。それまでは toride を公開しない。
+- 法的な助言を受けた判断ではない。商用で使う段階では専門家に確かめる。

@@ -1104,11 +1104,28 @@ def _move_fig(fig, dst):
     if dc == "Z":
         _alnum_edit(dst, fig.fill(dst.len))
         return
+    if dc == "E" and fig is not SPACE:
+        _edit_store(dst, False, 0)      # observed: edited like zero
+        return
     dst.buf[dst.off:dst.off + dst.len] = fig.fill(dst.len)
 
 
 def _move_all(pat, dst):
     data = (pat * (dst.len // max(len(pat), 1) + 1))[:dst.len]
+    if dst.cat == "N" and dst.usage == "B":
+        if not pat.strip(b" "):
+            dst.buf[dst.off:dst.off + dst.len] = data
+            return
+        # observed: the literal is read as 38 digits (byte - '0'), modulo 2**64
+        v = 0
+        for i in range(38):
+            v = (v * 10 + pat[i % len(pat)] - 0x30) & ((1 << 64) - 1)
+        v = ((v * p10(dst.scale)) & ((1 << 64) - 1)) % p10(dst.digits)
+        _store_value(dst, v)
+        return
+    if dst.cat == "N" and dst.usage == "P":
+        _alnum_to_num((pat * (dst.digits + 1))[:dst.digits], dst)
+        return
     if dst.cat == "N":
         _alnum_to_num(data, dst)
         return
@@ -1189,7 +1206,12 @@ def acmp(a, b):
     """Alphanumeric comparison (figurative constants and ALL literals repeat)."""
     if isinstance(a, Fig) or (isinstance(a, Field) and a.all_lit):
         return -acmp(b, a)
-    x = _cmp_view(a)
+    # observed: a COMP / COMP-3 item compared with a figurative constant or ALL literal
+    # compares its storage bytes; with any other operand its digits
+    if (isinstance(b, Fig) or b.all_lit) and not isinstance(a, NumLit) and a.cat == "N" and a.usage != "D":
+        x = a.bytes()
+    else:
+        x = _cmp_view(a)
     if isinstance(b, Fig):
         y = b.fill(len(x))
     elif b.all_lit:
@@ -1232,7 +1254,8 @@ def cmp_numdisp(f, n):
 
 # --------------------------------------------------------------------------- class conditions
 
-def is_numeric(x):
+def is_numeric(f):
+    x = f
     if isinstance(x, NumLit):
         return True
     if isinstance(x, Fig):
@@ -1691,7 +1714,7 @@ def inspect_convert(f, src, to, before=None, after=None):
 
 # --------------------------------------------------------------------------- run-time system
 
-ACCEPT_MAX = 8191
+_ACCEPT_MAX = 8191
 
 
 class Runtime(object):
@@ -1722,7 +1745,7 @@ class Runtime(object):
         if self.eof:
             return None
         line = bytearray()
-        while len(line) < ACCEPT_MAX:
+        while len(line) < _ACCEPT_MAX:
             c = self.stdin.read(1)
             if not c:
                 self.eof = True

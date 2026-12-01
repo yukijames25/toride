@@ -47,3 +47,17 @@
 | **2 つとも当面 LGPL、2 つとも新しい担当が書き直す** | **選んだ**（いますぐ正しい表示になり、最終的に全部 MIT にできる） |
 
 （法的な助言を受けた判断ではない。）
+
+## 2026-12-01（3 回目）書き直し完了: 実行時ライブラリ 2 つを MIT に戻した
+
+2 回目の決定どおり、`TorideRt.java` と `toride_rt.py` のどの版も、libcob のソースも見ていない新しい担当（別のセッション）が、
+[CLEANROOM_SPEC.md](CLEANROOM_SPEC.md) の外側の取り決め・COBOL の規格・cobc で作った観測用プログラムの動作だけから 2 ファイルを書き直した
+（ブランチ `cleanroom/runtimes-v2`）。
+
+- 2 ファイルの先頭は `SPDX-License-Identifier: MIT`。`NOTICE.md`・`README.md`・`pyproject.toml` を MIT だけに戻し、`LICENSES/` を外した。
+- 外側の取り決めは変えていない（`javap -public -constants` の出力が仕様と一致、Python の公開の名前と引数も一致。生成側 `gen.py` は直していない）。
+- 全テストと cobc との差分テストが通り、指標 1・4 を測り直した（[RESULTS.md](RESULTS.md)）。作業の記録と「見てはいけないもの」を見ていないことの申告は [LOG.md](LOG.md)。
+- `docs/BACKEND_JAVA.md`・`docs/BACKEND_PYTHON.md` の実行時ライブラリの節（Runtime など）は元の実装の説明のまま。書き直した担当は読めない取り決めなので、
+  直すのは別の担当（または取り込み後のオーナー）に任せる。
+
+（法的な助言を受けた判断ではない。）

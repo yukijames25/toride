@@ -10,3 +10,4 @@
 - 生成コードのコメント・docstring に入れるプログラム名とファイル名を無害化（英数字と `_.-` 以外を `_` に）。生成されるコードの動作は変わらない。指標 1〜3 と公開コーパスの計測は全部この変更の前のコードで行った。指標 4 の時間計測と最後の全テスト（992 件）はこの変更の後。
 - 2026-12-01: `toride/migrate/runtime/java/TorideRt.java` の先頭に LGPL-3.0-or-later のライセンス表示（コメントだけ）を追加（オーナーの決定、docs/DECISIONS.md）。生成されるコード・動作は変わらない。
 - 2026-12-01: `toride/migrate/runtime/python/toride_rt.py` の先頭に LGPL-3.0-or-later のライセンス表示（コメントだけ）を追加（オーナーの決定）。動作は変わらない。
+- 2026-12-01: 実行時ライブラリ 2 つ（`TorideRt.java`・`toride_rt.py`）を、クリーンルームで書き直した MIT 版に置き換えた（docs/CLEANROOM_SPEC.md、docs/DECISIONS.md）。中身が全部入れ替わったので、指標 1・4 を測り直した（結果は `eval/results/cleanroom-v2/` と docs/RESULTS.md）。それより前の結果ファイルは元の実行時ライブラリでの数字。
