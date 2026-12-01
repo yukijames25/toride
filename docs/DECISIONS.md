@@ -26,3 +26,24 @@
 3. 差分テスト（`tests/migrate/backend_java`、`eval` の指標 1・4）が通ったら、置き換えて MIT に戻し、ここに記録する。
 
 （法的な助言を受けた判断ではない。商用で使う段階では専門家に確かめる。）
+
+## 2026-12-01（2 回目）Python の実行時ライブラリ（toride_rt.py）も LGPL、2 つとも新しい担当が書き直す
+
+**決定: `toride_rt.py` も当面 LGPL-3.0-or-later にし、Java・Python の 2 つの実行時ライブラリを、どちらも見ていない新しい担当が
+クリーンルームで書き直して、MIT に戻す。それまで toride は公開しない。**
+
+経緯:
+- 1 回目の書き直し（プルリクエスト #2、ブランチ `cleanroom/toride-rt`）の担当が、`docs/BACKEND_PYTHON.md` に
+  「MOVE は libcob の cob_move 系の移植」「STRING / UNSTRING / INSPECT は libcob の strings.c の移植」とあるのに気づいた。
+  `CLEANROOM_SPEC.md` は `toride_rt.py` を「見てよい」に入れていた（仕様を書いた側＝AI の誤り。ファイル冒頭の
+  「cobc の観測から作った」という説明だけを見て、BACKEND_PYTHON.md を確かめていなかった）。
+- その担当は気づく前に `toride_rt.py` の 1〜950 行目を読んでいたので、#2 の `TorideRt.java` は「libcob を一切経由していない」とは言えない。
+  そのため #2 は取り込まない（記録として残す）。
+
+オーナーが比べた案:
+| 案 | 判断 |
+|---|---|
+| #2 をそのまま取り込み、`toride_rt.py` だけ後で考える | 選ばない（#2 の一部が libcob 由来の可能性を残す） |
+| **2 つとも当面 LGPL、2 つとも新しい担当が書き直す** | **選んだ**（いますぐ正しい表示になり、最終的に全部 MIT にできる） |
+
+（法的な助言を受けた判断ではない。）

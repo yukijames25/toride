@@ -1,34 +1,38 @@
-# クリーンルームでの書き直しの仕様（TorideRt.java）
+# クリーンルームでの書き直しの仕様（実行時ライブラリ 2 つ: TorideRt.java と toride_rt.py）
 
-[オーナーの決定](DECISIONS.md)に基づき、LGPL の libcob から移植した `toride/migrate/runtime/java/TorideRt.java` を、
-**libcob を見ずに**書き直して MIT に戻すための取り決め。この文書は、元のファイルの「外側」（公開されている名前・引数・定数）だけを、
-`javap -public -constants` で機械的に取り出して書いたもの。処理の中身は一切含まない。
+[オーナーの決定](DECISIONS.md)（2026-12-01、2 回目）に基づき、libcob から移植した 2 つの実行時ライブラリ
+- `toride/migrate/runtime/java/TorideRt.java`
+- `toride/migrate/runtime/python/toride_rt.py`
+
+を、**libcob も、この 2 ファイルのどの版も見ずに**書き直して MIT に戻すための取り決め。
+この文書の「外側の取り決め」は、元のファイルの公開されている名前・引数・定数だけを機械的に取り出したもの
+（Java は `javap -public -constants`、Python は `inspect` で公開の名前と引数）。処理の中身は一切含まない。
 
 ## 書き直す人が守ること
 
 **見てはいけないもの**
-- GnuCOBOL / libcob のソースコード（`*.c` `*.h`、配布物の中身、Web 上のソース表示も含む）
-- いまの `toride/migrate/runtime/java/TorideRt.java` の本文、その git の履歴・差分（`git log -p` `git show` `git blame` など）
-- `docs/BACKEND_JAVA.md` の「Runtime」の節（元の実装の説明を含むため）
+- GnuCOBOL / libcob のソースコード（`*.c` `*.h`、配布物の中身、パッケージのヘッダ、Web 上のソース表示も含む）
+- `TorideRt.java` と `toride_rt.py` の本文。**どの版も**（`build/9h`・`main`・ブランチ `cleanroom/toride-rt`・プルリクエスト #2 のもの）。
+  その git の履歴・差分（`git log -p` `git show` `git blame` `git diff` など）も
+- ブランチ `cleanroom/toride-rt` とプルリクエスト #2 の中身（説明・差分・その `docs/LOG.md` の記述）
+- `docs/BACKEND_JAVA.md` と `docs/BACKEND_PYTHON.md` の、実行時ライブラリの節（「Runtime」「Runtime design」「Known deviations」）
 
 **見てよいもの**
-- この文書（外側の取り決め）
+- この文書（外側の取り決め）、`docs/DECISIONS.md`、`NOTICE.md`
 - COBOL の規格・GnuCOBOL の**利用者向け**マニュアル（Programmer's Guide など、ソースでないもの）
 - `cobc` で作ったプログラムを実際に動かした結果（観測）。差分テストはまさにこれと比べる
-- `toride/migrate/runtime/python/toride_rt.py`（cobc の観測から作った独立の実装。MIT）
-- 生成側 `toride/migrate/backends/java/gen.py`（どの関数をどう呼ぶか）と、テスト `tests/migrate/backend_java/`、`eval/`
+- 生成側 `toride/migrate/backends/java/gen.py`・`toride/migrate/backends/python/gen.py`（どの関数をどう呼ぶか）
+- テスト `tests/`（ただし実行時ライブラリの本文をそのまま写したようなものがあれば、それは見ない）と `eval/`
 
 ## 終わりの条件
-1. 新しい `TorideRt.java` を、先頭を MIT の表示（`SPDX-License-Identifier: MIT`）にして置き換える。下の外側の取り決めを変えない（生成側を直さずに動くこと）
-2. 全テスト（`python -m pytest`）が通る。特に `tests/migrate/backend_java`（cobc と出力を比べる差分テスト）
-3. `eval` の指標 1（dev・heldout の toride-rule / java）と指標 4 を測り直し、元の結果（12/12）と同じか、違いを `docs/RESULTS.md` に書く
-4. `NOTICE.md`・`README.md`・`pyproject.toml` を MIT だけに戻し、`docs/DECISIONS.md` に「書き直し完了」を、`docs/LOG.md` に作業の記録を残す。
-   書き直した人が上の「見てはいけないもの」を見ていないことも書く
+1. 新しい 2 ファイルを、先頭を MIT の表示（`SPDX-License-Identifier: MIT`）にして置き換える。下の外側の取り決めを変えない
+   （生成側 `gen.py` を直さずに動くこと）
+2. 全テスト（`python -m pytest`）が通る。特に cobc と出力を比べる差分テスト（`tests/migrate/backend_java`、`tests/migrate/backend_python`）
+3. `eval` の指標 1（dev・heldout、toride-rule、Python と Java）と指標 4 を測り直し、元の結果と同じか違いを `docs/RESULTS.md` に書く
+4. `NOTICE.md`・`README.md`・`pyproject.toml` を MIT だけに戻し、`LICENSES/` を外す。`docs/DECISIONS.md` に「書き直し完了」を、
+   `docs/LOG.md` に作業の記録を残す。書き直した人が上の「見てはいけないもの」を見ていないことも書く
 
-## 外側の取り決め（公開されている名前・引数・定数）
-
-`javap -public -constants` の出力そのまま（`TorideRt$Field` は入れ子クラス `TorideRt.Field`）。
-
+## 外側の取り決め: Java（`javap -public -constants` の出力そのまま。`TorideRt$Field` は入れ子クラス `TorideRt.Field`）
 ```
 public final class TorideRt {
   public static final int T_GROUP = 1;
@@ -138,4 +142,127 @@ public final class TorideRt$FileH {
 public final class TorideRt$Stop extends java.lang.RuntimeException {
   public final int rc;
 }
+```
+
+## 外側の取り決め: Python（`toride_rt` の公開の名前と引数。`inspect` で取り出したもの）
+```
+# module toride_rt  __all__ = ['Field', 'Dec', 'Runtime', 'StopRun', 'Abort']
+
+class Abort(Exception):
+    def __init__(self, code, message='')
+D0 = Dec(0, 0)
+D1 = Dec(1, 0)
+
+class Dec(object):
+    def __init__(self, v, s=0)
+    def int(self)
+    s = <member 's' of 'Dec' objects>
+    def sign(self)
+    v = <member 'v' of 'Dec' objects>
+EXC = [False]
+
+class Field(object):
+    def __init__(self, buf, off, length, cat='X', digits=0, scale=0, signed=False, usage='D', sl=False, ss=False, pic=None, just=False, bwz=False)
+    all_lit = <member 'all_lit' of 'Field' objects>
+    def at(self, delta)
+    buf = <member 'buf' of 'Field' objects>
+    bwz = <member 'bwz' of 'Field' objects>
+    def bytes(self)
+    cat = <member 'cat' of 'Field' objects>
+    def dec(self)
+    digits = <member 'digits' of 'Field' objects>
+    def int(self)
+    just = <member 'just' of 'Field' objects>
+    len = <member 'len' of 'Field' objects>
+    lim = <member 'lim' of 'Field' objects>
+    off = <member 'off' of 'Field' objects>
+    pic = <member 'pic' of 'Field' objects>
+    runs = <member 'runs' of 'Field' objects>
+    scale = <member 'scale' of 'Field' objects>
+    def set(self, data)
+    signed = <member 'signed' of 'Field' objects>
+    sl = <member 'sl' of 'Field' objects>
+    ss = <member 'ss' of 'Field' objects>
+    usage = <member 'usage' of 'Field' objects>
+
+class Fig(object):
+    def __init__(self, pat, name)
+    def fill(self, n)
+    name = <member 'name' of 'Fig' objects>
+    pat = <member 'pat' of 'Fig' objects>
+HIGH = <toride.migrate.runtime.python.toride_rt.Fig object at 0x0000022DC3DEF790>
+LOW = <toride.migrate.runtime.python.toride_rt.Fig object at 0x0000022DC3DEF7C0>
+
+class LineFile(object):
+    def __init__(self, rt, name, assign, record, record_max, status=None)
+    def close(self)
+    def open(self, mode)
+    def read(self, has_at_end=False)
+    def write(self, rec)
+NAN = Dec(0, None)
+
+class NextSentence(Exception):
+
+class NumLit(Field):
+    d = <member 'd' of 'NumLit' objects>
+    def dec(self)
+    def int(self)
+    text = <member 'text' of 'NumLit' objects>
+QUOTE = <toride.migrate.runtime.python.toride_rt.Fig object at 0x0000022DC3DEF7F0>
+RT_VERSION = '0.1.0'
+
+class Runtime(object):
+    def __init__(self, stdin, stdout, workdir)
+    def accept(self, f)
+    def display(self, items, no_advancing=False, stderr=False)
+    def finish(self)
+SPACE = <toride.migrate.runtime.python.toride_rt.Fig object at 0x0000022DC3A946A0>
+
+class StopRun(Exception):
+    def __init__(self, code=None)
+ZERO = <toride.migrate.runtime.python.toride_rt.Fig object at 0x0000022DC3DEF760>
+def acmp(a, b)
+def all_lit(data)
+def alnum(data)
+def cmp_numdisp(f, n)
+def cmp_raw(a, b)
+def dcmp(a, b)
+def dint(n)
+def display_bytes(x)
+def divide_rem(dividend, divisor, q, r, rounded=False, keep=False)
+def exit_code(n)
+def fn_abs(d)
+def fn_integer(d)
+def fn_integer_part(d)
+def fn_lower(x)
+def fn_max(*args)
+def fn_min(*args)
+def fn_mod(a, b)
+def fn_numval(x)
+def fn_rem(a, b)
+def fn_reverse(x)
+def fn_trim(x, mode=None)
+def fn_upper(x)
+def get_dec(f)
+def init_item(f)
+def initialize(delta, plan)
+def inspect_convert(f, src, to, before=None, after=None)
+def inspect_replace(f, items)
+def inspect_tally(f, items)
+def intfield(n)
+def is_alphabetic(x)
+def is_alphabetic_lower(x)
+def is_alphabetic_upper(x)
+def is_numeric(f)
+def move(src, dst)
+def ncmp(a, b)
+def numlit(text)
+def p10(n)
+def refmod(f, start, length=None)
+def set_int(f, n)
+def set_value(f, value)
+def store(f, d, rounded=False, keep=False)
+def string_stmt(sources, into, pointer=None)
+def strlit(data)
+def unstring(src, delims, intos, pointer=None, tallying=None)
 ```
