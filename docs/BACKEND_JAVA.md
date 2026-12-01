@@ -35,46 +35,15 @@ differential tests in `tests/migrate/backend_java/` show it; every generated fil
   re-read per target (`ADD A TO B C` vs `ADD A B TO C D`), numeric vs alphanumeric comparison by operand class,
   88-levels and EVALUATE objects expanded to ordinary relations, figurative moves by category.
 
-## Runtime (`toride/migrate/runtime/java/TorideRt.java`, one file, default package, stdlib only)
+## Runtime（2026-12-01 にクリーンルームで書き直し、MIT）
 
-Ported function by function from libcob 3.1.2 (`move.c`, `numeric.c`, `common.c`, `strings.c`, `termio.c`,
-`fileio.c`) rather than written from the COBOL standard, so that invalid data takes the same path:
+`toride/migrate/runtime/java/TorideRt.java` は、GnuCOBOL / libcob のソースも、それまでの実装（libcob から移植していたもの）も見ない担当が、
+COBOL の規格と cobc 3.1.2 の観測だけから書き直した（[DECISIONS.md](DECISIONS.md)、[CLEANROOM_SPEC.md](CLEANROOM_SPEC.md)、
+プルリクエスト #4）。以前この節にあった「libcob からの移植」という説明と、cobc と合わない場面の一覧は、古い実装のものなので消した。
 
-- `Field` = (buffer, offset, size, type, digits, scale, sign flags, JUSTIFIED, BLANK WHEN ZERO, picture runs).
-  `at(delta)` addresses OCCURS elements, `ref(start,len)` is reference modification. Bytes are never decoded
-  into characters (Shift-JIS passes through); stdout is written as bytes.
-- MOVE = `cob_move` with all conversion routines (alphanumeric->numeric scanning, `store_common_region`, packed,
-  binary, editing `cob_move_display_to_edited`, de-editing) plus the raw-copy shortcuts cobc emits.
-- Sign handling ports `cob_real_get_sign` / `put_sign` including their side effects (an invalid sign byte is
-  rewritten to `0`). Numeric decoding of garbage follows `cob_decimal_set_display` (digit = byte - '0',
-  64-bit wrap-around, first byte 0x00 / 0xFF special cases), `cob_decimal_set_packed`, big-endian COMP.
-- Arithmetic: `BigDecimal` used purely as (unscaled integer, scale); no `double` anywhere. Division is
-  `cob_decimal_div` (38 extra digits, truncated), ROUNDED is half away from zero, storing is
-  `cob_decimal_get_field` (truncate toward zero, SIZE ERROR keeps the target, without it high-order digits are
-  dropped; division by zero leaves the target unchanged; "-0" is stored when a negative value loses all digits).
-- Comparison = `cob_cmp`; class tests = `cob_is_numeric` / `cob_is_alpha`; DISPLAY = `pretty_display_numeric`;
-  ACCEPT = `cob_accept` (8191-byte chunks, EOF -> one space, 0x03 -> exit code 2 with stdout kept).
-- STRING / UNSTRING / INSPECT = `strings.c`, including the mark-offset behaviour of INSPECT CONVERTING.
-- LINE SEQUENTIAL files under `workDir`: status 00/10/35/37/41/42/46/47/48; without FILE STATUS an error other
-  than a handled AT END ends the run with exit code 1 (libcob's message goes to stderr, not compared).
-- Initial storage: numeric items zero, others spaces, numeric-edited = ZERO moved in, FD record areas NUL,
-  items under REDEFINES untouched; INITIALIZE skips FILLER.
-
-## Known deviations from cobc
-
-1. **Subscripts / reference modification outside the record.** cobc (no `-debug`) reads or writes neighbouring
-   memory; the Java program throws `ArrayIndexOutOfBoundsException` out of `run` (or, if the address is still
-   inside the same 01 record, behaves like cobc). Example: `MOVE X TO T(IDX)` with `IDX = 0`.
-2. **Fatal runtime errors**: only the exit code (1) and the stdout produced so far are reproduced; the text
-   libcob prints on stderr is not identical.
-3. **Division by zero inside a condition** (`IF A / B > 1` with B = 0): treated as 0; not checked against cobc.
-4. **`FUNCTION MOD` / `REM`** are computed exactly; cobc routes the result through an intermediate field, so
-   results beyond its capacity (more than 18 integer digits) could differ. A zero divisor gives 0.
-5. **Optimised compare / add paths on invalid data.** cobc compiles some comparisons of DISPLAY items with
-   integers to `cob_cmp_numdisp` and same-picture unsigned comparisons to `memcmp`; the runtime always uses
-   the general routines. Identical for valid data; for non-digit bytes results may differ (e.g. a field holding
-   `"1 2"` compared with `102`). No disagreement was found in the garbage-input tests of the dev corpus.
-6. Index-names start at 1 (not checked against cobc for use before SET).
+- 規則の根拠: ファイル内の "observed" のコメントと [LOG.md](LOG.md) の「クリーンルーム書き直し（2 回目）」
+- 動作の確かめ方: cobc と出力を突き合わせる差分テスト（`tests/migrate/backend_java/`）と、指標 1（[RESULTS.md](RESULTS.md)。書き直し後も 4 条件すべて 12/12）
+- cobc と合わない場面が見つかったら、ここではなくテストとファイル内のコメントに書く
 
 ## Unsupported (raises `UnsupportedFeature`, never guessed)
 

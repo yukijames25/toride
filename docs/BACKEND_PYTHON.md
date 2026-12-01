@@ -33,36 +33,17 @@ CLI: `python -m toride.migrate.backends.python X.cob -o out` (exit 2 = `Unsuppor
 - Contract 3: `run(stdin, stdout, workdir) -> int`, `sys.exit` only under `__main__`, files only below `workdir`
   (a file name that is absolute or contains `..` is refused at generation time and checked again at OPEN).
 
-## Runtime design (`toride_rt.py`)
+## Runtime（2026-12-01 にクリーンルームで書き直し、MIT）
 
-- **Dec** mirrors libcob's `cob_decimal` (integer value + scale; never float). `+ - *` exact; `/` keeps 38 extra
-  digits and truncates; `**` only for integer exponents; division by zero gives a not-a-number that leaves the
-  target unchanged and raises the size error. `store` = `cob_decimal_get_field`: ROUNDED is half away from zero,
-  otherwise truncation toward zero; on overflow the target is unchanged if the statement has [NOT] ON SIZE ERROR,
-  else the high-order digits are dropped (also for COMP: modulo 10^digits); a negative result truncated to zero
-  keeps its negative sign in storage (`0000p`), as cobc does.
-- **Storage formats**: DISPLAY with the sign overpunched as `p`–`y` (0x70+digit) on the last (or first) byte, SIGN
-  SEPARATE `+`/`-`; COMP big-endian two's complement of 1/2/4/8 bytes; COMP-3 with sign nibble C/D (F unsigned).
-- **MOVE** is a port of libcob's `cob_move` family working on bytes, so that invalid data behaves the same:
-  DISPLAY→DISPLAY copies digit bytes (space/NUL become `0`), alphanumeric→numeric is `cob_move_alphanum_to_display`
-  (sign, decimal point, 36-digit/scale-18 intermediate for COMP/COMP-3/edited targets, all-zero result on a bad
-  character), numeric editing (`Z * , . + - CR DB $ B 0 /`, floating strings, BLANK WHEN ZERO) and de-editing,
-  JUSTIFIED RIGHT, group moves as raw bytes, figurative constants and `ALL "x"`.
-- **Reads have side effects where libcob has them**: an invalid overpunch byte is replaced by `0` and a separate
-  sign byte that is not `-` becomes `+` whenever the item is read as a number.
-- **Comparisons**: numeric vs numeric through `Dec`; `item <op> integer` on an integer DISPLAY item uses
-  `cob_cmp_numdisp` (reads `byte - '0'` without skipping); two unsigned DISPLAY items with the same picture are
-  compared as bytes; an integer item on the right is read with `cob_get_llint`; everything else is the
-  alphanumeric comparison with space padding. All four paths differ only for non-digit data, and they differ in cobc too.
-- **DISPLAY** of a numeric item = editing with `[+]9…9[.9…9]` (sign trailing for SIGN TRAILING SEPARATE); NUL bytes
-  of a numeric item are not written. **ACCEPT** reads one line (max 8191 bytes per call, rest left for the next
-  ACCEPT), end of input / empty line → spaces, 0x03 → the run ends with exit code 2 (libcob raises SIGINT).
-- **LINE SEQUENTIAL files**: READ drops every CR, pads/cuts to the record, a last line without LF is a record;
-  WRITE strips trailing spaces; record areas start as NUL bytes. Status 00 10 30 35 37 41 42 46 47 48. Without FILE
-  STATUS any status ≥ 10 that is not handled by AT END ends the program with exit code 1 (files closed, output kept).
-- STRING / UNSTRING / INSPECT are ports of libcob's `strings.c`; intrinsic functions use exact decimals.
+`toride/migrate/runtime/python/toride_rt.py` は、GnuCOBOL / libcob のソースも、それまでの実装（libcob から移植していたもの）も見ない担当が、
+COBOL の規格と cobc 3.1.2 の観測だけから書き直した（[DECISIONS.md](DECISIONS.md)、[CLEANROOM_SPEC.md](CLEANROOM_SPEC.md)、
+プルリクエスト #4）。以前この節にあった「libcob からの移植」という説明と、cobc と合わない場面の一覧は、古い実装のものなので消した。
 
-## Verification (what was actually run)
+- 規則の根拠: ファイル内の "observed" のコメントと [LOG.md](LOG.md) の「クリーンルーム書き直し（2 回目）」
+- 動作の確かめ方: cobc と出力を突き合わせる差分テスト（`tests/migrate/backend_python/`）と、指標 1（[RESULTS.md](RESULTS.md)。書き直し後も 4 条件すべて 12/12）
+- cobc と合わない場面が見つかったら、ここではなくテストとファイル内のコメントに書く
+
+## Verification (what was actually run — 書き直し前の実装での記録。書き直し後の数字は RESULTS.md)
 
 - 12 dev programs × 49 sample cases: all identical (stdout, exit code, files).
 - Oracle programs compiled with cobc and compared with their translation: arithmetic (random pictures/usages,
@@ -70,23 +51,6 @@ CLI: `python -m toride.migrate.backends.python X.cob -o out` (exit 2 = `Unsuppor
   pictures with de-editing, 54 operand pairs × 3 relations + class/sign/88/EVALUATE, STRING/UNSTRING/INSPECT and
   functions, control flow, file status sequences, ACCEPT edge cases.
 - Garbage stdin/files derived from the samples, 200 per program by default (`TORIDE_SWEEP=n` adds more everywhere).
-
-## Known deviations from cobc
-
-1. **Subscripts / reference modification outside the record.** cobc does not check and touches neighbouring memory.
-   Inside the same record the translation uses the same wrong bytes; outside it reads NUL bytes and drops writes
-   (`TE(7)` of a 3-entry table at the end of its record: cobc shows whatever follows in memory).
-2. **Unbounded PERFORM recursion**: Python's recursion limit ends the run with exit code 139; cobc corrupts its
-   perform stack after 255 levels (undefined).
-3. **Huge exponentiation** (`9 ** 999999`): the run ends with exit code 1 instead of exhausting memory.
-4. **ACCEPT/`0x03`**: the whole line containing 0x03 is consumed before the run ends (invisible: the run ends).
-   Environment variables that remap file names (`DD_NAME`) are ignored.
-5. **Invalid data in numeric items** is emulated for MOVE, arithmetic, comparison, DISPLAY and IS NUMERIC as far as
-   the oracle tests cover (spaces, letters, NUL, 0xFF, bad sign bytes in DISPLAY items). Not emulated: 32-bit
-   wrap-around in `cob_get_int` for garbage subscripts, invalid nibbles in COMP-3 arithmetic beyond `nibble` as digit.
-6. **STDERR**: `DISPLAY … UPON SYSERR` goes to `sys.stderr`; libcob's own messages are not reproduced (stderr is
-   not part of the comparison).
-7. An internal error of the translation itself ends `run()` with exit code 70 and a traceback on stderr (never silently).
 
 ## Unsupported (raises `UnsupportedFeature`, nothing is written)
 
