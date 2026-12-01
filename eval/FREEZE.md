@@ -11,3 +11,4 @@
 - 2026-12-01: `toride/migrate/runtime/java/TorideRt.java` の先頭に LGPL-3.0-or-later のライセンス表示（コメントだけ）を追加（オーナーの決定、docs/DECISIONS.md）。生成されるコード・動作は変わらない。
 - 2026-12-01: `toride/migrate/runtime/python/toride_rt.py` の先頭に LGPL-3.0-or-later のライセンス表示（コメントだけ）を追加（オーナーの決定）。動作は変わらない。
 - 2026-12-01: 実行時ライブラリ 2 つ（`TorideRt.java`・`toride_rt.py`）を、クリーンルームで書き直した MIT 版に置き換えた（docs/CLEANROOM_SPEC.md、docs/DECISIONS.md）。中身が全部入れ替わったので、指標 1・4 を測り直した（結果は `eval/results/cleanroom-v2/` と docs/RESULTS.md）。それより前の結果ファイルは元の実行時ライブラリでの数字。
+- 2026-12-01: `toride/migrate/backends/java/gen.py` の `jstr()` を修正（**変換器の変更**）。COBOL の定数に含まれる 0x0A・0x0D を、unicode エスケープ（`\u000a`・`\u000d`）ではなく `\n`・`\r` で書き出す。javac は unicode エスケープを字句解析の前に展開するので、以前は X'0A'・X'0D' を含む 16 進定数があると、生成した `Main.java` が「unclosed string literal」でコンパイルできなかった（ビルド失敗であって、誤った結果になったことはない）。この 2 バイトを含まない定数については、生成されるコードは一字も変わらない。指標の測り直しはしていない。テスト: `tests/migrate/backend_java/test_literal_escapes.py`（全 256 バイト値を cobc と比較）。

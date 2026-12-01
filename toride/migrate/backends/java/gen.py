@@ -36,6 +36,12 @@ def jstr(s: str) -> str:
             out.append('\\"')
         elif ch == "\\":
             out.append("\\\\")
+        elif ch == "\n":
+            # javac translates \uXXXX before lexing, so \u000a / \u000d would end the line
+            # inside the string literal; these two need the escape sequences instead
+            out.append("\\n")
+        elif ch == "\r":
+            out.append("\\r")
         elif 32 <= o < 127:
             out.append(ch)
         else:
