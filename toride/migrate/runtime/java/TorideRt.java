@@ -1,1315 +1,1975 @@
-// SPDX-License-Identifier: LGPL-3.0-or-later
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 toride contributors
 //
-// toride Java runtime: COBOL data semantics on a byte-array storage model.
-// Ported function by function from GnuCOBOL 3.1.2 libcob (move.c, numeric.c,
-// common.c, strings.c, termio.c, fileio.c) so that invalid data behaves the
-// same way as in the cobc-built original. Java standard library only.
+// TorideRt - run-time library for COBOL programs translated to Java by toride.
 //
-// Because it is derived from libcob, THIS FILE ONLY is licensed under the GNU Lesser
-// General Public License, version 3 or (at your option) any later version. The rest of
-// toride is MIT. This file is copied next to every Java program toride generates, so this
-// notice travels with it. License texts: LICENSES/LGPL-3.0-or-later.txt and
-// LICENSES/GPL-3.0-or-later.txt (https://www.gnu.org/licenses/).
+// Clean-room implementation (see docs/CLEANROOM_SPEC.md): written from the COBOL standard,
+// the GnuCOBOL user documentation and observations of programs built with cobc 3.1.2
+// (stdout / exit code / files of small probe programs).  It does not contain or derive from
+// GnuCOBOL / libcob source code.  The rules follow the Python run-time toride_rt.py of the
+// same clean-room rewrite; comments marked "observed" describe cobc behaviour found by probes.
 //
-// Portions derived from GnuCOBOL libcob:
-//   Copyright (C) Free Software Foundation, Inc. and the GnuCOBOL contributors.
-// Modifications (translation to Java): Copyright (C) 2026 yukijames25.
-//
-// This library is distributed in the hope that it will be useful, but WITHOUT ANY
-// WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
-// PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
-//
-// Plan (owner's decision, docs/DECISIONS.md): replace this file with a clean-room
-// rewrite written from the COBOL standard and cobc's observed behaviour only, then
-// return it to MIT once the differential tests pass.
+// The generated class keeps COBOL storage as byte[] records and describes every data item by
+// a Field (buffer, offset, size, type and picture attributes).
+
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.RoundingMode;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.List;
 
 public final class TorideRt {
-    public static final int T_GROUP = 0x01, T_DISPLAY = 0x10, T_BINARY = 0x11, T_PACKED = 0x12,
-            T_ALNUM = 0x21, T_ALL = 0x22, T_ALNUMED = 0x23, T_NUMED = 0x24;
+    public static final int T_GROUP = 1;
+    public static final int T_DISPLAY = 16;
+    public static final int T_BINARY = 17;
+    public static final int T_PACKED = 18;
+    public static final int T_ALNUM = 33;
+    public static final int T_ALL = 34;
+    public static final int T_ALNUMED = 35;
+    public static final int T_NUMED = 36;
 
-    /** A window (buffer, offset, size) plus picture/usage attributes. */
+    public static final int ZERO = 48;
+    public static final int SPACE = 32;
+    public static final int HIGH = 255;
+    public static final int LOW = 0;
+    public static final int QUOTE = 34;
+
+    /** Size error / overflow condition of the last arithmetic, STRING or UNSTRING statement. */
+    public boolean err;
+
+    private final InputStream in;
+    private final PrintStream out;
+    private final Path dir;
+    private final List<FileH> files = new ArrayList<>();
+    private boolean eof;
+
+    private static final BigInteger MASK64 = BigInteger.ONE.shiftLeft(64).subtract(BigInteger.ONE);
+    private static final BigInteger[] P10 = new BigInteger[90];
+
+    static {
+        P10[0] = BigInteger.ONE;
+        for (int i = 1; i < P10.length; i++) P10[i] = P10[i - 1].multiply(BigInteger.TEN);
+    }
+
+    private static BigInteger p10(int n) {
+        return n < P10.length ? P10[n] : BigInteger.TEN.pow(n);
+    }
+
+    // ===================================================================== fields
+
+    /** A view of {@code size} bytes of {@code b} at {@code off} with COBOL attributes. */
     public static final class Field {
         public final byte[] b;
-        public final int off, size, type, digits, scale;
-        public final boolean sign, lead, sep, just, bwz;
-        final char[] ps;
-        final int[] pc;
+        public final int off;
+        public final int size;
+        public final int type;
+        public final int digits;
+        public final int scale;
+        public final boolean sign;
+        public final boolean lead;
+        public final boolean sep;
+        public final boolean just;
+        public final boolean bwz;
+        final String pic;          // numeric-edited / alphanumeric-edited picture (expanded)
+        final BigDecimal litVal;   // numeric literal: exact value
+        final byte[] litText;      // numeric literal: text shown by DISPLAY
+        EditInfo edit;             // parsed numeric-edited picture (cache)
 
         Field(byte[] b, int off, int size, int type, int digits, int scale, boolean sign, boolean lead,
-              boolean sep, boolean just, boolean bwz, char[] ps, int[] pc) {
-            this.b = b; this.off = off; this.size = size; this.type = type; this.digits = digits;
-            this.scale = scale; this.sign = sign; this.lead = lead; this.sep = sep; this.just = just;
-            this.bwz = bwz; this.ps = ps; this.pc = pc;
+              boolean sep, boolean just, boolean bwz, String pic, BigDecimal litVal, byte[] litText) {
+            this.b = b;
+            this.off = off;
+            this.size = size;
+            this.type = type;
+            this.digits = digits;
+            this.scale = scale;
+            this.sign = sign;
+            this.lead = lead;
+            this.sep = sep;
+            this.just = just;
+            this.bwz = bwz;
+            this.pic = pic;
+            this.litVal = litVal;
+            this.litText = litText;
         }
-        /** Same item, shifted by delta bytes (OCCURS addressing). */
+
+        private Field moved(int newOff) {
+            Field f = new Field(b, newOff, size, type, digits, scale, sign, lead, sep, just, bwz, pic, litVal, litText);
+            f.edit = edit;
+            return f;
+        }
+
+        /** The same item {@code delta} bytes further on (table element). */
         public Field at(long delta) {
-            if (delta == 0) return this;
-            return new Field(b, (int) (off + delta), size, type, digits, scale, sign, lead, sep, just, bwz, ps, pc);
+            return delta == 0 ? this : moved(off + (int) delta);
         }
-        /** Reference modification (start is 1-based). */
+
+        /** Reference modification (start:len), an alphanumeric view. */
         public Field ref(long start, long len) {
-            return new Field(b, (int) (off + start - 1), (int) len, T_ALNUM, 0, 0, false, false, false, false, false, null, null);
+            return new Field(b, off + (int) start - 1, (int) len, T_ALNUM, 0, 0, false, false, false, false, false,
+                             null, null, null);
         }
-        public Field ref(long start) { return ref(start, size - start + 1); }
-        int dOff() { return off + ((sign && sep && lead) ? 1 : 0); }
-        int dSize() { return size - ((sign && sep) ? 1 : 0); }
-        boolean isNumeric() { return (type & 0x10) != 0 && type != T_GROUP; }
-        public byte[] bytes() { return Arrays.copyOfRange(b, off, off + size); }
+
+        public Field ref(long start) {
+            return ref(start, size - start + 1);
+        }
+
+        public byte[] bytes() {
+            byte[] r = new byte[size];
+            System.arraycopy(b, off, r, 0, size);
+            return r;
+        }
+
+        boolean isNum() {
+            return type == T_DISPLAY || type == T_BINARY || type == T_PACKED;
+        }
+
+        int u(int i) {
+            return b[off + i] & 0xFF;
+        }
     }
 
     public static Field alnum(byte[] b, int off, int size, boolean just) {
-        return new Field(b, off, size, T_ALNUM, 0, 0, false, false, false, just, false, null, null);
+        return new Field(b, off, size, T_ALNUM, 0, 0, false, false, false, just, false, null, null, null);
     }
-    public static Field group(byte[] b, int off, int size) {
-        return new Field(b, off, size, T_GROUP, 0, 0, false, false, false, false, false, null, null);
-    }
-    public static Field display(byte[] b, int off, int size, int digits, int scale, boolean sign, boolean lead, boolean sep, boolean bwz) {
-        return new Field(b, off, size, T_DISPLAY, digits, scale, sign, lead, sep, false, bwz, null, null);
-    }
-    public static Field binary(byte[] b, int off, int size, int digits, int scale, boolean sign) {
-        return new Field(b, off, size, T_BINARY, digits, scale, sign, false, false, false, false, null, null);
-    }
-    public static Field packed(byte[] b, int off, int size, int digits, int scale, boolean sign) {
-        return new Field(b, off, size, T_PACKED, digits, scale, sign, false, false, false, false, null, null);
-    }
-    /** Edited item; pic is the expanded picture (CR/DB as two letters). */
-    public static Field edited(byte[] b, int off, int size, boolean numeric, int digits, int scale, boolean sign, boolean just, boolean bwz, String pic) {
-        String p = pic.replace("CR", "C").replace("DB", "D");
-        char[] s = new char[p.length()];
-        int[] c = new int[p.length()];
-        int n = 0;
-        for (int i = 0; i < p.length(); i++) {
-            char ch = p.charAt(i);
-            if (n > 0 && s[n - 1] == ch) c[n - 1]++;
-            else { s[n] = ch; c[n] = 1; n++; }
-        }
-        return new Field(b, off, size, numeric ? T_NUMED : T_ALNUMED, digits, scale, false, false, false, just, bwz,
-                Arrays.copyOf(s, n), Arrays.copyOf(c, n));
-    }
-    public static byte[] bytes(String s) {
-        byte[] r = new byte[s.length()];
-        for (int i = 0; i < r.length; i++) r[i] = (byte) s.charAt(i);
-        return r;
-    }
-    /** Alphanumeric literal. */
-    public static Field lit(String s) { byte[] b = bytes(s); return alnum(b, 0, b.length, false); }
-    /** Numeric literal as cobc stores it: DISPLAY digits, sign overpunched. */
-    public static Field numLit(String digits, int scale, int sign) {
-        byte[] b = bytes(digits);
-        Field f = display(b, 0, b.length, b.length, scale, sign != 0, false, false, false);
-        if (sign < 0) b[b.length - 1] |= 0x40;
-        return f;
-    }
-    /** Figurative constant / ALL literal. */
-    public static Field all(String s) {
-        byte[] b = bytes(s);
-        return new Field(b, 0, b.length, T_ALL, 0, 0, false, false, false, false, false, null, null);
-    }
-    public static final int ZERO = '0', SPACE = ' ', HIGH = 255, LOW = 0, QUOTE = '"';
 
-    // ------------------------------------------------------------------ run state
+    public static Field group(byte[] b, int off, int size) {
+        return new Field(b, off, size, T_GROUP, 0, 0, false, false, false, false, false, null, null, null);
+    }
+
+    public static Field display(byte[] b, int off, int size, int digits, int scale, boolean signed, boolean lead,
+                                boolean sep, boolean bwz) {
+        if (bwz && !signed) {
+            // BLANK WHEN ZERO on a numeric item: behaves like the edited picture 9(n)V9(m)
+            StringBuilder p = new StringBuilder();
+            for (int i = 0; i < digits - scale; i++) p.append('9');
+            if (scale > 0) {
+                p.append('V');
+                for (int i = 0; i < scale; i++) p.append('9');
+            }
+            return new Field(b, off, size, T_NUMED, digits, scale, false, false, false, false, true, p.toString(),
+                             null, null);
+        }
+        return new Field(b, off, size, T_DISPLAY, digits, scale, signed, lead, sep, false, bwz, null, null, null);
+    }
+
+    public static Field binary(byte[] b, int off, int size, int digits, int scale, boolean signed) {
+        return new Field(b, off, size, T_BINARY, digits, scale, signed, false, false, false, false, null, null, null);
+    }
+
+    public static Field packed(byte[] b, int off, int size, int digits, int scale, boolean signed) {
+        return new Field(b, off, size, T_PACKED, digits, scale, signed, false, false, false, false, null, null, null);
+    }
+
+    public static Field edited(byte[] b, int off, int size, boolean numeric, int digits, int scale, boolean signed,
+                               boolean just, boolean bwz, String pic) {
+        return new Field(b, off, size, numeric ? T_NUMED : T_ALNUMED, digits, scale, signed, false, false, just, bwz,
+                         pic, null, null);
+    }
+
+    /** Latin-1 bytes of a Java string (one char = one byte). */
+    public static byte[] bytes(String s) {
+        return s.getBytes(StandardCharsets.ISO_8859_1);
+    }
+
+    /** Alphanumeric literal. */
+    public static Field lit(String s) {
+        byte[] d = bytes(s);
+        return new Field(d, 0, d.length, T_ALNUM, 0, 0, false, false, false, false, false, null, null, null);
+    }
+
+    /** Numeric literal: its digits (no point), scale and sign (-1, 0 = none written, +1). */
+    public static Field numLit(String digits, int scale, int sign) {
+        if (digits.isEmpty()) digits = "0";
+        byte[] d = bytes(digits);
+        BigDecimal v = new BigDecimal(new BigInteger(digits), scale);
+        if (sign < 0) v = v.negate();
+        StringBuilder t = new StringBuilder();
+        if (sign < 0) t.append('-');
+        else if (sign > 0) t.append('+');
+        int ni = digits.length() - scale;
+        t.append(digits, 0, Math.max(ni, 0));
+        if (scale > 0) {
+            t.append('.');
+            if (ni < 0) for (int i = ni; i < 0; i++) t.append('0');
+            t.append(digits.substring(Math.max(ni, 0)));
+        }
+        return new Field(d, 0, d.length, T_DISPLAY, d.length, scale, sign != 0, false, false, false, false, null, v,
+                         bytes(t.toString()));
+    }
+
+    /** ALL literal or figurative constant used as an operand: the pattern repeats as needed. */
+    public static Field all(String s) {
+        byte[] d = bytes(s);
+        return new Field(d, 0, d.length, T_ALL, 0, 0, false, false, false, false, false, null, null, null);
+    }
+
+    // ===================================================================== run unit
+
+    public TorideRt(InputStream stdin, PrintStream stdout, Path workDir) {
+        this.in = stdin;
+        this.out = stdout;
+        this.dir = workDir;
+    }
+
+    /** STOP RUN with this RETURN-CODE value (the exit status keeps its low 8 bits). */
+    public Stop stop(long rc) {
+        return new Stop((int) (rc & 0xFF));
+    }
+
+    /** Thrown to end the run; {@code rc} is the exit status. */
     public static final class Stop extends RuntimeException {
         private static final long serialVersionUID = 1L;
         public final int rc;
-        Stop(int rc) { super(null, null, false, false); this.rc = rc; }
-    }
-    private final InputStream in;
-    private final OutputStream out;
-    private final Path workDir;
-    private final ByteArrayOutputStream obuf = new ByteArrayOutputStream();
-    /** Size-error / overflow flag of the current statement (cob_exception_code != 0). */
-    public boolean err;
-    private final ArrayList<FileH> files = new ArrayList<>();
 
-    public TorideRt(InputStream stdin, PrintStream stdout, Path workDir) {
-        this.in = stdin; this.out = stdout; this.workDir = workDir;
+        Stop(int rc) {
+            super(null, null, false, false);
+            this.rc = rc;
+        }
     }
-    public Stop stop(long rc) { return new Stop((int) rc & 0xFF); }
-    /** Flush stdout and close files (implicit CLOSE at STOP RUN). */
+
     public void finish() {
-        for (FileH f : files) f.implicitClose();
+        for (FileH f : files) f.shutdown();
         flush();
     }
+
     public void flush() {
-        try { obuf.writeTo(out); obuf.reset(); out.flush(); } catch (java.io.IOException e) { /* ignore */ }
-    }
-    /** libcob fatal runtime error: message to stderr, exit code 1. */
-    Stop fatal(String msg) {
-        flush();
-        System.err.println("libcob: error: " + msg);
-        return new Stop(1);
+        out.flush();
     }
 
-    // ------------------------------------------------------------------ signs (common.c)
-    int getSign(Field f) {
-        if (!f.sign) return 0;
-        if (f.type == T_DISPLAY) {
-            int p = f.lead ? f.off : f.off + f.size - 1;
-            int c = f.b[p] & 0xFF;
-            if (f.sep) return c == '-' ? -1 : 1;
-            if (c >= '0' && c <= '9') return 1;
-            if (c == ' ') return 1;
-            if (c >= 'p' && c <= 'y') { f.b[p] = (byte) (c & ~64); return -1; }
-            f.b[p] = '0';
-            return 1;
+    private Stop abort(int rc, String message) {
+        finish();
+        try {
+            System.err.println("toride: " + message);
+        } catch (RuntimeException e) {
+            // ignore
         }
-        if (f.type == T_PACKED) return ((f.b[f.off + f.size - 1] & 0x0F) == 0x0D) ? -1 : 1;
-        return 0;
+        return new Stop(rc);
     }
-    void putSign(Field f, int sign) {
-        if (!f.sign) return;
-        if (f.type == T_DISPLAY) {
-            int p = f.lead ? f.off : f.off + f.size - 1;
-            if (f.sep) f.b[p] = (byte) (sign < 0 ? '-' : '+');
-            else if (sign < 0) f.b[p] |= 64;
-        } else if (f.type == T_PACKED) {
-            int p = f.off + f.size - 1;
-            f.b[p] = (byte) ((f.b[p] & 0xF0) | (sign < 0 ? 0x0D : 0x0C));
+
+    // ===================================================================== numbers
+
+    private static boolean isLitNum(Field f) {
+        return f.litVal != null;
+    }
+
+    private static final class Parts {
+        boolean neg;
+        int[] ip;
+        int[] fp;
+
+        Parts(boolean neg, int[] ip, int[] fp) {
+            this.neg = neg;
+            this.ip = ip;
+            this.fp = fp;
         }
     }
 
-    // ------------------------------------------------------------------ binary helpers
-    static long binGet(Field f) {
-        long v = f.sign ? (f.b[f.off] < 0 ? -1L : 0L) : 0L;
-        for (int i = 0; i < f.size; i++) v = (v << 8) | (f.b[f.off + i] & 0xFF);
+    /** Embedded sign byte -> {digit byte, negative, changed}. */
+    private static int[] unpunch(int c) {
+        if (c >= 0x30 && c <= 0x39) return new int[] {c, 0, 0};
+        if (c >= 0x70 && c <= 0x79) return new int[] {c - 0x40, 1, 0};
+        if (c == 0x20) return new int[] {c, 0, 0};
+        return new int[] {0x30, 0, 1};
+    }
+
+    /** Digit codes plus sign. */
+    private static final class Digs {
+        final int[] d;
+        final boolean neg;
+
+        Digs(int[] d, boolean neg) {
+            this.d = d;
+            this.neg = neg;
+        }
+    }
+
+    /** DISPLAY numeric item -> digit codes (byte - '0', not validated) and sign. */
+    private static Digs dispDigits(Field f, boolean fix) {
+        int n = f.size;
+        if (f.sign && f.sep) {
+            int k = f.lead ? f.off : f.off + n - 1;
+            boolean neg = (f.b[k] & 0xFF) == 0x2D;
+            if (fix && !neg) f.b[k] = 0x2B;
+            int[] d = new int[n - 1];
+            int s = f.lead ? f.off + 1 : f.off;
+            for (int i = 0; i < n - 1; i++) d[i] = (f.b[s + i] & 0xFF) - 0x30;
+            return new Digs(d, neg);
+        }
+        int[] d = new int[n];
+        for (int i = 0; i < n; i++) d[i] = (f.b[f.off + i] & 0xFF) - 0x30;
+        boolean neg = false;
+        if (f.sign) {
+            int k = f.lead ? 0 : n - 1;
+            int[] r = unpunch(f.b[f.off + k] & 0xFF);
+            d[k] = r[0] - 0x30;
+            neg = r[1] == 1;
+            if (r[2] == 1 && fix) f.b[f.off + k] = (byte) r[0];
+        }
+        return new Digs(d, neg);
+    }
+
+    /** COMP-3 item -> nibbles (digits) and sign. */
+    private static Digs packDigits(Field f) {
+        int[] nib = new int[f.size * 2];
+        for (int i = 0; i < f.size; i++) {
+            int c = f.b[f.off + i] & 0xFF;
+            nib[2 * i] = c >> 4;
+            nib[2 * i + 1] = c & 15;
+        }
+        int sign = nib[nib.length - 1];
+        int nd = nib.length - 1;
+        int from = nd > f.digits ? nd - f.digits : 0;
+        int[] d = new int[nd - from];
+        System.arraycopy(nib, from, d, 0, d.length);
+        return new Digs(d, sign == 0x0D);
+    }
+
+    private static BigInteger binValue(Field f) {
+        byte[] r = f.bytes();
+        return f.sign ? new BigInteger(r) : new BigInteger(1, r);
+    }
+
+    private static BigInteger digitsValue(int[] d, int from) {
+        long v = 0;
+        boolean small = d.length - from <= 17;
+        if (small) {
+            for (int i = from; i < d.length; i++) v = v * 10 + d[i];
+            return BigInteger.valueOf(v);
+        }
+        BigInteger r = BigInteger.ZERO;
+        for (int i = from; i < d.length; i++) r = r.multiply(BigInteger.TEN).add(BigInteger.valueOf(d[i]));
+        return r;
+    }
+
+    /** Numeric value of an operand (null: not a number). */
+    public BigDecimal num(Field f) {
+        return value(f);
+    }
+
+    static BigDecimal value(Field f) {
+        if (f.litVal != null) return f.litVal;
+        switch (f.type) {
+            case T_DISPLAY:
+                return dispDec(f);
+            case T_BINARY:
+                return new BigDecimal(binValue(f), f.scale);
+            case T_PACKED: {
+                Digs pd = packDigits(f);
+                boolean neg = pd.neg && f.sign;
+                BigInteger v = digitsValue(pd.d, 0);
+                return new BigDecimal(neg ? v.negate() : v, f.scale);
+            }
+            case T_NUMED:
+                return deedit(f);
+            case T_ALL:
+                return BigDecimal.ZERO;
+            default:
+                return alnumToDec(f.bytes(), f.size, 0);
+        }
+    }
+
+    /** Observed value of a DISPLAY numeric item for arithmetic: leading bytes with a zero low
+     *  half-byte count as leading zeros (not the last one), a first significant NUL gives
+     *  -10**n and 0xFF gives 10**n, other bytes count as (byte - '0'); a negative total wraps
+     *  around modulo 2**64. */
+    private static BigDecimal dispDec(Field f) {
+        Digs dg = dispDigits(f, false);
+        int[] d = dg.d;
+        boolean neg = dg.neg;
+        int n = d.length;
+        int k = 0;
+        while (k < n) {
+            int c = d[k];
+            if (c == -48) return new BigDecimal(p10(n).negate(), f.scale);
+            if (c == 0xCF) return new BigDecimal(p10(n), f.scale);
+            if (k < n - 1 && ((c + 0x30) & 0x0F) == 0) {
+                k++;
+                continue;
+            }
+            break;
+        }
+        BigInteger v = digitsValue(d, k);
+        if (v.signum() < 0 && n <= 18) v = v.and(MASK64);
+        if (f.sign) dispDigits(f, true);
+        return new BigDecimal(neg ? v.negate() : v, f.scale);
+    }
+
+    /** Integer as read for subscripts and loop counts: (byte - '0') per digit, no wrap. */
+    static long intValue(Field f) {
+        if (f.type != T_DISPLAY || f.litVal != null) {
+            BigDecimal v = value(f);
+            return v == null ? 0 : v.setScale(0, RoundingMode.DOWN).longValue();
+        }
+        Digs dg = dispDigits(f, false);
+        int[] d = dg.d;
+        boolean neg = dg.neg;
+        long v = 0;
+        for (int x : d) v = v * 10 + x;
+        if (neg) v = -v;
+        for (int i = 0; i < f.scale; i++) v /= 10;
         return v;
     }
-    static void binSet(Field f, long v) {
-        for (int i = f.size - 1; i >= 0; i--) { f.b[f.off + i] = (byte) v; v >>= 8; }
-    }
-    static final long[] E10 = new long[19];
-    static final BigInteger[] BE10 = new BigInteger[80];
-    static {
-        long x = 1;
-        for (int i = 0; i < 19; i++) { E10[i] = x; x *= 10; }
-        for (int i = 0; i < 80; i++) BE10[i] = BigInteger.TEN.pow(i);
+
+    public int toInt(Field f) {
+        return (int) intValue(f);
     }
 
-    // ------------------------------------------------------------------ MOVE (move.c)
-    private void storeCommon(Field f, byte[] data, int dOff, int size, int scale) {
-        int lf1 = -scale, lf2 = -f.scale, hf1 = size + lf1, hf2 = f.dSize() + lf2;
-        int lcf = Math.max(lf1, lf2), gcf = Math.min(hf1, hf2);
-        int fo = f.dOff();
-        Arrays.fill(f.b, fo, fo + f.dSize(), (byte) '0');
-        if (gcf > lcf) {
-            int csize = gcf - lcf, p = dOff + hf1 - gcf, q = fo + hf2 - gcf;
-            for (int i = 0; i < csize; i++, p++, q++) {
-                byte c = data[p];
-                f.b[q] = (c == ' ' || c == 0) ? (byte) '0' : c;
-            }
-        }
-    }
-    private static boolean isSpace(int c) { return c == ' ' || (c >= 9 && c <= 13); }
-    private static boolean isDigit(int c) { return c >= '0' && c <= '9'; }
-
-    private void a2disp(Field f1, Field f2) {
-        byte[] s = f1.b;
-        int s1 = f1.off, e1 = s1 + f1.size, s2 = f2.dOff(), e2 = s2 + f2.dSize();
-        Arrays.fill(f2.b, f2.off, f2.off + f2.size, (byte) '0');
-        for (; s1 < e1; ++s1) if (!isSpace(s[s1] & 0xFF)) break;
-        int sign = 0;
-        if (s1 != e1 && (s[s1] == '+' || s[s1] == '-')) sign = (s[s1++] == '+') ? 1 : -1;
-        int count = 0;
-        for (int p = s1; p < e1 && s[p] != '.'; ++p) if (isDigit(s[p] & 0xFF)) ++count;
-        int size = f2.dSize() - f2.scale;
-        if (count < size) s2 += size - count;
-        else while (count-- > size) { while (!isDigit(s[s1++] & 0xFF)) { } }
-        count = 0;
-        boolean error = false;
-        for (; s1 < e1 && s2 < e2; ++s1) {
-            int c = s[s1] & 0xFF;
-            if (isDigit(c)) f2.b[s2++] = (byte) c;
-            else if (c == '.') { if (count++ > 0) { error = true; break; } }
-            else if (!(isSpace(c) || c == ',')) { error = true; break; }
-        }
-        if (error) { Arrays.fill(f2.b, f2.off, f2.off + f2.size, (byte) '0'); putSign(f2, 0); }
-        else putSign(f2, sign);
-    }
-    private void d2d(Field f1, Field f2) {
-        int sign = getSign(f1);
-        storeCommon(f2, f1.b, f1.dOff(), f1.dSize(), f1.scale);
-        putSign(f1, sign);
-        putSign(f2, sign);
-    }
-    private void d2a(Field f1, Field f2) {
-        int d1 = f1.dOff(), size1 = f1.dSize(), sign = getSign(f1), d2 = f2.off, size2 = f2.size;
-        if (f2.just) {
-            int diff = size2 - size1;
-            if (diff > 0) { Arrays.fill(f2.b, d2, d2 + diff, (byte) ' '); d2 += diff; size2 -= diff; }
-            System.arraycopy(f1.b, d1 + size1 - size2, f2.b, d2, size2);
-        } else {
-            int diff = size2 - size1;
-            if (diff < 0) System.arraycopy(f1.b, d1, f2.b, d2, size2);
-            else {
-                System.arraycopy(f1.b, d1, f2.b, d2, size1);
-                Arrays.fill(f2.b, d2 + size1, d2 + size2, (byte) ' ');
-            }
-        }
-        putSign(f1, sign);
-    }
-    private void a2a(Field f1, Field f2) {
-        int size1 = f1.size, size2 = f2.size;
-        if (size1 >= size2) {
-            System.arraycopy(f1.b, f2.just ? f1.off + size1 - size2 : f1.off, f2.b, f2.off, size2);
-        } else if (f2.just) {
-            System.arraycopy(f1.b, f1.off, f2.b, f2.off + size2 - size1, size1);
-            Arrays.fill(f2.b, f2.off, f2.off + size2 - size1, (byte) ' ');
-        } else {
-            System.arraycopy(f1.b, f1.off, f2.b, f2.off, size1);
-            Arrays.fill(f2.b, f2.off + size1, f2.off + size2, (byte) ' ');
-        }
-    }
-    private void d2p(Field f1, Field f2) {
-        int sign = getSign(f1), data1 = f1.dOff(), digits1 = f1.digits, digits2 = f2.digits;
-        Arrays.fill(f2.b, f2.off, f2.off + f2.size, (byte) 0);
-        int offset = 1 - (digits2 % 2);
-        int p = data1 + (digits1 - f1.scale) - (digits2 - f2.scale);
-        for (int i = offset; i < digits2 + offset; ++i, ++p) {
-            int n = (data1 <= p && p < data1 + digits1 && f1.b[p] != ' ') ? ((f1.b[p] & 0xFF) - '0') & 0xFF : 0;
-            if (i % 2 == 0) f2.b[f2.off + i / 2] = (byte) (n << 4);
-            else f2.b[f2.off + i / 2] |= (byte) n;
-        }
-        putSign(f1, sign);
-        int q = f2.off + f2.size - 1;
-        f2.b[q] = (byte) ((f2.b[q] & 0xF0) | (!f2.sign ? 0x0F : sign < 0 ? 0x0D : 0x0C));
-    }
-    private void p2d(Field f1, Field f2) {
-        int offset = 1 - (f1.digits % 2);
-        int sign = f1.sign ? (((f1.b[f1.off + f1.size - 1] & 0x0F) == 0x0D) ? -1 : 1) : 0;
-        byte[] buff = new byte[f1.digits];
-        for (int i = offset; i < f1.digits + offset; ++i) {
-            int x = f1.b[f1.off + i / 2] & 0xFF;
-            buff[i - offset] = (byte) ((i % 2 == 0 ? x >> 4 : x & 0x0F) + '0');
-        }
-        storeCommon(f2, buff, 0, f1.digits, f1.scale);
-        putSign(f2, sign);
-    }
-    private void b2b(Field f1, Field f2) {
-        long v = binGet(f1);
-        boolean neg = false;
-        if (f1.sign) { neg = v < 0; v %= E10[f2.digits]; }
-        else v = Long.remainderUnsigned(v, E10[f2.digits]);
-        if (f2.sign) binSet(f2, v);
-        else binSet(f2, neg ? -v : v);
-    }
-    private void d2b(Field f1, Field f2) {
-        int size1 = f1.dSize(), data1 = f1.dOff(), sign = getSign(f1);
-        long val = 0;
-        int size = size1 - f1.scale + f2.scale;
-        for (int i = 0; i < size; ++i) {
-            val *= 10;
-            if (i < size1) val += (f1.b[data1 + i] & 0xFF) - '0';
-        }
-        val = Long.remainderUnsigned(val, E10[f2.digits]);
-        if (f2.sign) binSet(f2, sign < 0 ? -val : val);
-        else binSet(f2, val);
-        putSign(f1, sign);
-    }
-    private void b2d(Field f1, Field f2) {
-        int sign = 1;
-        long val = binGet(f1);
-        if (f1.sign && val < 0) { sign = -1; val = -val; }
-        byte[] buff = val == 0 ? new byte[0] : bytes(Long.toUnsignedString(val));
-        storeCommon(f2, buff, 0, buff.length, f1.scale);
-        putSign(f2, sign);
-    }
-    private void d2e(Field f1, Field f2) {
-        final byte[] sb = f1.b;
-        final int min = f1.dOff(), max = min + f1.dSize();
-        final int base = 2;
-        byte[] o = new byte[f2.size + 8];
-        int dst = base, end = base + f2.size, decimalPoint = -1;
-        int sign = getSign(f1);
-        boolean neg = sign < 0;
-        int count = 0;
-        boolean countSign = true, countCurr = true, trailingSign = false, trailingCurr = false;
-        boolean isZero = true, suppressZero = true, floating = false;
-        int signFirst = 0;
-        int pad = ' ', signSymbol = 0, currSymbol = 0;
-        final char currency = '$';
-        int lastFixedPos = -1;
-        char lastFixedChar = 0;
-        for (int k = 0; k < f2.ps.length; k++) {
-            char c = f2.ps[k];
-            int repeat = f2.pc[k];
-            if (c == '9' || c == 'Z' || c == '*') { count += repeat; countSign = false; countCurr = false; }
-            else if (countCurr && c == currency) count += repeat;
-            else if (countSign && (c == '+' || c == '-')) count += repeat;
-            else if (c == 'V' || c == '.') break;
-        }
-        int src = max - f1.scale - count;
-        for (int k = 0; k < f2.ps.length; k++) {
-            char c = f2.ps[k];
-            for (int n = f2.pc[k]; n > 0; n--, ++dst) {
-                int x;
-                switch (c) {
-                case '0': case '/': o[dst] = (byte) c; break;
-                case 'B': o[dst] = (byte) (suppressZero ? pad : 'B'); break;
-                case '9':
-                    o[dst] = (min <= src && src < max) ? sb[src] : (byte) '0'; src++;
-                    if (o[dst] != '0') { isZero = false; }
-                    suppressZero = false; trailingSign = true; trailingCurr = true;
-                    break;
-                case 'V': --dst; decimalPoint = dst; break;
-                case '.': o[dst] = '.'; decimalPoint = dst; break;
-                case ',': o[dst] = (byte) (suppressZero ? pad : ','); break;
-                case 'C': case 'D':
-                    end = dst;
-                    if (neg && !isZero) { o[dst] = (byte) (c == 'C' ? 'C' : 'D'); o[dst + 1] = (byte) (c == 'C' ? 'R' : 'B'); }
-                    else { o[dst] = ' '; o[dst + 1] = ' '; }
-                    dst++;
-                    break;
-                case 'Z': case '*':
-                    x = (min <= src && src < max) ? (sb[src] & 0xFF) : '0'; src++;
-                    if (x != '0') { isZero = false; suppressZero = false; }
-                    pad = (c == '*') ? '*' : ' ';
-                    o[dst] = (byte) (suppressZero ? pad : x);
-                    trailingSign = true; trailingCurr = true;
-                    break;
-                case '+': case '-':
-                    x = (min <= src && src < max) ? (sb[src] & 0xFF) : '0'; src++;
-                    if (x != '0') { isZero = false; suppressZero = false; }
-                    if (trailingSign) {
-                        o[dst] = (byte) ((neg && !isZero) ? '-' : (c == '+') ? '+' : ' ');
-                        --end;
-                    } else if (dst == base || suppressZero) {
-                        o[dst] = (byte) pad; signSymbol = c;
-                        if (currSymbol == 0) ++signFirst;
-                    } else o[dst] = (byte) x;
-                    if (n > 1 || lastFixedChar == c) floating = true;
-                    else if (!trailingSign) {
-                        if (lastFixedPos >= 0) o[lastFixedPos] = (byte) lastFixedChar;
-                        lastFixedPos = dst; lastFixedChar = c;
-                    }
-                    break;
-                default:
-                    if (c == currency) {
-                        x = (min <= src && src < max) ? (sb[src] & 0xFF) : '0'; src++;
-                        if (x != '0') { isZero = false; suppressZero = false; }
-                        if (trailingCurr) { o[dst] = (byte) currency; --end; }
-                        else if (dst == base || suppressZero) { o[dst] = (byte) pad; currSymbol = currency; }
-                        else o[dst] = (byte) x;
-                        if (n > 1 || lastFixedChar == c) floating = true;
-                        else if (!trailingCurr) {
-                            if (lastFixedPos >= 0) o[lastFixedPos] = (byte) lastFixedChar;
-                            lastFixedPos = dst; lastFixedChar = c;
-                        }
-                        break;
-                    }
-                    o[dst] = '?';
-                }
-            }
-        }
-        if (signSymbol != 0) {
-            if (neg && !isZero) signSymbol = '-';
-            else if (signSymbol != '+') signSymbol = ' ';
-        }
-        if (suppressZero || (isZero && f2.bwz)) {
-            if (pad == ' ' || f2.bwz) Arrays.fill(o, base, base + f2.size, (byte) ' ');
-            else for (int d = base; d < base + f2.size; ++d) if (o[d] != '.') o[d] = (byte) pad;
-        } else {
-            if (decimalPoint >= 0) {
-                for (int d = decimalPoint + 1; d < end; ++d) {
-                    int ch = o[d] & 0xFF;
-                    if (!(isDigit(ch) || ch == ',' || ch == '+' || ch == '-' || ch == '/' || ch == 'B')) o[d] = '0';
-                }
-            }
-            if (signSymbol != 0 || currSymbol != 0) {
-                if (floating) {
-                    int d;
-                    for (d = end - 1; d > base; --d) if (o[d] == ' ') break;
-                    if (signSymbol != 0 && currSymbol != 0) o[d] = (byte) (signFirst != 0 ? currSymbol : signSymbol);
-                    else if (signSymbol != 0) o[d] = (byte) signSymbol;
-                    else o[d] = (byte) currSymbol;
-                } else if (lastFixedPos >= 0) {
-                    o[lastFixedPos] = (byte) (lastFixedChar == currency ? currSymbol : signSymbol);
-                }
-            }
-            count = 0;
-            for (int d = base; d < end; ++d) {
-                if (o[d] == 'B') o[d] = (byte) (count == 0 ? pad : ' ');
-                else ++count;
-            }
-        }
-        System.arraycopy(o, base, f2.b, f2.off, f2.size);
-        putSign(f1, sign);
-    }
-    private void e2d(Field f1, Field f2) {
-        byte[] buff = new byte[f1.size];
-        int p = 0, sign = 0, scale = 0, count = 0;
-        boolean havePoint = false;
-        for (int i = 0; i < f1.size; ++i) {
-            int cp = f1.b[f1.off + i] & 0xFF;
-            if (isDigit(cp)) { buff[p++] = (byte) cp; if (havePoint) ++scale; }
-            else if (cp == '.') havePoint = true;
-            else if (cp == '-' || cp == 'C') sign = -1;
-        }
-        if (scale == 0 && f1.ps != null) {
-            for (int k = 0; k < f1.ps.length; k++) {
-                char c = f1.ps[k];
-                if (c == '9' || c == '0' || c == 'Z' || c == '*') { if (havePoint) scale += f1.pc[k]; else count += f1.pc[k]; }
-                else if (c == 'V') havePoint = true;
-            }
-        }
-        storeCommon(f2, buff, 0, p, scale);
-        putSign(f2, sign);
-    }
-    private void a2e(Field f1, Field f2) {
-        int sign = getSign(f1), src = f1.dOff(), max = src + f1.dSize(), dst = f2.off;
-        for (int k = 0; k < f2.ps.length; k++) {
-            char c = f2.ps[k];
-            for (int n = f2.pc[k]; n > 0; --n) {
-                switch (c) {
-                case 'A': case 'X': case '9': f2.b[dst++] = (src < max) ? f1.b[src++] : (byte) ' '; break;
-                case '0': case '/': f2.b[dst++] = (byte) c; break;
-                case 'B': f2.b[dst++] = ' '; break;
-                default: f2.b[dst++] = '?';
-                }
-            }
-        }
-        putSign(f1, sign);
-    }
-    private Field tmpDisplay(int size, int scale) {
-        return display(new byte[size], 0, size, size, scale, true, false, false, false);
-    }
-    private void moveAll(Field src, Field dst) {
-        if (dst.type == T_ALNUM) {
-            for (int i = 0; i < dst.size; ++i) dst.b[dst.off + i] = src.b[src.off + i % src.size];
-            return;
-        }
-        Field temp;
-        if (!dst.isNumeric()) {
-            byte[] p = new byte[dst.size];
-            for (int i = 0; i < p.length; i++) p[i] = src.b[src.off + i % src.size];
-            temp = alnum(p, 0, p.length, false);
-        } else {
-            byte[] p = new byte[38];
-            for (int i = 0; i < 38; i++) p[i] = src.b[src.off + i % src.size];
-            temp = display(p, 0, 38, 38, 0, false, false, false, false);
-        }
-        cobMove(temp, dst);
-    }
-    private static final Field SPACE1 = lit(" ");
-
-    /** libcob cob_move. */
-    public void cobMove(Field src, Field dst) {
-        if (dst.size == 0) return;
-        if (src.size == 0) src = SPACE1;
-        if (src.type == T_ALL) { moveAll(src, dst); return; }
-        if (src.type == T_GROUP || dst.type == T_GROUP) { a2a(src, dst); return; }
-        Field t;
-        switch (src.type) {
-        case T_DISPLAY:
-            switch (dst.type) {
-            case T_DISPLAY: d2d(src, dst); return;
-            case T_PACKED: d2p(src, dst); return;
-            case T_BINARY: d2b(src, dst); return;
-            case T_NUMED: d2e(src, dst); return;
-            case T_ALNUMED:
-                if (src.scale < 0 || src.scale > src.digits) {
-                    t = tmpDisplay(Math.max(src.digits, src.scale), Math.max(0, src.scale));
-                    d2d(src, t); cobMove(t, dst);
-                } else a2e(src, dst);
-                return;
-            default: d2a(src, dst); return;
-            }
-        case T_PACKED:
-            switch (dst.type) {
-            case T_DISPLAY: p2d(src, dst); return;
-            case T_BINARY: case T_PACKED: store(num(src), dst, false, false); return;
-            default: t = tmpDisplay(src.digits, src.scale); p2d(src, t); cobMove(t, dst); return;
-            }
-        case T_BINARY:
-            switch (dst.type) {
-            case T_BINARY:
-                if (src.scale == dst.scale) b2b(src, dst); else store(num(src), dst, false, false);
-                return;
-            case T_DISPLAY: b2d(src, dst); return;
-            case T_PACKED: store(num(src), dst, false, false); return;
-            case T_NUMED: t = tmpDisplay(38, src.scale); b2d(src, t); cobMove(t, dst); return;
-            default: t = tmpDisplay(src.digits, src.scale); b2d(src, t); cobMove(t, dst); return;
-            }
-        case T_NUMED:
-            switch (dst.type) {
-            case T_DISPLAY: e2d(src, dst); return;
-            case T_PACKED: case T_BINARY: case T_NUMED: t = tmpDisplay(76, 38); e2d(src, t); cobMove(t, dst); return;
-            case T_ALNUMED: a2e(src, dst); return;
-            default: a2a(src, dst); return;
-            }
-        default:
-            switch (dst.type) {
-            case T_DISPLAY: a2disp(src, dst); return;
-            case T_PACKED: case T_BINARY: case T_NUMED: t = tmpDisplay(76, 38); a2disp(src, t); cobMove(t, dst); return;
-            case T_ALNUMED: a2e(src, dst); return;
-            default: a2a(src, dst); return;
-            }
-        }
+    public static int toInt(BigDecimal v) {
+        if (v == null) return 0;
+        return v.setScale(0, RoundingMode.DOWN).intValue();
     }
 
-    /** MOVE field TO field as cobc compiles it (cb_build_move_field). */
-    public void move(Field s, Field d) {
-        if (s.size > 0 && d.size > 0 && s.size >= d.size) {
-            boolean sa = s.type == T_ALNUM || s.type == T_GROUP, da = d.type == T_ALNUM || d.type == T_GROUP;
-            if (sa && da && !d.just) { System.arraycopy(s.b, s.off, d.b, d.off, d.size); return; }
-            if (s.isNumeric() && d.isNumeric() && s.type == d.type && s.size == d.size && s.digits == d.digits
-                    && s.scale == d.scale && s.sign == d.sign && s.lead == d.lead && s.sep == d.sep) {
-                System.arraycopy(s.b, s.off, d.b, d.off, d.size); return;
-            }
-            if (s.type == T_DISPLAY && !s.sign && d.type == T_ALNUM && !d.just) {
-                System.arraycopy(s.b, s.off, d.b, d.off, d.size); return;
-            }
-        }
-        cobMove(s, d);
-    }
-    /** MOVE literal TO field. */
-    public void moveLit(Field s, Field d) {
-        if (s.type == T_ALNUM && s.size > 0 && s.b[s.off + s.size - 1] == ' ') {
-            boolean allSp = true;
-            for (int i = 0; i < s.size; i++) if (s.b[s.off + i] != ' ') { allSp = false; break; }
-            if (allSp) { moveFig(SPACE, d); return; }
-        }
-        cobMove(s, d);
-    }
-    /** MOVE ZERO/SPACE/HIGH-VALUE/LOW-VALUE/QUOTE TO field (cb_build_move_*). */
-    public void moveFig(int fig, Field d) {
-        boolean plain = d.type == T_ALNUM || d.type == T_GROUP || d.isNumeric();
-        if (fig == ZERO) {
-            if (d.isNumeric()) {
-                if (d.bwz) { fill(d, ' '); return; }
-                if (d.type == T_DISPLAY && !d.sep) { fill(d, '0'); return; }
-                if (d.type == T_BINARY) { fill(d, 0); return; }
-                if (d.type == T_PACKED) { fill(d, 0); d.b[d.off + d.size - 1] = (byte) (d.sign ? 0x0C : 0x0F); return; }
-            } else if (plain) { fill(d, '0'); return; }
-        } else if (plain) { fill(d, fig); return; }
-        cobMove(new Field(new byte[] {(byte) fig}, 0, 1, T_ALL, 0, 0, false, false, false, false, false, null, null), d);
-    }
-    /**
-     * MOVE literal TO an unsigned/trailing-sign DISPLAY item of the same scale, as cobc
-     * folds it at compile time (cb_build_move_literal): the literal's characters are
-     * copied right-aligned, whatever they are.
-     */
-    public void moveLitDisplay(Field lit, int sign, Field d) {
-        int diff = d.size - lit.size;
-        boolean nonZero = false;
-        for (int i = 0; i < d.size; i++) {
-            int k = i - diff;
-            byte c = k >= 0 ? lit.b[lit.off + k] : (byte) '0';
-            if (c != '0') nonZero = true;
-            d.b[d.off + i] = c;
-        }
-        if (d.sign && nonZero && sign < 0) d.b[d.off + d.size - 1] += 0x40;
-    }
-    /** MOVE ALL "lit" TO field (cb_build_move_literal, the ALL branch). */
-    public void moveAllLit(Field s, Field d) {
-        if (d.isNumeric() || d.type == T_NUMED) { cobMove(s, d); return; }
-        boolean same = true;
-        for (int i = 1; i < s.size; i++) if (s.b[s.off + i] != s.b[s.off]) { same = false; break; }
-        if (same || d.size <= 128) {
-            for (int i = 0; i < d.size; i++) d.b[d.off + i] = s.b[s.off + i % s.size];
-            return;
-        }
-        cobMove(s, d);
-    }
-    static void fill(Field d, int c) { Arrays.fill(d.b, d.off, d.off + d.size, (byte) c); }
-
-    // ------------------------------------------------------------------ numeric values (numeric.c)
-    private static final BigInteger U64 = BigInteger.ONE.shiftLeft(64);
-    private static BigInteger u64(long v) {
-        BigInteger r = BigInteger.valueOf(v);
-        return v < 0 ? r.add(U64) : r;
-    }
-    /** cob_decimal_set_field: the numeric value of a field (never fails). */
-    public BigDecimal num(Field f) {
-        switch (f.type) {
-        case T_BINARY: {
-            long v = binGet(f);
-            return new BigDecimal(f.sign ? BigInteger.valueOf(v) : u64(v), f.scale);
-        }
-        case T_PACKED: {
-            int p = f.off, endp = f.off + f.size - 1;
-            BigInteger v = BigInteger.ZERO;
-            if (f.digits % 2 == 0) { v = BigInteger.valueOf(f.b[p] & 0x0F); p++; }
-            for (; p < endp; p++) {
-                int x = f.b[p] & 0xFF;
-                v = v.multiply(BigInteger.valueOf(100)).add(BigInteger.valueOf((x >> 4) * 10 + (x & 0x0F)));
-            }
-            v = v.multiply(BigInteger.TEN).add(BigInteger.valueOf((f.b[p] & 0xFF) >> 4));
-            if (f.sign && (f.b[p] & 0x0F) == 0x0D) v = v.negate();
-            return new BigDecimal(v, f.scale);
-        }
-        default: {
-            int data = f.dOff(), size = f.dSize();
-            if (size <= 0) return BigDecimal.ZERO;
-            int first = f.b[data] & 0xFF;
-            if (first == 255) return new BigDecimal(BigInteger.TEN.pow(size), f.scale);
-            if (first == 0) return new BigDecimal(BigInteger.TEN.pow(size).negate(), f.scale);
-            int sign = (f.type == T_DISPLAY) ? getSign(f) : 0;
-            while (size > 1 && (f.b[data] & 0x0F) == 0) { size--; data++; }
-            BigInteger v;
-            if (size < 20) {
-                long n = 0;
-                while (size-- > 0) { n = n * 10 + ((f.b[data] & 0xFF) - '0'); data++; }
-                v = u64(n);
-            } else {
-                StringBuilder sb = new StringBuilder();
-                for (int i = 0; i < size; i++) sb.append((char) ((f.b[data + i] & 0x0F) + '0'));
-                v = new BigInteger(sb.toString());
-            }
-            if (sign < 0) v = v.negate();
-            if (f.type == T_DISPLAY) putSign(f, sign);
-            return new BigDecimal(v, f.scale);
-        }
-        }
-    }
-    /**
-     * cob_decimal_get_field: store a value. d == null is "not a number"
-     * (division by zero). keep = the statement has [NOT] ON SIZE ERROR.
-     * Returns true (and sets err) when a size error must be reported.
-     */
-    public boolean store(BigDecimal d, Field f, boolean rounded, boolean keep) {
-        if (d == null) { err = true; return true; }
-        if (rounded && d.scale() > f.scale) d = d.setScale(f.scale, RoundingMode.HALF_UP);
-        BigInteger v = d.setScale(f.scale, RoundingMode.DOWN).unscaledValue();
-        boolean r;
-        switch (f.type) {
-        case T_BINARY: r = getBinary(v, f, keep); break;
-        case T_DISPLAY: r = getDisplay(v, f, keep); break;
-        case T_PACKED: r = getPacked(v, f, keep); break;
-        default: {
-            Field t = tmpDisplay(f.digits, f.scale);
-            r = getDisplay(v, t, keep);
-            if (!r) cobMove(t, f);
-        }
-        }
-        if (r) err = true;
-        return r;
-    }
-    private boolean getBinary(BigInteger v, Field f, boolean keep) {
-        if (v.signum() == 0) { fill(f, 0); return false; }
-        if (!f.sign && v.signum() < 0) v = v.abs();
-        int bitnum = f.size * 8 - (f.sign ? 1 : 0);
-        if (v.abs().bitLength() > bitnum || v.abs().compareTo(BE10[f.digits]) >= 0) {
-            if (keep) return true;
-            v = v.remainder(BE10[f.digits]);
-        }
-        binSet(f, v.longValue());
-        return false;
-    }
-    private boolean getDisplay(BigInteger v, Field f, boolean keep) {
-        int data = f.dOff(), fsize = f.dSize(), sign = v.signum();
-        if (sign == 0) { Arrays.fill(f.b, data, data + fsize, (byte) '0'); putSign(f, 0); return false; }
-        String p = v.abs().toString();
-        int diff = fsize - p.length();
-        if (diff < 0) {
-            if (keep) return true;
-            for (int i = 0; i < fsize; i++) f.b[data + i] = (byte) p.charAt(i - diff);
-        } else {
-            Arrays.fill(f.b, data, data + diff, (byte) '0');
-            for (int i = 0; i < p.length(); i++) f.b[data + diff + i] = (byte) p.charAt(i);
-        }
-        putSign(f, sign);
-        return false;
-    }
-    private boolean getPacked(BigInteger v, Field f, boolean keep) {
-        int sign = v.signum();
-        int last = f.off + f.size - 1;
-        if (sign == 0) { fill(f, 0); f.b[last] = (byte) (f.sign ? 0x0C : 0x0F); return false; }
-        String q = v.abs().toString();
-        int size = q.length(), digits = f.digits, qo = 0;
-        if (digits - size < 0) {
-            if (keep) return true;
-            qo = size - digits; size = digits;
-        }
-        fill(f, 0);
-        int p = f.off + digits / 2 - size / 2, diff = 1 - size % 2;
-        for (int i = diff, n = 0; i < size + diff; i++, n++) {
-            int x = q.charAt(qo + n) - '0';
-            if (i % 2 == 0) f.b[p] = (byte) (x << 4);
-            else f.b[p++] |= (byte) x;
-        }
-        f.b[last] = (byte) ((f.b[last] & 0xF0) | (!f.sign ? 0x0F : sign < 0 ? 0x0D : 0x0C));
-        return false;
+    public static BigDecimal dec(long v) {
+        return BigDecimal.valueOf(v);
     }
 
-    // decimal arithmetic (cob_decimal_*); null = NaN
-    public static BigDecimal add(BigDecimal a, BigDecimal b) { return a == null || b == null ? null : a.add(b); }
-    public static BigDecimal sub(BigDecimal a, BigDecimal b) { return a == null || b == null ? null : a.subtract(b); }
-    public static BigDecimal mul(BigDecimal a, BigDecimal b) { return a == null || b == null ? null : a.multiply(b); }
-    public static BigDecimal neg(BigDecimal a) { return a == null ? null : a.negate(); }
+    public static BigDecimal add(BigDecimal a, BigDecimal b) {
+        return a == null || b == null ? null : a.add(b);
+    }
+
+    public static BigDecimal sub(BigDecimal a, BigDecimal b) {
+        return a == null || b == null ? null : a.subtract(b);
+    }
+
+    public static BigDecimal mul(BigDecimal a, BigDecimal b) {
+        return a == null || b == null ? null : a.multiply(b);
+    }
+
+    public static BigDecimal neg(BigDecimal a) {
+        return a == null ? null : a.negate();
+    }
+
+    /** Division (null on a zero divisor).  Observed: the quotient keeps 38 more decimal places
+     *  than the dividend has beyond the divisor, truncated. */
     public BigDecimal div(BigDecimal a, BigDecimal b) {
-        if (a == null || b == null) return null;
-        if (b.signum() == 0) { err = true; return null; }
-        if (a.signum() == 0) return BigDecimal.ZERO;
-        int scale = a.scale() - b.scale();
-        int shift = 38 + (scale < 0 ? -scale : 0);
-        BigInteger q = a.unscaledValue().multiply(BigInteger.TEN.pow(shift)).divide(b.unscaledValue());
-        return new BigDecimal(q, scale + shift);
+        return divide(a, b);
     }
-    private static BigDecimal trim(BigDecimal d) {
-        if (d.signum() == 0) return d;
-        BigInteger v = d.unscaledValue();
-        int s = d.scale();
-        while (s > 0) {
-            BigInteger[] qr = v.divideAndRemainder(BigInteger.TEN);
-            if (qr[1].signum() != 0) break;
-            v = qr[0]; s--;
-        }
-        return new BigDecimal(v, s);
+
+    private static BigDecimal divide(BigDecimal a, BigDecimal b) {
+        if (a == null || b == null || b.signum() == 0) return null;
+        int sa = a.scale(), sb = b.scale();
+        int extra = 38 + Math.max(0, sb - sa);
+        BigInteger x = a.unscaledValue().multiply(p10(extra));
+        BigInteger q = x.divide(b.unscaledValue());   // truncates toward zero
+        return new BigDecimal(q, sa + extra - sb);
     }
-    /** cob_decimal_pow for integer exponents (the translator rejects others). */
+
+    /** Exponentiation by an integer; 0 ** 0 is 1 and raises the size error condition. */
     public BigDecimal pow(BigDecimal a, BigDecimal b) {
         if (a == null || b == null) return null;
-        if (b.signum() == 0) { if (a.signum() == 0) err = true; return BigDecimal.ONE; }
+        long e = b.setScale(0, RoundingMode.DOWN).longValue();
+        if (e == 0) {
+            if (a.signum() == 0) err = true;
+            return BigDecimal.ONE;
+        }
+        if (e > 0) return new BigDecimal(a.unscaledValue().pow((int) e), a.scale() * (int) e);
         if (a.signum() == 0) return BigDecimal.ZERO;
-        b = trim(b);
-        a = trim(a);
-        if (b.scale() != 0) throw new IllegalStateException("toride: fractional exponent is not supported");
-        BigInteger e = b.unscaledValue();
-        if (e.equals(BigInteger.ONE)) return a;
-        if (e.abs().bitLength() > 20) throw new IllegalStateException("toride: exponent too large");
-        int n = e.abs().intValue();
-        BigDecimal r = new BigDecimal(a.unscaledValue().pow(n), a.scale() * n);
-        if (a.scale() != 0) r = trim(r);
-        if (e.signum() < 0) { r = div(BigDecimal.ONE, r); if (r != null) r = trim(r); }
-        return r;
+        BigDecimal p = new BigDecimal(a.unscaledValue().pow((int) -e), a.scale() * (int) -e);
+        return divide(BigDecimal.ONE, p);
     }
+
     public static int ncmp(BigDecimal a, BigDecimal b) {
-        return (a == null ? BigDecimal.ZERO : a).compareTo(b == null ? BigDecimal.ZERO : b);
+        if (a == null || b == null) return 0;
+        return a.compareTo(b);
     }
-    public static BigDecimal dec(long v) { return BigDecimal.valueOf(v); }
-    /** cob_get_int. */
-    public int toInt(Field f) {
-        if (f.type == T_DISPLAY) {
-            int size = f.dSize(), data = f.dOff(), sign = getSign(f), val = 0, i = 0;
-            for (; i < size; ++i) if (((f.b[data + i] & 0xFF) - '0') != 0) break;
-            size -= f.scale;
-            for (; i < size; ++i) val = val * 10 + ((f.b[data + i] & 0xFF) - '0');
-            if (sign < 0) val = -val;
-            putSign(f, sign);
-            return val;
-        }
-        if (f.type == T_BINARY) {
-            long val = binGet(f);
-            for (int n = f.scale; n > 0 && val != 0; --n) val /= 10;
-            return (int) val;
-        }
-        if (f.type == T_PACKED) return num(f).setScale(0, RoundingMode.DOWN).intValue();
-        Field t = binary(new byte[4], 0, 4, 9, 0, true);
-        cobMove(f, t);
-        return (int) binGet(t);
+
+    private static BigInteger scaleTo(BigDecimal d, int scale, boolean rounded) {
+        int diff = d.scale() - scale;
+        BigInteger v = d.unscaledValue();
+        if (diff <= 0) return v.multiply(p10(-diff));
+        BigInteger[] qr = v.abs().divideAndRemainder(p10(diff));
+        BigInteger q = qr[0];
+        if (rounded && qr[1].shiftLeft(1).compareTo(p10(diff)) >= 0) q = q.add(BigInteger.ONE);
+        return v.signum() < 0 ? q.negate() : q;
     }
-    public static int toInt(BigDecimal d) { return d == null ? 0 : d.setScale(0, RoundingMode.DOWN).intValue(); }
-    /** cob_set_int. */
+
+    /** Store a value into a numeric or numeric-edited item.  Returns the size error condition
+     *  (also set in {@link #err}); with {@code keep} the item is unchanged on a size error,
+     *  otherwise the high-order digits are lost. */
+    public boolean store(BigDecimal d, Field f, boolean rounded, boolean keep) {
+        boolean se = storeValue(d, f, rounded, keep);
+        if (se) err = true;
+        return se;
+    }
+
+    private static boolean storeValue(BigDecimal d, Field f, boolean rounded, boolean keep) {
+        if (d == null) return true;
+        if (f.type == T_NUMED) {
+            EditInfo ei = editInfo(f);
+            BigInteger v = scaleTo(d, ei.nfrac, rounded);
+            boolean se = v.abs().compareTo(p10(ei.nint + ei.nfrac)) >= 0;
+            if (se && keep) return true;
+            editStore(f, v.signum() < 0, v.abs());
+            return se;
+        }
+        if (!f.isNum()) {
+            moveAny(tmpNum(d), f);
+            return false;
+        }
+        BigInteger v = scaleTo(d, f.scale, rounded);
+        BigInteger lim = p10(f.digits);
+        boolean se = v.abs().compareTo(lim) >= 0;
+        boolean nz = false;
+        if (se) {
+            if (keep) return true;
+            nz = v.signum() < 0;
+            BigInteger m = v.abs().mod(lim);
+            v = nz ? m.negate() : m;
+        }
+        putValue(f, v, nz);
+        return se;
+    }
+
     public void setInt(Field f, int n) {
-        Field t = binary(new byte[4], 0, 4, 9, 0, true);
-        binSet(t, n);
-        cobMove(t, f);
+        store(BigDecimal.valueOf(n), f, false, false);
     }
-    /** cob_add_int (opt 0). */
+
     public void addInt(Field f, int n) {
-        if (n == 0) return;
-        BigDecimal d = num(f);
-        BigInteger v = d.unscaledValue().add(BigInteger.valueOf(n).multiply(BigInteger.TEN.pow(Math.max(0, f.scale))));
-        store(new BigDecimal(v, d.scale()), f, false, false);
+        store(add(num(f), BigDecimal.valueOf(n)), f, false, false);
     }
 
-    // ------------------------------------------------------------------ comparisons (common.c)
-    private static int cmpc(byte[] s, int o, int c, int size) {
-        for (int i = 0; i < size; ++i) { int r = (s[o + i] & 0xFF) - c; if (r != 0) return r; }
-        return 0;
-    }
-    private static int cmps(byte[] a, int ao, byte[] b, int bo, int size) {
-        for (int i = 0; i < size; ++i) { int r = (a[ao + i] & 0xFF) - (b[bo + i] & 0xFF); if (r != 0) return r; }
-        return 0;
-    }
-    private int cmpAll(Field f1, Field f2) {
-        int size = f1.size, data = f1.off, sign = getSign(f1), ret = 0;
-        if (f2.size == 1) ret = cmpc(f1.b, data, f2.b[f2.off] & 0xFF, size);
-        else {
-            while (size >= f2.size) {
-                if ((ret = cmps(f1.b, data, f2.b, f2.off, f2.size)) != 0) break;
-                size -= f2.size; data += f2.size;
-            }
-            if (ret == 0 && size > 0) ret = cmps(f1.b, data, f2.b, f2.off, size);
-        }
-        if (f1.type != T_PACKED) putSign(f1, sign);
-        return ret;
-    }
-    private int cmpAlnum(Field f1, Field f2) {
-        int sign1 = getSign(f1), sign2 = getSign(f2);
-        int min = Math.min(f1.size, f2.size);
-        int ret = cmps(f1.b, f1.off, f2.b, f2.off, min);
-        if (ret == 0) {
-            if (f1.size > f2.size) ret = cmpc(f1.b, f1.off + min, ' ', f1.size - min);
-            else if (f1.size < f2.size) ret = -cmpc(f2.b, f2.off + min, ' ', f2.size - min);
-        }
-        if (f1.type != T_PACKED) putSign(f1, sign1);
-        if (f2.type != T_PACKED) putSign(f2, sign2);
-        return ret;
-    }
-    private Field asUnsignedDisplay(Field f) {
-        Field t = display(new byte[f.digits], 0, f.digits, f.digits, f.scale, false, false, false, false);
-        cobMove(f, t);
-        return t;
-    }
-    /** libcob cob_cmp. */
-    public int cmp(Field f1, Field f2) {
-        if (f1.isNumeric() && f2.isNumeric()) return num(f1).compareTo(num(f2));
-        if (f2.type == T_ALL) {
-            if (f2.size == 1 && f2.b[f2.off] == '0' && f1.isNumeric()) return num(f1).signum();
-            return cmpAll(f1, f2);
-        }
-        if (f1.type == T_ALL) {
-            if (f1.size == 1 && f1.b[f1.off] == '0' && f2.isNumeric()) return -num(f2).signum();
-            return -cmpAll(f2, f1);
-        }
-        if (f1.isNumeric() && f1.type != T_DISPLAY) f1 = asUnsignedDisplay(f1);
-        if (f2.isNumeric() && f2.type != T_DISPLAY) f2 = asUnsignedDisplay(f2);
-        return cmpAlnum(f1, f2);
-    }
-    public boolean isNumeric(Field f) {
-        switch (f.type) {
-        case T_BINARY: return true;
-        case T_PACKED: {
-            int i;
-            for (i = 0; i < f.size - 1; ++i) {
-                int x = f.b[f.off + i] & 0xFF;
-                if ((x & 0xF0) > 0x90 || (x & 0x0F) > 0x09) return false;
-            }
-            int x = f.b[f.off + i] & 0xFF;
-            if ((x & 0xF0) > 0x90) return false;
-            int s = x & 0x0F;
-            return f.sign ? (s == 0x0C || s == 0x0D) : s == 0x0F;
-        }
-        case T_DISPLAY: {
-            int size = f.size, data = f.off;
-            if (f.sign) {
-                size--;
-                int p;
-                if (f.lead) { p = f.off; data = p + 1; } else p = f.off + f.size - 1;
-                int c = f.b[p] & 0xFF;
-                if (f.sep) { if (c != '+' && c != '-') return false; }
-                else if (!(isDigit(c) || (c >= 'p' && c <= 'y'))) return false;
-            }
-            for (int i = 0; i < size; ++i) if (!isDigit(f.b[data + i] & 0xFF)) return false;
-            return true;
-        }
-        default:
-            for (int i = 0; i < f.size; ++i) if (!isDigit(f.b[f.off + i] & 0xFF)) return false;
-            return true;
-        }
-    }
-    public boolean isAlpha(Field f, int mode) {
-        for (int i = 0; i < f.size; ++i) {
-            int c = f.b[f.off + i] & 0xFF;
-            boolean up = c >= 'A' && c <= 'Z', lo = c >= 'a' && c <= 'z';
-            boolean ok = mode == 0 ? (up || lo) : mode == 1 ? up : lo;
-            if (!ok && c != ' ') return false;
-        }
-        return true;
+    private static Field tmpNum(BigDecimal d) {
+        int s = Math.max(d.scale(), 0);
+        BigInteger v = s == d.scale() ? d.unscaledValue().abs() : d.unscaledValue().abs().multiply(p10(-d.scale()));
+        return numLit(v.toString(), s, d.signum() < 0 ? -1 : 0);
     }
 
-    // ------------------------------------------------------------------ DISPLAY / ACCEPT (termio.c)
-    private void put(Field f, ByteArrayOutputStream o) {
-        if (f.size == 0) return;
-        if (f.type == T_ALL) { o.write(f.b, f.off, f.size); return; }
-        if (f.isNumeric()) {
-            int size = f.digits + (f.sign ? 1 : 0) + (f.scale != 0 ? 1 : 0);
-            StringBuilder pic = new StringBuilder();
-            boolean trail = f.sign && f.sep && !f.lead;
-            if (f.sign && !trail) pic.append('+');
-            if (f.scale > 0) {
-                for (int i = 0; i < f.digits - f.scale; i++) pic.append('9');
-                pic.append('.');
-                for (int i = 0; i < f.scale; i++) pic.append('9');
-            } else for (int i = 0; i < f.digits; i++) pic.append('9');
-            if (trail) pic.append('+');
-            Field t = edited(new byte[size], 0, size, true, f.digits, f.scale, false, false, false, pic.toString());
-            cobMove(f, t);
-            for (int i = 0; i < size; i++) if (t.b[i] != 0) o.write(t.b[i]);
+    // ===================================================================== storing digits
+
+    private static int ndigits(Field f) {
+        return f.sign && f.sep ? f.size - 1 : f.size;
+    }
+
+    /** Write digit codes (one per digit position) and the sign into a DISPLAY item. */
+    private static void putDispDigits(Field f, boolean neg, int[] digs) {
+        int o = f.off;
+        int n = digs.length;
+        if (f.sign && f.sep) {
+            byte sc = (byte) (neg ? 0x2D : 0x2B);
+            if (f.lead) {
+                f.b[o] = sc;
+                for (int i = 0; i < n; i++) f.b[o + 1 + i] = (byte) (0x30 + digs[i]);
+            } else {
+                for (int i = 0; i < n; i++) f.b[o + i] = (byte) (0x30 + digs[i]);
+                f.b[o + n] = sc;
+            }
             return;
         }
-        o.write(f.b, f.off, f.size);
-    }
-    public void display(boolean newline, boolean toStderr, Field... items) {
-        ByteArrayOutputStream o = toStderr ? new ByteArrayOutputStream() : obuf;
-        for (Field f : items) put(f, o);
-        if (newline) o.write('\n');
-        if (toStderr) { System.err.write(o.toByteArray(), 0, o.size()); System.err.flush(); }
-        else if (obuf.size() > 1 << 16) flush();
-    }
-    public void accept(Field f) {
-        byte[] p = new byte[8192];
-        int size = 0;
-        try {
-            while (size < 8191) {
-                int c = in.read();
-                if (c < 0) { if (size == 0) { size = 1; p[0] = ' '; } break; }
-                if (c == 3) { flush(); throw new Stop(2); }
-                if (c == '\n') break;
-                p[size++] = (byte) c;
-            }
-        } catch (java.io.IOException e) {
-            if (size == 0) { size = 1; p[0] = ' '; }
+        for (int i = 0; i < n; i++) f.b[o + i] = (byte) (0x30 + digs[i]);
+        if (f.sign && neg && n > 0) {
+            int k = f.lead ? 0 : n - 1;
+            int c = f.b[o + k] & 0xFF;
+            if (c >= 0x30 && c <= 0x39) f.b[o + k] = (byte) (c + 0x40);
         }
-        if (f.type == T_DISPLAY && size > f.size) size = f.size;
-        cobMove(alnum(p, 0, size, false), f);
     }
 
-    // ------------------------------------------------------------------ INSPECT / STRING / UNSTRING (strings.c)
-    private Field insVar;
-    private byte[] insB, insRep, insMark;
-    private int insData, insSize, insStart, insEnd, insSign;
-    private boolean insReplacing;
-
-    public void inspectInit(Field var, boolean replacing) {
-        if (var.type == T_DISPLAY) { insVar = var; insSign = getSign(var); } else insVar = null;
-        insSize = var.dSize(); insData = var.dOff(); insB = var.b; insReplacing = replacing;
-        insStart = insEnd = -1;
-        insRep = new byte[insSize]; insMark = new byte[insSize];
-        err = false;
+    /** Store an integer (already scaled and reduced) into a numeric item. */
+    private static void putValue(Field f, BigInteger v, boolean negzero) {
+        boolean neg = v.signum() < 0 || negzero;
+        if (!f.sign) {
+            neg = false;
+            v = v.abs();
+        }
+        if (f.type == T_DISPLAY) {
+            int nd = ndigits(f);
+            int[] d = digitsOf(v.abs(), nd);
+            putDispDigits(f, neg && (v.signum() != 0 || negzero), d);
+        } else if (f.type == T_BINARY) {
+            BigInteger x = v.and(BigInteger.ONE.shiftLeft(8 * f.size).subtract(BigInteger.ONE));
+            byte[] r = x.toByteArray();
+            for (int i = 0; i < f.size; i++) {
+                int k = r.length - f.size + i;
+                f.b[f.off + i] = k >= 0 ? r[k] : 0;
+            }
+        } else {
+            int nd = 2 * f.size - 1;
+            int[] d = digitsOf(v.abs(), nd);
+            int sign = f.sign ? (neg && (v.signum() != 0 || negzero) ? 0x0D : 0x0C) : 0x0F;
+            packInto(f, d, sign, false);
+        }
     }
-    public void inspectStart() { insStart = insData; insEnd = insData + insSize; }
-    private static boolean eq(byte[] a, int ao, Field s) {
-        for (int i = 0; i < s.size; i++) if (a[ao + i] != s.b[s.off + i]) return false;
+
+    private static int[] digitsOf(BigInteger v, int n) {
+        String s = v.toString();
+        int[] d = new int[n];
+        for (int i = 0; i < n; i++) {
+            int k = s.length() - n + i;
+            d[i] = k >= 0 ? s.charAt(k) - '0' : 0;
+        }
+        return d;
+    }
+
+    private static void packInto(Field f, int[] digs, int sign, boolean raw) {
+        int n = f.size;
+        int[] nib = new int[2 * n];
+        for (int i = 0; i < 2 * n - 1; i++) {
+            int d = digs[i];
+            nib[i] = raw ? (d == -16 ? 0 : d & 0xFF) : d;
+        }
+        nib[2 * n - 1] = sign;
+        for (int i = 0; i < n; i++) f.b[f.off + i] = (byte) (((nib[2 * i] << 4) | nib[2 * i + 1]) & 0xFF);
+    }
+
+    // ===================================================================== alphanumeric data as a number
+
+    private static boolean isDig(int c) {
+        return c >= 0x30 && c <= 0x39;
+    }
+
+    private static boolean isSkip(int c) {
+        return c == 0x20 || c == 0x2C;
+    }
+
+    /** Observed rules for alphanumeric data moved to a numeric item with nint integer and nfrac
+     *  fraction digits (see toride_rt.py _parse_alnum_number).  Returns {neg, ints, fracs} or
+     *  null (the item receives zero). */
+    private static Object[] parseAlnum(byte[] s, int nint, int nfrac, boolean strict) {
+        int n = s.length;
+        int i = 0;
+        while (i < n && (s[i] & 0xFF) == 0x20) i++;
+        boolean neg = false;
+        if (i < n && ((s[i] & 0xFF) == 0x2B || (s[i] & 0xFF) == 0x2D)) {
+            neg = (s[i] & 0xFF) == 0x2D;
+            i++;
+        }
+        int bs = i;
+        int dp = -1;
+        for (int k = bs; k < n; k++) if ((s[k] & 0xFF) == 0x2E) { dp = k; break; }
+        int ipEnd = dp < 0 ? n : dp;
+        int fpStart = dp < 0 ? n : dp + 1;
+        if (strict) {
+            StringBuilder ints = new StringBuilder();
+            StringBuilder fr = new StringBuilder();
+            for (int k = bs; k < ipEnd; k++) {
+                int c = s[k] & 0xFF;
+                if (isDig(c)) ints.append((char) c);
+                else if (!isSkip(c)) return null;
+            }
+            for (int k = fpStart; k < n; k++) {
+                int c = s[k] & 0xFF;
+                if (isDig(c)) fr.append((char) c);
+                else if (!isSkip(c)) return null;
+            }
+            String is = nint > 0 ? (ints.length() > nint ? ints.substring(ints.length() - nint) : ints.toString()) : "";
+            String fs = fr.length() > nfrac ? fr.substring(0, nfrac) : fr.toString();
+            return new Object[] {neg, is, fs};
+        }
+        int e = ipEnd;
+        while (e > bs && !isDig(s[e - 1] & 0xFF)) e--;
+        StringBuilder got = new StringBuilder();
+        int k = e - 1;
+        while (k >= bs && got.length() < nint) {
+            int c = s[k] & 0xFF;
+            if (isDig(c)) got.append((char) c);
+            else if (!isSkip(c)) return null;
+            k--;
+        }
+        if (got.length() == nint) {
+            while (k >= bs && isSkip(s[k] & 0xFF)) k--;
+            if (k >= bs && !isDig(s[k] & 0xFF)) return null;
+        }
+        String ints = got.reverse().toString();
+        String fr = "";
+        if (nfrac > 0) {
+            for (int q = e; q < ipEnd; q++) if (!isSkip(s[q] & 0xFF)) return null;
+            if (dp >= 0) {
+                StringBuilder g = new StringBuilder();
+                for (int q = fpStart; q < n; q++) {
+                    if (g.length() >= nfrac) break;
+                    int c = s[q] & 0xFF;
+                    if (isDig(c)) g.append((char) c);
+                    else if (!isSkip(c)) return null;
+                }
+                fr = g.toString();
+            }
+        }
+        return new Object[] {neg, ints, fr};
+    }
+
+    private static BigDecimal alnumToDec(byte[] data, int nint, int nfrac) {
+        Object[] r = parseAlnum(data, nint, nfrac, false);
+        if (r == null) return BigDecimal.ZERO.setScale(nfrac);
+        StringBuilder fr = new StringBuilder((String) r[2]);
+        while (fr.length() < nfrac) fr.append('0');
+        String all = ((String) r[1]) + fr;
+        BigInteger v = all.isEmpty() ? BigInteger.ZERO : new BigInteger(all);
+        if ((Boolean) r[0]) v = v.negate();
+        return new BigDecimal(v, nfrac);
+    }
+
+    // ===================================================================== MOVE
+
+    /** Numeric source -> sign + integer / fraction digit codes. */
+    private static Parts numParts(Field f) {
+        if (f.litVal != null) {
+            String t = new String(f.b, StandardCharsets.ISO_8859_1);
+            int ni = t.length() - f.scale;
+            int[] ip = new int[Math.max(ni, 0)];
+            int[] fp = new int[f.scale];
+            for (int i = 0; i < ip.length; i++) ip[i] = t.charAt(i) - '0';
+            for (int i = 0; i < f.scale; i++) {
+                int k = ni + i;
+                fp[i] = k >= 0 ? t.charAt(k) - '0' : 0;
+            }
+            return new Parts(f.litVal.signum() < 0, ip, fp);
+        }
+        int[] d;
+        boolean neg;
+        if (f.type == T_DISPLAY) {
+            Digs dg = dispDigits(f, true);
+            d = dg.d;
+            neg = dg.neg;
+        } else if (f.type == T_PACKED) {
+            Digs dg = packDigits(f);
+            d = dg.d;
+            neg = dg.neg && f.sign;
+        } else {
+            BigInteger v = binValue(f);
+            neg = v.signum() < 0;
+            d = digitsOf(v.abs(), f.digits);
+        }
+        int s = f.scale;
+        int ni = d.length - s;
+        if (ni < 0) {
+            int[] fp = new int[-ni + d.length];
+            System.arraycopy(d, 0, fp, -ni, d.length);
+            return new Parts(neg, new int[0], fp);
+        }
+        int[] ip = new int[ni];
+        int[] fp = new int[s];
+        System.arraycopy(d, 0, ip, 0, ni);
+        System.arraycopy(d, ni, fp, 0, s);
+        return new Parts(neg, ip, fp);
+    }
+
+    private static int[] align(int[] ip, int[] fp, int nint, int nfrac) {
+        int[] r = new int[Math.max(nint, 0) + Math.max(nfrac, 0)];
+        for (int i = 0; i < nint; i++) {
+            int k = ip.length - nint + i;
+            r[i] = k >= 0 ? ip[k] : 0;
+        }
+        for (int i = 0; i < nfrac; i++) r[Math.max(nint, 0) + i] = i < fp.length ? fp[i] : 0;
+        return r;
+    }
+
+    private static boolean anyNonZero(int[] d) {
+        for (int x : d) if (x != 0) return true;
+        return false;
+    }
+
+    /** Numeric to numeric MOVE: digits move one by one aligned on the point (see toride_rt.py). */
+    private static void numToNum(Field src, Field dst) {
+        Parts p = numParts(src);
+        boolean neg = p.neg;
+        int nint = dst.digits - dst.scale;
+        int nfrac = dst.scale;
+        if (!dst.sign) neg = false;
+        else if (neg && dst.type == T_PACKED && src.type == T_PACKED && src.litVal == null
+                 && !anyNonZero(align(p.ip, p.fp, nint, nfrac))) neg = false;
+        if (dst.type == T_DISPLAY) {
+            int[] digs = align(p.ip, p.fp, nint, nfrac);
+            int nd = ndigits(dst);
+            int[] d = new int[nd];
+            for (int i = 0; i < nd; i++) {
+                int k = digs.length - nd + i;
+                int x = k >= 0 ? digs[k] : 0;
+                d[i] = (x == -48 || x == -16) ? 0 : x;
+            }
+            putDispDigits(dst, neg, d);
+            return;
+        }
+        if (dst.type == T_PACKED) {
+            int nd = 2 * dst.size - 1;
+            int[] digs = align(p.ip, p.fp, nint, nfrac);
+            int[] d = new int[nd];
+            for (int i = 0; i < nd; i++) {
+                int k = digs.length - nd + i;
+                d[i] = k >= 0 ? digs[k] : 0;
+            }
+            packInto(dst, d, dst.sign ? (neg ? 0x0D : 0x0C) : 0x0F, true);
+            return;
+        }
+        int[] all = new int[p.ip.length + p.fp.length];
+        System.arraycopy(p.ip, 0, all, 0, p.ip.length);
+        System.arraycopy(p.fp, 0, all, p.ip.length, p.fp.length);
+        BigInteger v = scaleTo(new BigDecimal(digitsValue(all, 0), p.fp.length), dst.scale, false);
+        if (v.signum() < 0) v = v.and(MASK64);
+        v = v.mod(p10(dst.digits));
+        putValue(dst, neg ? v.negate() : v, false);
+    }
+
+    /** Alphanumeric MOVE (padding with spaces, JUSTIFIED RIGHT honoured). */
+    static void putAlnum(Field f, byte[] data) {
+        int n = f.size;
+        int m = data.length;
+        if (f.just) {
+            if (m >= n) System.arraycopy(data, m - n, f.b, f.off, n);
+            else {
+                for (int i = 0; i < n - m; i++) f.b[f.off + i] = 0x20;
+                System.arraycopy(data, 0, f.b, f.off + n - m, m);
+            }
+        } else {
+            if (m >= n) System.arraycopy(data, 0, f.b, f.off, n);
+            else {
+                System.arraycopy(data, 0, f.b, f.off, m);
+                for (int i = m; i < n; i++) f.b[f.off + i] = 0x20;
+            }
+        }
+    }
+
+    /** MOVE into an alphanumeric-edited item: data goes to the X / A / 9 positions. */
+    private static void alnumEdit(Field f, byte[] data) {
+        String pic = f.pic == null ? "" : f.pic;
+        byte[] o = new byte[f.size];
+        int k = 0;
+        int j = 0;
+        for (int i = 0; i < pic.length() && j < f.size; i++) {
+            char c = pic.charAt(i);
+            if (c == 'X' || c == 'A' || c == '9') o[j++] = k < data.length ? data[k++] : 0x20;
+            else if (c == 'B') o[j++] = 0x20;
+            else if (c == '0') o[j++] = 0x30;
+            else if (c == '/') o[j++] = 0x2F;
+            else o[j++] = (byte) c;
+        }
+        while (j < f.size) o[j++] = 0x20;
+        System.arraycopy(o, 0, f.b, f.off, f.size);
+    }
+
+    /** Bytes of a numeric sending item used as alphanumeric (digits, no sign). */
+    private static byte[] alnumView(Field src) {
+        if (src.litVal != null) return src.bytes();
+        if (src.type == T_DISPLAY) {
+            int[] d = dispDigits(src, true).d;
+            byte[] r = new byte[d.length];
+            for (int i = 0; i < d.length; i++) r[i] = (byte) (0x30 + d[i]);
+            return r;
+        }
+        Parts p = numParts(src);
+        byte[] r = new byte[p.ip.length + p.fp.length];
+        for (int i = 0; i < p.ip.length; i++) r[i] = (byte) (0x30 + p.ip[i]);
+        for (int i = 0; i < p.fp.length; i++) r[p.ip.length + i] = (byte) (0x30 + p.fp[i]);
+        return r;
+    }
+
+    private static byte[] repeat(byte[] pat, int n) {
+        byte[] r = new byte[n];
+        if (pat.length == 0) {
+            for (int i = 0; i < n; i++) r[i] = 0x20;
+            return r;
+        }
+        for (int i = 0; i < n; i++) r[i] = pat[i % pat.length];
+        return r;
+    }
+
+    /** MOVE src TO dst (any categories). */
+    static void moveAny(Field src, Field dst) {
+        int dc = dst.type;
+        int sc = src.type;
+        if (sc == T_ALL) {
+            moveAll(src.bytes(), dst);
+            return;
+        }
+        if (sc == T_GROUP || dc == T_GROUP) {
+            putAlnum(dst, src.litVal != null ? alnumView(src) : src.bytes());
+            return;
+        }
+        if (dc == T_ALNUM) {
+            putAlnum(dst, src.isNum() ? alnumView(src) : src.bytes());
+            return;
+        }
+        if (dc == T_ALNUMED) {
+            alnumEdit(dst, src.isNum() ? alnumView(src) : src.bytes());
+            return;
+        }
+        if (dst.isNum()) {
+            if (src.isNum()) numToNum(src, dst);
+            else if (sc == T_NUMED) numToNum(tmpNum(deedit(src)), dst);
+            else alnumToNum(src.bytes(), dst);
+            return;
+        }
+        if (dc == T_NUMED) {
+            if (src.isNum()) numToEdit(src, dst);
+            else if (sc == T_NUMED) numToEdit(tmpNum(deedit(src)), dst);
+            else {
+                EditInfo ei = editInfo(dst);
+                Object[] r = parseAlnum(src.bytes(), ei.nint + 1, ei.nfrac + 1, true);
+                if (r == null) editParts(dst, false, new int[0], new int[0]);
+                else editParts(dst, (Boolean) r[0], codes((String) r[1]), codes((String) r[2]));
+            }
+            return;
+        }
+        putAlnum(dst, src.bytes());
+    }
+
+    private static int[] codes(String s) {
+        int[] r = new int[s.length()];
+        for (int i = 0; i < r.length; i++) r[i] = s.charAt(i) - '0';
+        return r;
+    }
+
+    private static void alnumToNum(byte[] data, Field dst) {
+        boolean strict = dst.type != T_DISPLAY;
+        int nint = dst.digits - dst.scale;
+        int nfrac = dst.scale;
+        Object[] r = parseAlnum(data, Math.max(nint, 0), Math.max(nfrac, 0), strict);
+        boolean neg = false;
+        String ints = "", fr = "";
+        if (r != null) {
+            neg = (Boolean) r[0];
+            ints = (String) r[1];
+            fr = (String) r[2];
+        }
+        StringBuilder sb = new StringBuilder(ints.isEmpty() ? "0" : ints);
+        if (nfrac > 0) {
+            sb.append(fr);
+            for (int i = fr.length(); i < nfrac; i++) sb.append('0');
+        }
+        BigInteger v = new BigInteger(sb.toString()).mod(p10(dst.digits));
+        if (!dst.sign) neg = false;
+        putValue(dst, neg ? v.negate() : v, neg && v.signum() == 0);
+    }
+
+    private static void moveFigure(int fig, Field dst) {
+        int dc = dst.type;
+        if (fig == ZERO) {
+            if (dst.isNum()) {
+                putValue(dst, BigInteger.ZERO, false);
+                return;
+            }
+            if (dc == T_NUMED) {
+                editStore(dst, false, BigInteger.ZERO);
+                return;
+            }
+        }
+        if (dc == T_ALNUMED) {
+            alnumEdit(dst, repeat(new byte[] {(byte) fig}, dst.size));
+            return;
+        }
+        if (dc == T_NUMED && fig != SPACE) {
+            editStore(dst, false, BigInteger.ZERO);     // observed: edited like zero
+            return;
+        }
+        for (int i = 0; i < dst.size; i++) dst.b[dst.off + i] = (byte) fig;
+    }
+
+    private static void moveAll(byte[] pat, Field dst) {
+        byte[] data = repeat(pat, dst.size);
+        if (dst.type == T_BINARY) {
+            boolean spaces = true;
+            for (byte c : pat) if (c != 0x20) spaces = false;
+            if (spaces) {
+                System.arraycopy(data, 0, dst.b, dst.off, dst.size);
+                return;
+            }
+            // observed: the literal is read as 38 digits (byte - '0'), modulo 2**64
+            BigInteger v = BigInteger.ZERO;
+            for (int i = 0; i < 38; i++) {
+                v = v.multiply(BigInteger.TEN).add(BigInteger.valueOf((pat[i % pat.length] & 0xFF) - 0x30)).and(MASK64);
+            }
+            v = v.multiply(p10(dst.scale)).and(MASK64).mod(p10(dst.digits));
+            putValue(dst, v, false);
+            return;
+        }
+        if (dst.type == T_PACKED) {
+            alnumToNum(repeat(pat, dst.digits), dst);
+            return;
+        }
+        if (dst.isNum()) {
+            alnumToNum(data, dst);
+            return;
+        }
+        if (dst.type == T_NUMED) {
+            moveAny(lit(new String(data, StandardCharsets.ISO_8859_1)), dst);
+            return;
+        }
+        System.arraycopy(data, 0, dst.b, dst.off, dst.size);
+    }
+
+    public void cobMove(Field src, Field dst) {
+        moveAny(src, dst);
+    }
+
+    public void move(Field src, Field dst) {
+        moveAny(src, dst);
+    }
+
+    public void moveLit(Field src, Field dst) {
+        moveAny(src, dst);
+    }
+
+    public void moveFig(int fig, Field dst) {
+        moveFigure(fig, dst);
+    }
+
+    /** A literal's digits (as written) into a DISPLAY item of the same scale. */
+    public void moveLitDisplay(Field digits, int sign, Field dst) {
+        byte[] s = digits.bytes();
+        int nd = ndigits(dst);
+        int[] d = new int[nd];
+        for (int i = 0; i < nd; i++) {
+            int k = s.length - nd + i;
+            d[i] = k >= 0 ? (s[k] & 0xFF) - 0x30 : 0;
+        }
+        boolean zero = true;
+        for (int x : d) if (x != 0) zero = false;
+        putDispDigits(dst, dst.sign && sign < 0 && !zero, d);
+    }
+
+    public void moveAllLit(Field all, Field dst) {
+        moveAll(all.bytes(), dst);
+    }
+
+    // ===================================================================== numeric editing
+
+    static final class EditInfo {
+        String[] syms;
+        char[] kinds;   // d digit, f floating digit, F first floating, p point, v implied point,
+                        // i insertion, s sign, c currency
+        int nint;
+        int nfrac;
+        char floatSym;
+    }
+
+    static EditInfo editInfo(Field f) {
+        if (f.edit != null) return f.edit;
+        String pic = f.pic == null ? "" : f.pic.toUpperCase();
+        List<String> syms = new ArrayList<>();
+        for (int i = 0; i < pic.length(); i++) {
+            char c = pic.charAt(i);
+            if ((c == 'C' || c == 'D') && i + 1 < pic.length()
+                && (pic.startsWith("CR", i) || pic.startsWith("DB", i))) {
+                syms.add(pic.substring(i, i + 2));
+                i++;
+                continue;
+            }
+            if (c == '(') {
+                int j = pic.indexOf(')', i);
+                int cnt = Integer.parseInt(pic.substring(i + 1, j));
+                String last = syms.get(syms.size() - 1);
+                for (int k = 1; k < cnt; k++) syms.add(last);
+                i = j;
+                continue;
+            }
+            syms.add(String.valueOf(c));
+        }
+        char fsym = 0;
+        int first = -1;
+        for (int k = 0; k < syms.size(); k++) {
+            String c = syms.get(k);
+            if (c.equals("$") || c.equals("+") || c.equals("-")) {
+                int cnt = 0;
+                for (String x : syms) if (x.equals(c)) cnt++;
+                if (cnt > 1) {
+                    fsym = c.charAt(0);
+                    first = k;
+                    break;
+                }
+            }
+        }
+        if (first > 0) {
+            String p = syms.get(first - 1);
+            if (p.equals("$") || p.equals("+") || p.equals("-")) first = -2;   // "$--9": all digits
+        }
+        EditInfo ei = new EditInfo();
+        ei.syms = syms.toArray(new String[0]);
+        ei.kinds = new char[ei.syms.length];
+        boolean after = false;
+        for (int k = 0; k < ei.syms.length; k++) {
+            String c = ei.syms[k];
+            char kind;
+            if (c.equals("9") || c.equals("Z") || c.equals("*")) kind = 'd';
+            else if (fsym != 0 && c.charAt(0) == fsym && c.length() == 1) kind = k == first ? 'F' : 'f';
+            else if (c.equals(".")) kind = 'p';
+            else if (c.equals("V")) kind = 'v';
+            else if (c.equals(",") || c.equals("B") || c.equals("0") || c.equals("/")) kind = 'i';
+            else if (c.equals("+") || c.equals("-") || c.equals("CR") || c.equals("DB")) kind = 's';
+            else if (c.equals("$")) kind = 'c';
+            else if (c.equals("P")) kind = 'P';
+            else kind = 'i';
+            if (kind == 'p' || kind == 'v') after = true;
+            if (kind == 'd' || kind == 'f') {
+                if (after) ei.nfrac++;
+                else ei.nint++;
+            }
+            ei.kinds[k] = kind;
+        }
+        ei.floatSym = fsym;
+        f.edit = ei;
+        return ei;
+    }
+
+    private static void editStore(Field f, boolean neg, BigInteger v) {
+        EditInfo ei = editInfo(f);
+        BigDecimal d = new BigDecimal(v, ei.nfrac);
+        String t = v.toString();
+        while (t.length() < ei.nfrac + 1) t = "0" + t;
+        int[] ip = codes(t.substring(0, t.length() - ei.nfrac));
+        int[] fp = codes(t.substring(t.length() - ei.nfrac));
+        editParts(f, neg && v.signum() != 0, ip, fp);
+    }
+
+    private static void numToEdit(Field src, Field dst) {
+        Parts p = numParts(src);
+        editParts(dst, p.neg, p.ip, p.fp);
+    }
+
+    private static void editParts(Field dst, boolean neg, int[] ip, int[] fp) {
+        EditInfo ei = editInfo(dst);
+        int nint = ei.nint, nfrac = ei.nfrac;
+        int[] digs = align(ip, fp, nint, nfrac);
+        boolean pre = false;
+        if (ei.syms.length > 0) {
+            String s0 = ei.syms[0];
+            if (s0.equals("+") || s0.equals("-") || s0.equals("$")) {
+                // observed: a sign / currency symbol in the first position takes the next digit on the
+                // left; a non-zero digit there starts significance and makes the value non-zero
+                int k = ip.length - nint - 1;
+                pre = k >= 0 && ip[k] != 0;
+            }
+        }
+        boolean negTrail = neg && (pre || anyNonZero(align(ip, fp, nint, nfrac + 1)));
+        boolean negLead = neg && (pre || anyNonZero(digs));
+        byte[] chars = new byte[digs.length];
+        for (int i = 0; i < digs.length; i++) chars[i] = (byte) (0x30 + digs[i]);
+        byte[] data = editBytes(dst, ei, negLead, chars, pre, negTrail);
+        for (int i = 0; i < dst.size; i++) dst.b[dst.off + i] = i < data.length ? data[i] : 0x20;
+    }
+
+    /** Edit digit characters by the picture (see toride_rt.py _edit_bytes for the observed rules). */
+    private static byte[] editBytes(Field f, EditInfo ei, boolean neg, byte[] chars, boolean pre, boolean negTrail) {
+        boolean allzero = true;
+        for (byte c : chars) if (c != 0x30) allzero = false;
+        if (f.bwz && allzero && !pre) {
+            byte[] r = new byte[f.size];
+            java.util.Arrays.fill(r, (byte) 0x20);
+            return r;
+        }
+        boolean hasStar = false, hasNine = false;
+        for (String c : ei.syms) {
+            if (c.equals("*")) hasStar = true;
+            else if (c.equals("9")) hasNine = true;
+        }
+        if (allzero && !pre && !hasNine) {
+            ByteArrayOutputStream o = new ByteArrayOutputStream();
+            if (hasStar) {
+                for (int k = 0; k < ei.syms.length; k++)
+                    for (int q = 0; q < ei.syms[k].length(); q++) o.write(ei.kinds[k] == 'p' ? 0x2E : 0x2A);
+                return o.toByteArray();
+            }
+            byte[] r = new byte[f.size];
+            java.util.Arrays.fill(r, (byte) 0x20);
+            return r;
+        }
+        int fill = hasStar ? 0x2A : 0x20;
+        byte[] out = new byte[f.size + 4];
+        int n = 0;
+        int di = 0;
+        boolean started = pre;
+        boolean intPart = true;
+        int lastBlank = -1;
+        boolean floatDone = ei.floatSym == 0;
+        for (int k = 0; k < ei.syms.length; k++) {
+            String c = ei.syms[k];
+            char kind = ei.kinds[k];
+            if (kind == 'd' || kind == 'f') {
+                int ch = chars[di++] & 0xFF;
+                if (!started && ch == 0x30 && !c.equals("9")) {
+                    out[n++] = (byte) (c.equals("*") ? 0x2A : 0x20);
+                    if (intPart && !c.equals("*")) lastBlank = n - 1;
+                } else {
+                    started = true;
+                    if (ch == 0x20 && intPart) lastBlank = n;
+                    out[n++] = (byte) (ch == 0x42 ? 0x20 : ch);
+                }
+            } else if (kind == 'F') {
+                out[n++] = 0x20;
+                lastBlank = n - 1;
+            } else if (kind == 'p' || kind == 'v') {
+                if (!floatDone) {
+                    putFloat(out, lastBlank, ei.floatSym, neg);
+                    floatDone = true;
+                }
+                intPart = false;
+                started = true;
+                if (kind == 'p') out[n++] = 0x2E;
+            } else if (kind == 'i') {
+                int ch;
+                switch (c) {
+                    case "B": ch = 0x20; break;
+                    case "0": ch = 0x30; break;
+                    case "/": ch = 0x2F; break;
+                    case ",": ch = 0x2C; break;
+                    default: ch = c.charAt(0);
+                }
+                if (started || c.equals("0") || c.equals("/")) out[n++] = (byte) ch;
+                else {
+                    out[n++] = (byte) fill;
+                    if (intPart && fill == 0x20) lastBlank = n - 1;
+                }
+            } else if (kind == 's') {
+                boolean ng = n > 0 ? negTrail : neg;
+                switch (c) {
+                    case "+": out[n++] = (byte) (ng ? 0x2D : 0x2B); break;
+                    case "-": out[n++] = (byte) (ng ? 0x2D : 0x20); break;
+                    case "CR":
+                        out[n++] = (byte) (ng ? 'C' : ' ');
+                        out[n++] = (byte) (ng ? 'R' : ' ');
+                        break;
+                    default:
+                        out[n++] = (byte) (ng ? 'D' : ' ');
+                        out[n++] = (byte) (ng ? 'B' : ' ');
+                }
+            } else if (kind == 'c') {
+                out[n++] = 0x24;
+            }
+        }
+        if (!floatDone) putFloat(out, lastBlank, ei.floatSym, neg);
+        byte[] r = new byte[n];
+        System.arraycopy(out, 0, r, 0, n);
+        return r;
+    }
+
+    private static void putFloat(byte[] out, int pos, char sym, boolean neg) {
+        int ch = sym == '$' ? 0x24 : sym == '+' ? (neg ? 0x2D : 0x2B) : (neg ? 0x2D : 0x20);
+        if (pos >= 0) out[pos] = (byte) ch;
+    }
+
+    /** Value of a numeric-edited item.  Observed: every digit character counts (also an
+     *  inserted '0'), '-' or "CR" make it negative ("DB" does not). */
+    static BigDecimal deedit(Field f) {
+        EditInfo ei = editInfo(f);
+        BigInteger v = BigInteger.ZERO;
+        boolean neg = false;
+        for (int i = 0; i < f.size; i++) {
+            int c = f.u(i);
+            if (isDig(c)) v = v.multiply(BigInteger.TEN).add(BigInteger.valueOf(c - 0x30));
+            else if (c == 0x2D) neg = true;
+            else if (c == 'C' && i + 1 < f.size && f.u(i + 1) == 'R') neg = true;
+        }
+        return new BigDecimal(neg ? v.negate() : v, ei.nfrac);
+    }
+
+    // ===================================================================== comparisons and classes
+
+    private static byte[] cmpView(Field x) {
+        if (x.litVal != null) return x.litText;
+        if (x.isNum()) return alnumView(x);
+        return x.bytes();
+    }
+
+    private static int cmpBytes(byte[] a, byte[] b) {
+        int n = Math.max(a.length, b.length);
+        for (int i = 0; i < n; i++) {
+            int x = i < a.length ? a[i] & 0xFF : 0x20;
+            int y = i < b.length ? b[i] & 0xFF : 0x20;
+            if (x != y) return x < y ? -1 : 1;
+        }
+        return 0;
+    }
+
+    /** Alphanumeric comparison (ALL literals and figurative constants repeat). */
+    public int cmp(Field a, Field b) {
+        if (a.type == T_ALL) {
+            if (b.type == T_ALL) return cmpBytes(a.bytes(), b.bytes());
+            return -cmp(b, a);
+        }
+        // observed: a COMP / COMP-3 item compared with a figurative constant or ALL literal
+        // compares its storage bytes; with any other operand its digits
+        byte[] x = (b.type == T_ALL && (a.type == T_BINARY || a.type == T_PACKED) && a.litVal == null)
+            ? a.bytes() : cmpView(a);
+        byte[] y = b.type == T_ALL ? repeat(b.bytes(), x.length) : cmpView(b);
+        return cmpBytes(x, y);
+    }
+
+    public boolean isNumeric(Field x) {
+        if (x.litVal != null) return true;
+        if (x.type == T_ALL) {
+            for (byte c : x.bytes()) if (!isDig(c & 0xFF)) return false;
+            return true;
+        }
+        if (x.type == T_BINARY) return true;
+        if (x.type == T_PACKED) {
+            int[] nib = new int[x.size * 2];
+            for (int i = 0; i < x.size; i++) {
+                nib[2 * i] = x.u(i) >> 4;
+                nib[2 * i + 1] = x.u(i) & 15;
+            }
+            for (int i = 0; i < nib.length - 1; i++) if (nib[i] > 9) return false;
+            int s = nib[nib.length - 1];
+            return x.sign ? (s == 0x0C || s == 0x0D || s == 0x0F) : s == 0x0F;
+        }
+        if (x.type == T_DISPLAY) {
+            int n = x.size;
+            if (x.sign && x.sep) {
+                int s = x.lead ? x.u(0) : x.u(n - 1);
+                if (s != 0x2B && s != 0x2D || n < 2) return false;
+                for (int i = x.lead ? 1 : 0; i < (x.lead ? n : n - 1); i++) if (!isDig(x.u(i))) return false;
+                return true;
+            }
+            int k = x.sign ? (x.lead ? 0 : n - 1) : -1;
+            for (int i = 0; i < n; i++) {
+                int c = x.u(i);
+                if (i == k) {
+                    if (!(isDig(c) || (c >= 0x70 && c <= 0x79))) return false;
+                } else if (!isDig(c)) return false;
+            }
+            return true;
+        }
+        if (x.size == 0) return false;
+        for (int i = 0; i < x.size; i++) if (!isDig(x.u(i))) return false;
         return true;
     }
-    public void inspectBefore(Field s) {
-        int endp = insEnd - s.size + 1;
-        for (int p = insStart; p < endp; ++p) if (eq(insB, p, s)) { insEnd = p; return; }
+
+    public boolean isAlpha(Field x, int kind) {
+        byte[] d = x.litVal != null ? x.litText : x.bytes();
+        for (byte bb : d) {
+            int c = bb & 0xFF;
+            boolean up = c >= 0x41 && c <= 0x5A, lo = c >= 0x61 && c <= 0x7A;
+            boolean ok = c == 0x20 || (kind == 0 ? up || lo : kind == 1 ? up : lo);
+            if (!ok) return false;
+        }
+        return true;
     }
-    public void inspectAfter(Field s) {
-        int endp = insEnd - s.size + 1;
-        for (int p = insStart; p < endp; ++p) if (eq(insB, p, s)) { insStart = p + s.size; return; }
-        insStart = insEnd;
+
+    // ===================================================================== DISPLAY / ACCEPT
+
+    private static boolean fracKeep(int c) {
+        return isDig(c) || c == '+' || c == ',' || c == '-' || c == '/';
     }
-    public void inspectCharacters(Field f1) {
-        int init = insStart - insData, len = insEnd - insStart;
-        if (insReplacing) {
-            for (int i = 0; i < len; ++i) if (insMark[init + i] == 0) insRep[init + i] = f1.b[f1.off];
+
+    /** Bytes DISPLAY shows for one operand (observed rules, see toride_rt.py display_bytes). */
+    static byte[] displayBytes(Field x) {
+        if (x.litVal != null) return x.litText;
+        if (x.type == T_ALL) return x.bytes();
+        if (!x.isNum()) return x.bytes();
+        byte[] body;
+        boolean neg;
+        if (x.type == T_DISPLAY) {
+            Digs dg = dispDigits(x, true);
+            int[] d = dg.d;
+            neg = dg.neg;
+            body = new byte[d.length];
+            for (int i = 0; i < d.length; i++) body[i] = (byte) (0x30 + d[i]);
+        } else if (x.type == T_PACKED) {
+            Digs dg = packDigits(x);
+            int[] d = dg.d;
+            neg = dg.neg && x.sign;
+            body = new byte[d.length];
+            for (int i = 0; i < d.length; i++) body[i] = (byte) (0x30 + d[i]);
         } else {
-            int n = 0;
-            for (int i = 0; i < len; ++i) if (insMark[init + i] == 0) n++;
-            if (n > 0) addInt(f1, n);
+            BigInteger v = binValue(x);
+            neg = v.signum() < 0;
+            int[] d = digitsOf(v.abs(), x.digits);
+            body = new byte[d.length];
+            for (int i = 0; i < d.length; i++) body[i] = (byte) (0x30 + d[i]);
         }
-        for (int i = 0; i < len; i++) insMark[init + i] = 1;
-    }
-    private Field figurative(Field f1, int size2) {
-        byte[] s = new byte[size2];
-        for (int n = 0; n < size2; n++) s[n] = f1.b[f1.off + n % f1.size];
-        return alnum(s, 0, size2, false);
-    }
-    /** type: 0 ALL, 1 LEADING, 2 FIRST, 3 TRAILING. f1 = counter (tallying) or replacement. */
-    public void inspect(int type, Field f1, Field f2) {
-        if (insReplacing && f1.size != f2.size) {
-            if (f1.type == T_ALL) f1 = figurative(f1, f2.size);
-            else { err = true; return; }
+        boolean zero = true;
+        for (byte c : body) if (c != 0x30) zero = false;
+        if (neg && zero) neg = false;
+        int s = x.scale;
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        boolean trailSign = x.sign && x.sep && !x.lead && x.type == T_DISPLAY;
+        if (x.sign && !trailSign) o.write(neg ? '-' : '+');
+        if (s > 0 && s > body.length) {
+            byte[] nb = new byte[s];
+            java.util.Arrays.fill(nb, (byte) 0x30);
+            System.arraycopy(body, 0, nb, s - body.length, body.length);
+            body = nb;
         }
-        int len = insEnd - insStart;
-        if (f2.size > len) return;
-        int init = insStart - insData, n = 0;
-        if (type == 3) {
-            for (int i = len - f2.size; ; --i) {
-                if (eq(insB, insStart + i, f2)) {
-                    int j;
-                    for (j = 0; j < f2.size; ++j) if (insMark[init + i + j] != 0) break;
-                    if (j == f2.size) {
-                        if (insReplacing) System.arraycopy(f1.b, f1.off, insRep, init + i, f2.size);
-                        for (j = 0; j < f2.size; ++j) insMark[init + i + j] = 1;
-                        i -= f2.size - 1;
-                        n++;
-                    }
-                    if (i <= 0) break;
-                } else break;
+        int ni = body.length - Math.max(s, 0);
+        for (int i = 0; i < ni; i++) {
+            int c = body[i] & 0xFF;
+            if (x.type != T_BINARY) {
+                if (c == 0) continue;
+                if (c == 0x42) c = 0x20;
             }
+            o.write(c);
+        }
+        if (s > 0) {
+            o.write('.');
+            for (int i = ni; i < body.length; i++) {
+                int c = body[i] & 0xFF;
+                if (x.type != T_BINARY && !fracKeep(c)) c = c == 0x42 ? 0x20 : 0x30;
+                o.write(c);
+            }
+        }
+        if (trailSign) o.write(neg ? '-' : '+');
+        return o.toByteArray();
+    }
+
+    public void display(boolean newline, boolean stderr, Field... items) {
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        for (Field f : items) {
+            byte[] d = displayBytes(f);
+            o.write(d, 0, d.length);
+        }
+        if (newline) o.write('\n');
+        byte[] data = o.toByteArray();
+        if (stderr) {
+            out.flush();
+            System.err.write(data, 0, data.length);
+            System.err.flush();
         } else {
-            int imax = len - f2.size + 1;
-            for (int i = 0; i < imax; ++i) {
-                if (eq(insB, insStart + i, f2)) {
-                    int j;
-                    for (j = 0; j < f2.size; ++j) if (insMark[init + i + j] != 0) break;
-                    if (j == f2.size) {
-                        if (insReplacing) System.arraycopy(f1.b, f1.off, insRep, init + i, f2.size);
-                        for (j = 0; j < f2.size; ++j) insMark[init + i + j] = 1;
-                        i += f2.size - 1;
-                        n++;
-                        if (type == 2) break;
-                    }
-                } else if (type == 1) break;
-            }
+            out.write(data, 0, data.length);
         }
-        if (n > 0 && !insReplacing) addInt(f1, n);
     }
-    public void inspectConverting(Field f1, Field f2) {
-        if (f1.size != f2.size) {
-            if (f2.type == T_ALL) f2 = figurative(f2, f1.size);
-            else { err = true; return; }
-        }
-        int len = insEnd - insStart;
-        for (int j = 0; j < f1.size; ++j) {
-            for (int i = 0; i < len; ++i) {
-                if (insMark[i] == 0 && insB[insStart + i] == f1.b[f1.off + j]) {
-                    insB[insStart + i] = f2.b[f2.off + j];
-                    insMark[i] = 1;
+
+    private static final int ACCEPT_MAX = 8191;
+
+    private byte[] readLine() {
+        if (eof) return null;
+        ByteArrayOutputStream line = new ByteArrayOutputStream();
+        try {
+            while (line.size() < ACCEPT_MAX) {
+                int c = in.read();
+                if (c < 0) {
+                    eof = true;
+                    if (line.size() == 0) return null;
+                    break;
                 }
+                if (c == '\n') break;
+                line.write(c);
             }
+        } catch (IOException e) {
+            eof = true;
+            if (line.size() == 0) return null;
         }
-    }
-    public void inspectFinish() {
-        if (insReplacing) for (int i = 0; i < insSize; ++i) if (insMark[i] != 0) insB[insData + i] = insRep[i];
-        if (insVar != null) putSign(insVar, insSign);
+        return line.toByteArray();
     }
 
-    private Field strDst, strPtr, strDlm;
-    private int strOff;
-    public void stringInit(Field dst, Field ptr) {
-        strDst = dst; strPtr = ptr; strOff = 0; err = false;
-        if (ptr != null) {
-            strOff = toInt(ptr) - 1;
-            if (strOff < 0 || strOff >= dst.size) err = true;
+    public void accept(Field f) {
+        byte[] line = readLine();
+        if (line == null) {
+            if (f.isNum() || f.type == T_NUMED) moveFigure(ZERO, f);
+            else for (int i = 0; i < f.size; i++) f.b[f.off + i] = 0x20;
+            return;
         }
-    }
-    public void stringDelimited(Field dlm) { strDlm = dlm; }
-    public void stringAppend(Field src) {
-        if (err) return;
-        int srcSize = src.size;
-        if (srcSize == 0) return;
-        if (strDlm != null) {
-            int size = srcSize - strDlm.size + 1;
-            for (int i = 0; i < size; ++i) if (eq(src.b, src.off + i, strDlm)) { srcSize = i; break; }
+        for (byte c : line) {
+            if (c == 3) throw abort(2, "interrupted");
         }
-        if (srcSize <= strDst.size - strOff) {
-            System.arraycopy(src.b, src.off, strDst.b, strDst.off + strOff, srcSize);
-            strOff += srcSize;
-        } else {
-            int size = strDst.size - strOff;
-            System.arraycopy(src.b, src.off, strDst.b, strDst.off + strOff, size);
-            strOff += size;
-            err = true;
+        if (f.type == T_DISPLAY && line.length > f.size) {
+            byte[] t = new byte[f.size];
+            System.arraycopy(line, 0, t, 0, f.size);
+            line = t;
         }
-    }
-    public void stringFinish() { if (strPtr != null) setInt(strPtr, strOff + 1); }
-
-    private Field unsSrc, unsPtr;
-    private int unsOff, unsCount;
-    private final ArrayList<Field> unsDlm = new ArrayList<>();
-    private final ArrayList<Boolean> unsAll = new ArrayList<>();
-    public void unstringInit(Field src, Field ptr) {
-        unsSrc = src; unsPtr = ptr; unsOff = 0; unsCount = 0; unsDlm.clear(); unsAll.clear(); err = false;
-        if (ptr != null) {
-            unsOff = toInt(ptr) - 1;
-            if (unsOff < 0 || unsOff >= src.size) err = true;
-        }
-    }
-    public void unstringDelimited(Field dlm, boolean all) { unsDlm.add(dlm); unsAll.add(all); }
-    private void strMemcpy(Field dst, byte[] b, int off, int size) { cobMove(alnum(b, off, size, false), dst); }
-    public void unstringInto(Field dst, Field dlm, Field cnt) {
-        if (err) return;
-        if (unsOff >= unsSrc.size) return;
-        byte[] sb = unsSrc.b;
-        int start = unsSrc.off + unsOff, matchSize = 0;
-        Field dlmData = null;
-        if (unsDlm.isEmpty()) {
-            matchSize = Math.min(dst.dSize(), unsSrc.size - unsOff);
-            strMemcpy(dst, sb, start, matchSize);
-            unsOff += matchSize;
-        } else {
-            boolean brk = false;
-            int s = unsSrc.off + unsSrc.size;
-            for (int p = start; p < s && !brk; ++p) {
-                for (int i = 0; i < unsDlm.size(); ++i) {
-                    Field d = unsDlm.get(i);
-                    int dl = d.size;
-                    if (p + dl > s) continue;
-                    if (eq(sb, p, d)) {
-                        matchSize = p - start;
-                        strMemcpy(dst, sb, start, matchSize);
-                        unsOff += matchSize + dl;
-                        dlmData = d;
-                        if (unsAll.get(i)) {
-                            for (int q = p + dl; q < s; q += dl) {
-                                if (q + dl > s) break;
-                                if (!eq(sb, q, d)) break;
-                                unsOff += dl;
-                            }
-                        }
-                        brk = true;
-                        break;
-                    }
-                }
-            }
-            if (!brk) {
-                matchSize = unsSrc.size - unsOff;
-                strMemcpy(dst, sb, start, matchSize);
-                unsOff = unsSrc.size;
-                dlmData = null;
-            }
-        }
-        unsCount++;
-        if (dlm != null) {
-            if (dlmData != null) strMemcpy(dlm, dlmData.b, dlmData.off, dlmData.size);
-            else if (dlm.isNumeric()) setInt(dlm, 0);
-            else fill(dlm, ' ');
-        }
-        if (cnt != null) setInt(cnt, matchSize);
-    }
-    public void unstringTallying(Field f) { addInt(f, unsCount); }
-    public void unstringFinish() {
-        if (unsOff < unsSrc.size) err = true;
-        if (unsPtr != null) setInt(unsPtr, unsOff + 1);
+        moveAny(new Field(line, 0, line.length, T_ALNUM, 0, 0, false, false, false, false, false, null, null, null), f);
     }
 
-    // ------------------------------------------------------------------ intrinsic functions
-    public Field fnUpper(Field f) {
-        byte[] r = f.bytes();
-        for (int i = 0; i < r.length; i++) if (r[i] >= 'a' && r[i] <= 'z') r[i] -= 32;
-        return alnum(r, 0, r.length, false);
+    // ===================================================================== functions
+
+    private static byte[] text(Field x) {
+        if (x.litVal != null) return x.litText;
+        if (x.isNum()) return displayBytes(x);
+        return x.bytes();
     }
-    public Field fnLower(Field f) {
-        byte[] r = f.bytes();
-        for (int i = 0; i < r.length; i++) if (r[i] >= 'A' && r[i] <= 'Z') r[i] += 32;
-        return alnum(r, 0, r.length, false);
+
+    private static Field litBytes(byte[] d) {
+        return new Field(d, 0, d.length, T_ALNUM, 0, 0, false, false, false, false, false, null, null, null);
     }
-    public Field fnReverse(Field f) {
-        byte[] r = new byte[f.size];
-        for (int i = 0; i < r.length; i++) r[i] = f.b[f.off + f.size - 1 - i];
-        return alnum(r, 0, r.length, false);
+
+    public Field fnUpper(Field x) {
+        byte[] d = text(x).clone();
+        for (int i = 0; i < d.length; i++) if (d[i] >= 'a' && d[i] <= 'z') d[i] -= 32;
+        return litBytes(d);
     }
-    /** dir: 0 both, 1 leading, 2 trailing. */
-    public Field fnTrim(Field f, int dir) {
-        int b = f.off, e = f.off + f.size - 1;
-        boolean allSp = true;
-        for (int i = b; i <= e; i++) if (f.b[i] != ' ') { allSp = false; break; }
-        if (allSp) return alnum(new byte[] {' '}, 0, 0, false);
-        if (dir != 2) while (f.b[b] == ' ') b++;
-        if (dir != 1) while (f.b[e] == ' ') e--;
-        return alnum(Arrays.copyOfRange(f.b, b, e + 1), 0, e + 1 - b, false);
+
+    public Field fnLower(Field x) {
+        byte[] d = text(x).clone();
+        for (int i = 0; i < d.length; i++) if (d[i] >= 'A' && d[i] <= 'Z') d[i] += 32;
+        return litBytes(d);
     }
+
+    public Field fnReverse(Field x) {
+        byte[] s = text(x);
+        byte[] d = new byte[s.length];
+        for (int i = 0; i < s.length; i++) d[i] = s[s.length - 1 - i];
+        return litBytes(d);
+    }
+
+    /** TRIM: mode 0 both sides, 1 LEADING, 2 TRAILING (all spaces -> empty). */
+    public Field fnTrim(Field x, int mode) {
+        byte[] s = text(x);
+        int a = 0, e = s.length;
+        if (mode != 2) while (a < e && s[a] == 0x20) a++;
+        if (mode != 1) while (e > a && s[e - 1] == 0x20) e--;
+        byte[] d = new byte[e - a];
+        System.arraycopy(s, a, d, 0, d.length);
+        return litBytes(d);
+    }
+
     public BigDecimal fnMod(BigDecimal a, BigDecimal b) {
-        if (a == null || b == null || b.signum() == 0) return BigDecimal.ZERO;
+        if (a == null || b == null) return null;
+        if (b.signum() == 0) return BigDecimal.ZERO;
         BigDecimal q = a.divide(b, 0, RoundingMode.FLOOR);
         return a.subtract(b.multiply(q));
     }
+
     public BigDecimal fnRem(BigDecimal a, BigDecimal b) {
-        if (a == null || b == null || b.signum() == 0) return BigDecimal.ZERO;
+        if (a == null || b == null) return null;
+        if (b.signum() == 0) return BigDecimal.ZERO;
         BigDecimal q = a.divide(b, 0, RoundingMode.DOWN);
         return a.subtract(b.multiply(q));
     }
-    public static BigDecimal fnInteger(BigDecimal a) { return a == null ? null : a.setScale(0, RoundingMode.FLOOR); }
-    public static BigDecimal fnIntegerPart(BigDecimal a) { return a == null ? null : a.setScale(0, RoundingMode.DOWN); }
-    public static BigDecimal fnAbs(BigDecimal a) { return a == null ? null : a.abs(); }
 
-    // ------------------------------------------------------------------ LINE SEQUENTIAL files (fileio.c)
-    public final class FileH {
-        final String name, assign;
-        final Field record, status;
-        final int recMax;
-        int mode; // 0 closed, 1 input, 2 output/extend
-        boolean eof;
-        java.io.InputStream is;
-        java.io.OutputStream os;
+    public static BigDecimal fnInteger(BigDecimal a) {
+        return a == null ? null : a.setScale(0, RoundingMode.FLOOR);
+    }
 
-        FileH(String name, String assign, Field record, Field status) {
-            this.name = name; this.assign = assign; this.record = record; this.status = status;
-            this.recMax = record.size;
+    public static BigDecimal fnIntegerPart(BigDecimal a) {
+        return a == null ? null : a.setScale(0, RoundingMode.DOWN);
+    }
+
+    public static BigDecimal fnAbs(BigDecimal a) {
+        return a == null ? null : a.abs();
+    }
+
+    // ===================================================================== STRING / UNSTRING / INSPECT
+
+    /** Bytes of a STRING / UNSTRING / INSPECT operand (a figurative constant is one character). */
+    private static byte[] opBytes(Field x) {
+        if (x.litVal != null) return x.litText;
+        if (x.type == T_BINARY || x.type == T_PACKED) return alnumView(x);
+        return x.bytes();
+    }
+
+    private static int find(byte[] data, byte[] pat, int from) {
+        if (pat.length == 0) return -1;
+        outer:
+        for (int i = Math.max(from, 0); i + pat.length <= data.length; i++) {
+            for (int j = 0; j < pat.length; j++) if (data[i + j] != pat[j]) continue outer;
+            return i;
         }
-        private boolean st(int code, boolean handled) {
-            if (status != null) { status.b[status.off] = (byte) ('0' + code / 10); status.b[status.off + 1] = (byte) ('0' + code % 10); }
-            err = code != 0;
-            if (code != 0 && status == null && !handled) {
-                String m;
-                switch (code) {
-                case 10: m = "end of file"; break;
-                case 30: m = "permanent file error"; break;
-                case 35: m = "file does not exist"; break;
-                case 37: m = "permission denied"; break;
-                case 41: m = "file already open"; break;
-                case 42: m = "file not open"; break;
-                case 46: m = "READ after unsuccessful READ/START"; break;
-                case 47: m = "READ/START not allowed, file not open for input"; break;
-                case 48: m = "WRITE not allowed, file not open for output"; break;
-                default: m = "file error"; break;
+        return -1;
+    }
+
+    private static boolean matchAt(byte[] data, int i, byte[] pat, int hi) {
+        if (pat == null || pat.length == 0 || i + pat.length > hi) return false;
+        for (int j = 0; j < pat.length; j++) if (data[i + j] != pat[j]) return false;
+        return true;
+    }
+
+    private Field strInto;
+    private Field strPtr;
+    private final List<Field[]> strSources = new ArrayList<>();
+    private Field strDelim;
+
+    public void stringInit(Field into, Field pointer) {
+        strInto = into;
+        strPtr = pointer;
+        strSources.clear();
+        strDelim = null;
+    }
+
+    public void stringDelimited(Field delim) {
+        strDelim = delim;
+    }
+
+    public void stringAppend(Field value) {
+        strSources.add(new Field[] {value, strDelim});
+    }
+
+    public void stringFinish() {
+        Field into = strInto;
+        int n = into.size;
+        long p = strPtr == null ? 1 : intValue(strPtr);
+        boolean over = false;
+        if (p < 1 || p > n) {
+            err = true;
+            return;
+        }
+        int pos = (int) p - 1;
+        for (Field[] sd : strSources) {
+            byte[] data = opBytes(sd[0]);
+            if (sd[1] != null) {
+                int k = find(data, opBytes(sd[1]), 0);
+                if (k >= 0) {
+                    byte[] t = new byte[k];
+                    System.arraycopy(data, 0, t, 0, k);
+                    data = t;
                 }
-                finishOnFatal();
-                throw fatal(m + " (status = " + code + ") for file " + name + " ('" + assign + "')");
             }
-            return code == 0;
-        }
-        /** mode: 1 INPUT, 2 OUTPUT, 3 EXTEND. */
-        public void open(int m) {
-            if (mode != 0) { st(41, false); return; }
-            Path p = workDir.resolve(assign);
-            try {
-                if (m == 1) {
-                    if (Files.isDirectory(p)) { st(37, false); return; }
-                    if (!Files.exists(p)) { st(35, false); return; }
-                    is = new java.io.BufferedInputStream(Files.newInputStream(p));
-                    mode = 1; eof = false;
-                } else {
-                    if (m == 2) os = new java.io.BufferedOutputStream(Files.newOutputStream(p));
-                    else os = new java.io.BufferedOutputStream(Files.newOutputStream(p, StandardOpenOption.CREATE, StandardOpenOption.APPEND));
-                    mode = 2;
+            for (byte c : data) {
+                if (pos >= n) {
+                    over = true;
+                    break;
                 }
-            } catch (java.io.IOException | RuntimeException e) {
-                st(Files.exists(p) ? 37 : 30, false); return;
+                into.b[into.off + pos++] = c;
             }
-            st(0, false);
+            if (over) break;
         }
-        /** READ; 0 = success, 1 = at end, 2 = other error. atEndHandled = the statement has AT END. */
-        public int read(boolean atEndHandled) {
-            if (mode != 1) { st(47, false); return 2; }
-            if (eof) { st(46, false); return 2; }
-            int i = 0;
-            try {
-                for (;;) {
-                    int n = is.read();
-                    if (n < 0) {
-                        if (i == 0) { eof = true; st(10, atEndHandled); return 1; }
-                        break;
+        if (strPtr != null) store(BigDecimal.valueOf(pos + 1), strPtr, false, false);
+        err = over;
+    }
+
+    private Field unsSrc;
+    private Field unsPtr;
+    private Field unsTally;
+    private final List<Object[]> unsDelims = new ArrayList<>();
+    private final List<Field[]> unsIntos = new ArrayList<>();
+
+    public void unstringInit(Field src, Field pointer) {
+        unsSrc = src;
+        unsPtr = pointer;
+        unsTally = null;
+        unsDelims.clear();
+        unsIntos.clear();
+    }
+
+    public void unstringDelimited(Field delim, boolean all) {
+        unsDelims.add(new Object[] {opBytes(delim), all});
+    }
+
+    public void unstringInto(Field target, Field delimIn, Field countIn) {
+        unsIntos.add(new Field[] {target, delimIn, countIn});
+    }
+
+    public void unstringTallying(Field f) {
+        unsTally = f;
+    }
+
+    public void unstringFinish() {
+        byte[] data = opBytes(unsSrc);
+        int n = data.length;
+        long p = unsPtr == null ? 1 : intValue(unsPtr);
+        if (p < 1 || p > n) {
+            err = true;
+            return;
+        }
+        int pos = (int) p - 1;
+        int count = 0;
+        for (Field[] into : unsIntos) {
+            if (pos >= n) break;
+            Field tgt = into[0];
+            int start = pos;
+            byte[] found = null;
+            boolean foundAll = false;
+            int end;
+            if (!unsDelims.isEmpty()) {
+                int i = pos;
+                search:
+                while (i < n) {
+                    for (Object[] d : unsDelims) {
+                        byte[] dd = (byte[]) d[0];
+                        if (matchAt(data, i, dd, n)) {
+                            found = dd;
+                            foundAll = (Boolean) d[1];
+                            break search;
+                        }
                     }
-                    if (n == '\r') continue;
-                    if (n == '\n') break;
-                    if (i < recMax) record.b[record.off + i++] = (byte) n;
+                    i++;
                 }
-            } catch (java.io.IOException e) { st(30, false); return 2; }
-            if (i < recMax) Arrays.fill(record.b, record.off + i, record.off + recMax, (byte) ' ');
-            st(0, false);
-            return 0;
+                end = i;
+            } else {
+                int w = tgt.type == T_DISPLAY ? ndigits(tgt) : tgt.isNum() ? tgt.digits : tgt.size;
+                end = Math.min(n, pos + w);
+            }
+            byte[] part = new byte[end - start];
+            System.arraycopy(data, start, part, 0, part.length);
+            if (found != null) {
+                pos = end + found.length;
+                if (foundAll) while (matchAt(data, pos, found, n)) pos += found.length;
+            } else {
+                pos = end;
+            }
+            moveAny(litBytes(part), tgt);
+            if (into[1] != null) {
+                if (found != null) moveAny(litBytes(found), into[1]);
+                else moveFigure(SPACE, into[1]);
+            }
+            if (into[2] != null) store(BigDecimal.valueOf(part.length), into[2], false, false);
+            count++;
         }
-        public void write(Field rec) {
-            if (mode != 2) { st(48, false); return; }
-            int size = rec.size;
-            while (size > 0 && rec.b[rec.off + size - 1] == ' ') size--;
-            try { os.write(rec.b, rec.off, size); os.write('\n'); }
-            catch (java.io.IOException e) { st(30, false); return; }
-            st(0, false);
-        }
-        public void close() {
-            if (mode == 0) { st(42, false); return; }
-            implicitClose();
-            st(0, false);
-        }
-        void implicitClose() {
-            try { if (is != null) is.close(); if (os != null) os.close(); } catch (java.io.IOException e) { /* ignore */ }
-            is = null; os = null; mode = 0;
+        boolean over = pos < n;
+        if (unsPtr != null) store(BigDecimal.valueOf(pos + 1), unsPtr, false, false);
+        if (unsTally != null) store(add(num(unsTally), BigDecimal.valueOf(count)), unsTally, false, false);
+        err = over;
+    }
+
+    private static final int M_ALL = 0, M_LEADING = 1, M_FIRST = 2, M_TRAILING = 3, M_CHARS = 4, M_CONVERT = 5;
+
+    private static final class Phrase {
+        int mode;
+        byte[] value;
+        Field target;     // counter (TALLYING) or BY operand (REPLACING)
+        Field to;         // CONVERTING: TO operand
+        int lo;
+        int hi;
+        boolean active = true;
+        int count;
+    }
+
+    private Field inspTarget;
+    private boolean inspReplacing;
+    private byte[] inspData;
+    private final List<Phrase> phrases = new ArrayList<>();
+    private int curLo;
+    private int curHi;
+
+    public void inspectInit(Field target, boolean replacing) {
+        inspTarget = target;
+        inspReplacing = replacing;
+        inspData = target.bytes();
+        phrases.clear();
+    }
+
+    public void inspectStart() {
+        curLo = 0;
+        curHi = inspData.length;
+    }
+
+    public void inspectBefore(Field x) {
+        int k = find(inspData, opBytes(x), curLo);
+        if (k >= 0 && k < curHi) curHi = k;
+    }
+
+    public void inspectAfter(Field x) {
+        byte[] a = opBytes(x);
+        int k = find(inspData, a, curLo);
+        if (k < 0 || k >= curHi) {
+            curLo = curHi;
+        } else {
+            curLo = k + a.length;
+            if (curLo > curHi) curLo = curHi;
         }
     }
-    void finishOnFatal() { for (FileH f : files) f.implicitClose(); }
+
+    private Phrase newPhrase(int mode, Field target, byte[] value) {
+        Phrase p = new Phrase();
+        p.mode = mode;
+        p.target = target;
+        p.value = value;
+        p.lo = curLo;
+        p.hi = Math.max(curHi, curLo);
+        phrases.add(p);
+        return p;
+    }
+
+    public void inspectCharacters(Field counterOrBy) {
+        newPhrase(M_CHARS, counterOrBy, null);
+    }
+
+    public void inspect(int mode, Field counterOrBy, Field value) {
+        newPhrase(mode, counterOrBy, opBytes(value));
+    }
+
+    public void inspectConverting(Field from, Field to) {
+        Phrase p = newPhrase(M_CONVERT, from, opBytes(from));
+        p.to = to;
+    }
+
+    private static byte[] byBytes(Field by, int n) {
+        byte[] b = opBytes(by);
+        if (by.type == T_ALL) return repeat(b, n);
+        byte[] r = new byte[n];
+        for (int i = 0; i < n; i++) r[i] = i < b.length ? b[i] : 0x20;
+        return r;
+    }
+
+    public void inspectFinish() {
+        byte[] data = inspData;
+        int n = data.length;
+        if (!phrases.isEmpty() && phrases.get(0).mode == M_CONVERT) {
+            Phrase p = phrases.get(0);
+            byte[] a = p.value;
+            byte[] b = p.to.type == T_ALL ? repeat(opBytes(p.to), a.length) : opBytes(p.to);
+            int[] table = new int[256];
+            java.util.Arrays.fill(table, -1);
+            for (int i = 0; i < a.length && i < b.length; i++) if (table[a[i] & 0xFF] < 0) table[a[i] & 0xFF] = b[i] & 0xFF;
+            byte[] r = data.clone();
+            for (int i = p.lo; i < p.hi; i++) if (table[r[i] & 0xFF] >= 0) r[i] = (byte) table[r[i] & 0xFF];
+            System.arraycopy(r, 0, inspTarget.b, inspTarget.off, inspTarget.size);
+            return;
+        }
+        byte[] r = data.clone();
+        for (Phrase p : phrases) {
+            if (p.mode != M_TRAILING || p.value == null || p.value.length == 0) continue;
+            int j = p.hi;
+            int len = p.value.length;
+            while (j - len >= p.lo && matchAt(data, j - len, p.value, p.hi)) {
+                j -= len;
+                p.count++;
+                if (inspReplacing) System.arraycopy(byBytes(p.target, len), 0, r, j, len);
+            }
+        }
+        int i = 0;
+        while (i < n) {
+            int hit = -1;
+            int ln = 1;
+            for (int idx = 0; idx < phrases.size(); idx++) {
+                Phrase p = phrases.get(idx);
+                if (!p.active || p.mode == M_TRAILING || i < p.lo || i >= p.hi) continue;
+                if (p.mode == M_CHARS) {
+                    hit = idx;
+                    break;
+                }
+                if (matchAt(data, i, p.value, p.hi)) {
+                    hit = idx;
+                    ln = p.value.length;
+                    break;
+                }
+            }
+            for (int idx = 0; idx < phrases.size(); idx++) {
+                Phrase p = phrases.get(idx);
+                if (p.mode == M_LEADING && p.active && idx != hit && p.lo <= i + ln - 1 && i < p.hi) p.active = false;
+            }
+            if (hit >= 0) {
+                Phrase p = phrases.get(hit);
+                p.count++;
+                if (inspReplacing) System.arraycopy(byBytes(p.target, ln), 0, r, i, ln);
+                if (p.mode == M_FIRST) p.active = false;
+                i += ln;
+            } else {
+                i++;
+            }
+        }
+        if (inspReplacing) {
+            System.arraycopy(r, 0, inspTarget.b, inspTarget.off, inspTarget.size);
+        } else {
+            for (Phrase p : phrases) store(add(num(p.target), BigDecimal.valueOf(p.count)), p.target, false, false);
+        }
+    }
+
+    // ===================================================================== LINE SEQUENTIAL files
+
     public FileH file(String name, String assign, Field record, Field status) {
         FileH f = new FileH(name, assign, record, status);
         files.add(f);
         return f;
+    }
+
+    /** A LINE SEQUENTIAL file. */
+    public final class FileH {
+        private final String name;
+        private final String assign;
+        private final Field record;
+        private final Field status;
+        private InputStream rd;
+        private OutputStream wr;
+        private int mode;
+        private boolean atEof;
+
+        FileH(String name, String assign, Field record, Field status) {
+            this.name = name;
+            this.assign = assign;
+            this.record = record;
+            this.status = status;
+        }
+
+        private void done(String code, boolean handled) {
+            if (status != null) moveAny(lit(code), status);
+            if (code.charAt(0) == '0' || (code.equals("10") && handled)) return;
+            if (status == null) throw abort(1, "file error " + code + " on " + name);
+        }
+
+        /** OPEN: 1 INPUT, 2 OUTPUT, 3 EXTEND. */
+        public void open(int m) {
+            if (rd != null || wr != null) {
+                done("41", false);
+                return;
+            }
+            Path p = dir.resolve(assign);
+            try {
+                if (m == 1) rd = new java.io.BufferedInputStream(Files.newInputStream(p));
+                else if (m == 2) wr = new java.io.BufferedOutputStream(Files.newOutputStream(p));
+                else {
+                    if (!Files.isRegularFile(p)) throw new IOException("missing");
+                    wr = new java.io.BufferedOutputStream(Files.newOutputStream(p, java.nio.file.StandardOpenOption.APPEND));
+                }
+            } catch (IOException | RuntimeException e) {
+                rd = null;
+                wr = null;
+                done("35", false);
+                return;
+            }
+            mode = m;
+            atEof = false;
+            done("00", false);
+        }
+
+        public void close() {
+            if (rd == null && wr == null) {
+                done("42", false);
+                return;
+            }
+            shutdown();
+            done("00", false);
+        }
+
+        void shutdown() {
+            try {
+                if (rd != null) rd.close();
+                if (wr != null) wr.close();
+            } catch (IOException e) {
+                // ignore
+            }
+            rd = null;
+            wr = null;
+            mode = 0;
+        }
+
+        /** READ: 0 record read, 1 end of file, 2 error. */
+        public int read(boolean hasAtEnd) {
+            if (rd == null || mode != 1) {
+                done("47", false);
+                return 2;
+            }
+            if (atEof) {
+                done("46", false);
+                return 2;
+            }
+            ByteArrayOutputStream line = new ByteArrayOutputStream();
+            boolean got = false;
+            try {
+                while (true) {
+                    int c = rd.read();
+                    if (c < 0) break;
+                    if (c == '\n') {
+                        got = true;
+                        break;
+                    }
+                    if (c == '\r') continue;      // observed: carriage returns are dropped
+                    got = true;
+                    line.write(c);
+                }
+            } catch (IOException e) {
+                // treated as end of file
+            }
+            if (!got) {
+                atEof = true;
+                done("10", hasAtEnd);
+                return 1;
+            }
+            byte[] d = line.toByteArray();
+            int n = record.size;
+            for (int i = 0; i < n; i++) record.b[record.off + i] = i < d.length ? d[i] : 0x20;
+            done("00", false);
+            return 0;
+        }
+
+        public void write(Field rec) {
+            if (wr == null || (mode != 2 && mode != 3)) {
+                done("48", false);
+                return;
+            }
+            int n = rec.size;
+            while (n > 0 && rec.b[rec.off + n - 1] == 0x20) n--;
+            try {
+                wr.write(rec.b, rec.off, n);
+                wr.write('\n');
+            } catch (IOException e) {
+                done("30", false);
+                return;
+            }
+            done("00", false);
+        }
     }
 }
